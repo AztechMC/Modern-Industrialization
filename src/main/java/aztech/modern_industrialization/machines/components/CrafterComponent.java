@@ -859,13 +859,19 @@ public class CrafterComponent implements MachineComponent.ServerOnly, CrafterAcc
         AbstractConfigurableStack.playerLockNoOverride(newLockedInstance, requiredAmount, stacks);
     }
 
-    public void lockRecipe(ResourceLocation recipeId, net.minecraft.world.entity.player.Inventory inventory) {
+    public void lockRecipe(ResourceLocation recipeId, net.minecraft.world.entity.player.Inventory inventory, boolean overwrite) {
         // Find MachineRecipe
         Optional<RecipeHolder<MachineRecipe>> optionalMachineRecipe = behavior.recipeType().getRecipesWithCache(behavior.getCrafterWorld()).stream()
                 .filter(recipe -> recipe.id().equals(recipeId)).findFirst();
         if (optionalMachineRecipe.isEmpty())
             return;
         var recipe = optionalMachineRecipe.get();
+        if (overwrite) {
+            clearPlayerLocks(this.inventory.getItemInputs());
+            clearPlayerLocks(this.inventory.getItemOutputs());
+            clearPlayerLocks(this.inventory.getFluidInputs());
+            clearPlayerLocks(this.inventory.getFluidOutputs());
+        }
         // ITEM INPUTS
         for (MachineRecipe.ItemInput input : recipe.value().itemInputs) {
             handleLocking(
@@ -955,6 +961,12 @@ public class CrafterComponent implements MachineComponent.ServerOnly, CrafterAcc
         // LOCK FLUIDS
         lockAll(this.inventory.getFluidInputs());
         lockAll(this.inventory.getFluidOutputs());
+    }
+
+    private static void clearPlayerLocks(List<? extends AbstractConfigurableStack<?, ?>> stacks) {
+        for (var stack : stacks) {
+            stack.clearPlayerLock();
+        }
     }
 
     private static void lockAll(List<? extends AbstractConfigurableStack<?, ?>> stacks) {

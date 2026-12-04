@@ -26,6 +26,7 @@ package aztech.modern_industrialization.client.compat.viewer.impl.rei;
 
 import aztech.modern_industrialization.client.machines.gui.MachineMenuClient;
 import aztech.modern_industrialization.client.machines.guicomponents.ReiSlotLockingClient;
+import aztech.modern_industrialization.config.MIClientConfig;
 import aztech.modern_industrialization.machines.recipe.MachineRecipe;
 import aztech.modern_industrialization.network.machines.ReiLockSlotsPacket;
 import java.util.List;
@@ -54,7 +55,7 @@ class MachineSlotLockingHandler implements TransferHandler {
         if (slotLocking == null || !slotLocking.isLockingAllowed())
             return Result.createNotApplicable();
         if (context.isActuallyCrafting()) {
-            new ReiLockSlotsPacket(handler.containerId, holder.id()).sendToServer();
+            new ReiLockSlotsPacket(handler.containerId, holder.id(), MIClientConfig.INSTANCE.overwriteSlotLocks.getAsBoolean()).sendToServer();
         }
         return Result.createSuccessful().blocksFurtherHandling();
     }

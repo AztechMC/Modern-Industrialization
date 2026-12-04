@@ -51,7 +51,16 @@ public final class MIClientConfig {
     public final ModConfigSpec.BooleanValue itemTagTooltips;
     public final ModConfigSpec.BooleanValue defaultOreGenTooltips;
 
+    public final ModConfigSpec.BooleanValue overwriteSlotLocks;
+
     private MIClientConfig(MIConfigBuilder builder) {
+        builder.pushSection("recipeViewer", "Recipe viewer");
+        this.overwriteSlotLocks = builder.start("overwriteSlotLocks",
+                "Overwrite slot locks",
+                "Replace the existing slot locks of a machine when a recipe is transferred to it from a recipe viewer.",
+                "If disabled, existing locks are kept and only the remaining slots are locked.")
+                .define("overwriteSlotLocks", true);
+        builder.popSection();
         builder.pushSection("messages", "Messages");
         this.missingRecipeViewerMessage = builder.start("missingRecipeViewerMessage",
                 "Missing recipe viewer message",

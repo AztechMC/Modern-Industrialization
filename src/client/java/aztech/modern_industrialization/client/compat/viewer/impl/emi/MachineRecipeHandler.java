@@ -26,6 +26,7 @@ package aztech.modern_industrialization.client.compat.viewer.impl.emi;
 
 import aztech.modern_industrialization.client.machines.gui.MachineMenuClient;
 import aztech.modern_industrialization.client.machines.guicomponents.ReiSlotLockingClient;
+import aztech.modern_industrialization.config.MIClientConfig;
 import aztech.modern_industrialization.inventory.ConfigurableFluidStack;
 import aztech.modern_industrialization.inventory.ConfigurableItemStack;
 import aztech.modern_industrialization.machines.gui.MachineMenuCommon;
@@ -103,12 +104,7 @@ class MachineRecipeHandler implements StandardRecipeHandler<MachineMenuCommon> {
         var handler = context.getScreenHandler();
         if (!canApply(handler, ((ViewerCategoryEmi<?>.ViewerRecipe) recipe).getCategory()))
             return false;
-        if (Minecraft.getInstance().screen == context.getScreen()) {
-            // Let EMI move items
-            return context.getInventory().canCraft(recipe);
-        } else {
-            return lockSlots(recipe, context.getScreen(), false);
-        }
+        return isLockingAllowed(handler);
     }
 
     @Override
@@ -117,8 +113,11 @@ class MachineRecipeHandler implements StandardRecipeHandler<MachineMenuCommon> {
         if (!canApply(handler, ((ViewerCategoryEmi<?>.ViewerRecipe) recipe).getCategory()))
             return false;
         if (Minecraft.getInstance().screen == context.getScreen()) {
+            if (isLockingAllowed(handler)) {
+                sendLockPacket(handler, recipe);
+            }
             new MoveRecipePacket(
-                    context.getScreenHandler().containerId,
+                    handler.containerId,
                     recipe.getId(),
                     switch (context.getDestination()) {
                         case NONE -> 0;
@@ -134,15 +133,23 @@ class MachineRecipeHandler implements StandardRecipeHandler<MachineMenuCommon> {
 
     private boolean lockSlots(EmiRecipe recipe, AbstractContainerScreen<MachineMenuCommon> screen, boolean doTransfer) {
         var handler = screen.getMenu();
-        ReiSlotLockingClient slotLocking = ((MachineMenuClient) handler).getComponent(ReiSlotLockingClient.class);
-        if (slotLocking == null || !slotLocking.isLockingAllowed())
+        if (!isLockingAllowed(handler))
             return false;
         if (doTransfer) {
-            new ReiLockSlotsPacket(handler.containerId, recipe.getId()).sendToServer();
+            sendLockPacket(handler, recipe);
 
             Minecraft.getInstance().setScreen(screen);
         }
         return true;
+    }
+
+    private static void sendLockPacket(MachineMenuCommon handler, EmiRecipe recipe) {
+        new ReiLockSlotsPacket(handler.containerId, recipe.getId(), MIClientConfig.INSTANCE.overwriteSlotLocks.getAsBoolean()).sendToServer();
+    }
+
+    private static boolean isLockingAllowed(MachineMenuCommon handler) {
+        ReiSlotLockingClient slotLocking = ((MachineMenuClient) handler).getComponent(ReiSlotLockingClient.class);
+        return slotLocking != null && slotLocking.isLockingAllowed();
     }
 
     private boolean canApply(MachineMenuCommon handler, ViewerCategoryEmi<?> category) {

@@ -154,6 +154,7 @@ class ViewerCategoryEmi<D> extends EmiRecipeCategory {
         private boolean hasBackground = true;
         private boolean isVisible = true;
         private boolean isCatalyst = false;
+        private final List<Component> tooltip = new ArrayList<>();
 
         IngredientBuilder(int x, int y) {
             this.x = x;
@@ -228,6 +229,12 @@ class ViewerCategoryEmi<D> extends EmiRecipeCategory {
         @Override
         public ViewerCategory.SlotBuilder markCatalyst() {
             isCatalyst = true;
+            return this;
+        }
+
+        @Override
+        public ViewerCategory.SlotBuilder appendTooltip(List<Component> tooltip) {
+            this.tooltip.addAll(tooltip);
             return this;
         }
     }
@@ -428,6 +435,9 @@ class ViewerCategoryEmi<D> extends EmiRecipeCategory {
         }
         if (ing.isCatalyst) {
             slot.catalyst(true);
+        }
+        for (var line : ing.tooltip) {
+            slot.appendTooltip(line);
         }
     }
 }

@@ -26,6 +26,7 @@ package aztech.modern_industrialization.client.compat.viewer.impl.emi;
 
 import aztech.modern_industrialization.client.machines.gui.MachineMenuClient;
 import aztech.modern_industrialization.client.machines.guicomponents.ReiSlotLockingClient;
+import aztech.modern_industrialization.config.MIClientConfig;
 import aztech.modern_industrialization.inventory.ConfigurableFluidStack;
 import aztech.modern_industrialization.inventory.ConfigurableItemStack;
 import aztech.modern_industrialization.machines.gui.MachineMenuCommon;
@@ -138,7 +139,7 @@ class MachineRecipeHandler implements StandardRecipeHandler<MachineMenuCommon> {
         if (slotLocking == null || !slotLocking.isLockingAllowed())
             return false;
         if (doTransfer) {
-            new ReiLockSlotsPacket(handler.containerId, recipe.getId()).sendToServer();
+            new ReiLockSlotsPacket(handler.containerId, recipe.getId(), MIClientConfig.INSTANCE.overwriteSlotLocks.getAsBoolean()).sendToServer();
 
             Minecraft.getInstance().setScreen(screen);
         }

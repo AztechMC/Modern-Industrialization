@@ -231,6 +231,13 @@ public abstract class AbstractConfigurableStack<T, K extends TransferVariant<T>>
         }
     }
 
+    public void clearPlayerLock() {
+        if (playerLockable && playerLocked) {
+            playerLocked = false;
+            updatedLockedInstance();
+        }
+    }
+
     private void updatedLockedInstance() {
         if (!machineLocked && !playerLocked) {
             lockedInstance = null;

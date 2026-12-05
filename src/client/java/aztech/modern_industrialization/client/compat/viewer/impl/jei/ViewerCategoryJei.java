@@ -197,6 +197,12 @@ class ViewerCategoryJei<D> extends AbstractRecipeCategory<D> {
                     public ViewerCategory.SlotBuilder markCatalyst() {
                         return this;
                     }
+
+                    @Override
+                    public ViewerCategory.SlotBuilder appendTooltip(List<Component> tooltip) {
+                        slotBuilder.addRichTooltipCallback((recipeSlotView, lines) -> lines.addAll(tooltip));
+                        return this;
+                    }
                 };
             }
         });

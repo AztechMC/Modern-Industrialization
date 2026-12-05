@@ -32,6 +32,7 @@ import aztech.modern_industrialization.thirdparty.fabrictransfer.api.storage.Tra
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.BiFunction;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
 import me.shedaniel.math.Point;
@@ -244,6 +245,29 @@ class ViewerCategoryRei<D> implements DisplayCategory<ViewerCategoryRei<D>.Viewe
         public ViewerCategory.SlotBuilder markCatalyst() {
             return this;
         }
+
+        @Override
+        public ViewerCategory.SlotBuilder appendTooltip(List<Component> tooltip) {
+            ing.replaceAll(stack -> withTooltips(stack, tooltip));
+            return this;
+        }
+    }
+
+    private static EntryStack<?> withTooltips(EntryStack<?> stack, List<Component> tooltip) {
+        if (tooltip.isEmpty()) {
+            return stack;
+        }
+        BiFunction<EntryStack<?>, Tooltip, Tooltip> previous = stack.get(EntryStack.Settings.TOOLTIP_PROCESSOR);
+        return stack.setting(EntryStack.Settings.TOOLTIP_PROCESSOR, (s, tip) -> {
+            Tooltip result = previous.apply(s, tip);
+            if (result == null) {
+                return null;
+            }
+            for (var line : tooltip) {
+                result.add(line);
+            }
+            return result;
+        });
     }
 
     private static List<EntryIngredient> convert(List<IngredientBuilder> ings) {

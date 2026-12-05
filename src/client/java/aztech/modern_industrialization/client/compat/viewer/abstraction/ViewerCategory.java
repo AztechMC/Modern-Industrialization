@@ -130,6 +130,12 @@ public abstract class ViewerCategory<D> {
 
         SlotBuilder markCatalyst();
 
+        SlotBuilder appendTooltip(List<Component> tooltip);
+
+        default SlotBuilder appendTooltip(Component tooltip) {
+            return appendTooltip(List.of(tooltip));
+        }
+
         class NoOp implements SlotBuilder {
             @Override
             public SlotBuilder variant(TransferVariant<?> variant) {
@@ -163,6 +169,11 @@ public abstract class ViewerCategory<D> {
 
             @Override
             public SlotBuilder markCatalyst() {
+                return this;
+            }
+
+            @Override
+            public SlotBuilder appendTooltip(List<Component> tooltip) {
                 return this;
             }
         }

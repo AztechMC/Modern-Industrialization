@@ -57,8 +57,9 @@ public final class MIClientConfig {
         builder.pushSection("recipeViewer", "Recipe viewer");
         this.overwriteSlotLocks = builder.start("overwriteSlotLocks",
                 "Overwrite slot locks",
-                "Replace the existing slot locks of a machine when a recipe is transferred to it from a recipe viewer.",
-                "If disabled, existing locks are kept and only the remaining slots are locked.")
+                "When a recipe is transferred to a machine from a recipe viewer and its slots have no room for the recipe, replace the slot locks that are not used by the recipe.",
+                "Items in the replaced slots are moved to the player's inventory.",
+                "If disabled, existing locks are always kept and only free slots are locked.")
                 .define("overwriteSlotLocks", true);
         builder.popSection();
         builder.pushSection("messages", "Messages");

@@ -59,11 +59,13 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.Consumer;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
@@ -837,26 +839,64 @@ public class CrafterComponent implements MachineComponent.ServerOnly, CrafterAcc
         }
     }
 
-    private static <T, K extends TransferVariant<T>, S extends AbstractConfigurableStack<T, K>> void handleLocking(
+    private record LockEntry<T>(Predicate<T> matches, long amount, Supplier<@Nullable T> target) {}
+
+    private static <T, K extends TransferVariant<T>, S extends AbstractConfigurableStack<T, K>> boolean handleLocking(
             List<S> stacks,
-            Predicate<T> matchesRecipe,
-            long requiredAmount,
-            Supplier<@Nullable T> lockTarget) {
+            LockEntry<T> entry) {
+        long requiredAmount = entry.amount();
         for (S stack : stacks) {
-            if (stack.getLockedInstance() != null && matchesRecipe.apply(stack.getLockedInstance())) {
+            if (stack.getLockedInstance() != null && entry.matches().apply(stack.getLockedInstance())) {
                 requiredAmount -= stack.getTotalCapacityFor(stack.getLockedInstance());
                 if (requiredAmount <= 0) {
                     // We have all we need already
-                    return;
+                    return true;
                 }
             }
         }
-        var newLockedInstance = lockTarget.get();
+        var newLockedInstance = entry.target().get();
         if (newLockedInstance == null) {
-            return;
+            return false;
         }
 
-        AbstractConfigurableStack.playerLockNoOverride(newLockedInstance, requiredAmount, stacks);
+        return AbstractConfigurableStack.playerLockNoOverride(newLockedInstance, requiredAmount, stacks) <= 0;
+    }
+
+    private static <T, K extends TransferVariant<T>, S extends AbstractConfigurableStack<T, K>> void lockGroup(
+            List<S> stacks,
+            List<LockEntry<T>> entries,
+            boolean overwrite,
+            Consumer<S> evict) {
+        if (lockEntries(stacks, entries) || !overwrite) {
+            return;
+        }
+        // Not enough free slots: replace the player locks that serve no entry of this recipe
+        for (S stack : stacks) {
+            if (stack.isPlayerLockedExcept(instance -> entries.stream().anyMatch(entry -> entry.matches().apply(instance)))) {
+                evict.accept(stack);
+                stack.clearPlayerLock();
+            }
+        }
+        lockEntries(stacks, entries);
+    }
+
+    private static <T, K extends TransferVariant<T>, S extends AbstractConfigurableStack<T, K>> boolean lockEntries(
+            List<S> stacks,
+            List<LockEntry<T>> entries) {
+        boolean satisfied = true;
+        for (var entry : entries) {
+            satisfied &= handleLocking(stacks, entry);
+        }
+        return satisfied;
+    }
+
+    private static void evictItems(ConfigurableItemStack stack, Player player) {
+        if (stack.isEmpty()) {
+            return;
+        }
+        var evicted = stack.getResource().toStack((int) stack.getAmount());
+        stack.empty();
+        player.getInventory().placeItemBackInInventory(evicted);
     }
 
     public void lockRecipe(ResourceLocation recipeId, net.minecraft.world.entity.player.Inventory inventory, boolean overwrite) {
@@ -866,16 +906,10 @@ public class CrafterComponent implements MachineComponent.ServerOnly, CrafterAcc
         if (optionalMachineRecipe.isEmpty())
             return;
         var recipe = optionalMachineRecipe.get();
-        if (overwrite) {
-            clearPlayerLocks(this.inventory.getItemInputs());
-            clearPlayerLocks(this.inventory.getItemOutputs());
-            clearPlayerLocks(this.inventory.getFluidInputs());
-            clearPlayerLocks(this.inventory.getFluidOutputs());
-        }
-        // ITEM INPUTS
+
+        List<LockEntry<Item>> itemInputs = new ArrayList<>();
         for (MachineRecipe.ItemInput input : recipe.value().itemInputs) {
-            handleLocking(
-                    this.inventory.getItemInputs(),
+            itemInputs.add(new LockEntry<>(
                     item -> input.matches(new ItemStack(item)),
                     input.amount(),
                     () -> {
@@ -906,21 +940,18 @@ public class CrafterComponent implements MachineComponent.ServerOnly, CrafterAcc
                             return inputItems.get(0);
                         }
                         return null;
-                    });
+                    }));
         }
-        // ITEM OUTPUTS
+        List<LockEntry<Item>> itemOutputs = new ArrayList<>();
         for (MachineRecipe.ItemOutput output : recipe.value().itemOutputs) {
-            handleLocking(
-                    this.inventory.getItemOutputs(),
+            itemOutputs.add(new LockEntry<>(
                     item -> output.variant().isOf(item),
                     output.amount(),
-                    output.variant()::getItem);
+                    output.variant()::getItem));
         }
-
-        // FLUID INPUTS
+        List<LockEntry<Fluid>> fluidInputs = new ArrayList<>();
         for (MachineRecipe.FluidInput input : recipe.value().fluidInputs) {
-            handleLocking(
-                    this.inventory.getFluidInputs(),
+            fluidInputs.add(new LockEntry<>(
                     fluid -> input.fluid().test(new FluidStack(fluid, 1)),
                     input.amount(),
                     () -> {
@@ -944,16 +975,20 @@ public class CrafterComponent implements MachineComponent.ServerOnly, CrafterAcc
                             return inputFluids.get(0);
                         }
                         return null;
-                    });
+                    }));
         }
-        // FLUID OUTPUTS
+        List<LockEntry<Fluid>> fluidOutputs = new ArrayList<>();
         for (MachineRecipe.FluidOutput output : recipe.value().fluidOutputs) {
-            handleLocking(
-                    this.inventory.getFluidOutputs(),
+            fluidOutputs.add(new LockEntry<>(
                     fluid -> output.fluid() == fluid,
                     output.amount(),
-                    output::fluid);
+                    output::fluid));
         }
+
+        lockGroup(this.inventory.getItemInputs(), itemInputs, overwrite, stack -> evictItems(stack, inventory.player));
+        lockGroup(this.inventory.getItemOutputs(), itemOutputs, overwrite, stack -> evictItems(stack, inventory.player));
+        lockGroup(this.inventory.getFluidInputs(), fluidInputs, overwrite, stack -> {});
+        lockGroup(this.inventory.getFluidOutputs(), fluidOutputs, overwrite, stack -> {});
 
         // LOCK ITEMS
         lockAll(this.inventory.getItemInputs());
@@ -961,12 +996,6 @@ public class CrafterComponent implements MachineComponent.ServerOnly, CrafterAcc
         // LOCK FLUIDS
         lockAll(this.inventory.getFluidInputs());
         lockAll(this.inventory.getFluidOutputs());
-    }
-
-    private static void clearPlayerLocks(List<? extends AbstractConfigurableStack<?, ?>> stacks) {
-        for (var stack : stacks) {
-            stack.clearPlayerLock();
-        }
     }
 
     private static void lockAll(List<? extends AbstractConfigurableStack<?, ?>> stacks) {

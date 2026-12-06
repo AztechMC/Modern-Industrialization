@@ -35,6 +35,7 @@ import it.unimi.dsi.fastutil.objects.Reference2ReferenceLinkedOpenHashMap;
 import it.unimi.dsi.fastutil.objects.Reference2ReferenceMap;
 import java.util.List;
 import java.util.Objects;
+import java.util.function.Predicate;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Registry;
 import net.minecraft.nbt.CompoundTag;
@@ -231,6 +232,10 @@ public abstract class AbstractConfigurableStack<T, K extends TransferVariant<T>>
         }
     }
 
+    public boolean isPlayerLockedExcept(Predicate<T> keep) {
+        return playerLocked && !machineLocked && lockedInstance != null && lockedInstance != getEmptyInstance() && !keep.test(lockedInstance);
+    }
+
     public void clearPlayerLock() {
         if (playerLockable && playerLocked) {
             playerLocked = false;
@@ -254,7 +259,7 @@ public abstract class AbstractConfigurableStack<T, K extends TransferVariant<T>>
     /**
      * Lock range of stacks (without overriding existing locks).
      */
-    public static <T, K extends TransferVariant<T>> void playerLockNoOverride(T instance, long requiredAmount,
+    public static <T, K extends TransferVariant<T>> long playerLockNoOverride(T instance, long requiredAmount,
             List<? extends AbstractConfigurableStack<T, K>> stacks) {
         for (int iter = 0; iter < 2; ++iter) {
             boolean allowEmptyStacks = iter == 1;
@@ -271,12 +276,13 @@ public abstract class AbstractConfigurableStack<T, K extends TransferVariant<T>>
                         stack.notifyListeners();
                         requiredAmount -= capacity;
                         if (requiredAmount <= 0) {
-                            return;
+                            return requiredAmount;
                         }
                     }
                 }
             }
         }
+        return requiredAmount;
     }
 
     /**

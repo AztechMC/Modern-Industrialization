@@ -24,18 +24,13 @@
 
 package aztech.modern_industrialization.client.compat.viewer.usage;
 
-import aztech.modern_industrialization.MI;
-import aztech.modern_industrialization.MIText;
 import aztech.modern_industrialization.client.compat.viewer.abstraction.ViewerCategory;
-import aztech.modern_industrialization.client.machines.gui.MachineScreen;
-import aztech.modern_industrialization.client.machines.guicomponents.EnergyBarClient;
-import aztech.modern_industrialization.client.machines.guicomponents.ProgressBarClient;
+import aztech.modern_industrialization.client.compat.viewer.util.CategoryHelper;
+import aztech.modern_industrialization.client.compat.viewer.util.DrawOffset;
 import aztech.modern_industrialization.compat.rei.machines.MachineCategoryParams;
-import aztech.modern_industrialization.compat.rei.machines.SteamMode;
 import aztech.modern_industrialization.inventory.SlotPositions;
 import aztech.modern_industrialization.machines.recipe.MachineRecipe;
 import aztech.modern_industrialization.thirdparty.fabrictransfer.api.fluid.FluidVariant;
-import aztech.modern_industrialization.util.TextHelper;
 import java.util.Comparator;
 import java.util.List;
 import java.util.function.Consumer;
@@ -94,8 +89,8 @@ public class MachineCategory extends ViewerCategory<RecipeHolder<MachineRecipe>>
 
         var positions = params.itemInputs;
         for (int i = 0; i < positions.size(); i++) {
-            var x = offset.x + positions.getX(i);
-            var y = offset.y + positions.getY(i);
+            var x = offset.x() + positions.getX(i);
+            var y = offset.y() + positions.getY(i);
             var slot = builder.inputSlot(x, y);
 
             if (i < recipe.itemInputs.size()) {
@@ -110,8 +105,8 @@ public class MachineCategory extends ViewerCategory<RecipeHolder<MachineRecipe>>
 
         var positions = params.itemOutputs;
         for (int i = 0; i < positions.size(); i++) {
-            var x = offset.x + positions.getX(i);
-            var y = offset.y + positions.getY(i);
+            var x = offset.x() + positions.getX(i);
+            var y = offset.y() + positions.getY(i);
             var slot = builder.outputSlot(x, y);
 
             if (i < recipe.itemOutputs.size()) {
@@ -126,8 +121,8 @@ public class MachineCategory extends ViewerCategory<RecipeHolder<MachineRecipe>>
 
         var positions = params.fluidInputs;
         for (int i = 0; i < positions.size(); i++) {
-            var x = offset.x + positions.getX(i);
-            var y = offset.y + positions.getY(i);
+            var x = offset.x() + positions.getX(i);
+            var y = offset.y() + positions.getY(i);
             var slot = builder.inputSlot(x, y);
 
             if (i < recipe.fluidInputs.size()) {
@@ -144,8 +139,8 @@ public class MachineCategory extends ViewerCategory<RecipeHolder<MachineRecipe>>
 
         var positions = params.fluidOutputs;
         for (int i = 0; i < positions.size(); i++) {
-            var x = offset.x + positions.getX(i);
-            var y = offset.y + positions.getY(i);
+            var x = offset.x() + positions.getX(i);
+            var y = offset.y() + positions.getY(i);
             var slot = builder.outputSlot(x, y);
 
             if (i < recipe.fluidOutputs.size()) {
@@ -162,76 +157,16 @@ public class MachineCategory extends ViewerCategory<RecipeHolder<MachineRecipe>>
         var offset = getOffset();
         var recipe = recipeHolder.value();
 
-        // Draw progress bar
-        double recipeMillis = getSeconds(recipe) * 1000;
-        widgets.drawable(matrices -> {
-            ProgressBarClient.renderProgress(matrices, offset.x, offset.y, params.progressBarParams,
-                    (float) (System.currentTimeMillis() / recipeMillis % 1.0));
-        });
+        CategoryHelper.drawProgressBar(widgets, offset.x(), offset.y(), params.progressBarParams, recipe.duration);
+        CategoryHelper.drawEnergyTypeIcon(widgets, params.steamMode);
+        CategoryHelper.drawDurationText(widgets, width, recipe.duration);
 
-        // Draw filled energy bar
-        widgets.drawable(guiGraphics -> {
-            guiGraphics.pose().pushPose();
-
-            guiGraphics.pose().translate(5, 5, 0);
-            guiGraphics.pose().scale(0.5f, 0.5f, 0.5f);
-            switch (params.steamMode) {
-                case BOTH -> {
-                    guiGraphics.blit(MachineScreen.SLOT_ATLAS, -2, -2, 80, 18, 20, 20);
-                }
-                case STEAM_ONLY -> {
-                    guiGraphics.blit(MI.id("textures/item/steam_bucket.png"), 0, 0, 0, 0, 16, 16, 16, 16);
-                }
-                case ELECTRIC_ONLY -> {
-                    EnergyBarClient.Renderer.renderEnergy(guiGraphics, 0, 0, 1);
-                }
-            }
-
-            guiGraphics.pose().popPose();
-        });
-        int endOfEuText;
-        if (params.steamMode != SteamMode.NEITHER) {
-            var euText = TextHelper.getEuTextTick(recipe.eu);
-            int startx = 15 + (params.steamMode.steam ? 2 : 0);
-            widgets.text(euText, startx, 5, TextAlign.LEFT, false, true, null);
-
-            var font = Minecraft.getInstance().font;
-            endOfEuText = startx + font.width(euText);
-        } else {
-            endOfEuText = 15;
-        }
-        widgets.text(
-                MIText.BaseDurationSeconds.text(getSeconds(recipe)),
-                width - 5, 5, TextAlign.RIGHT, false, true, null);
-
+        int endOfEuText = CategoryHelper.drawEuText(widgets, params.steamMode, recipe.eu);
         if (params.includeRecipeConditionDisplay(recipe)) {
             List<ItemStack> displayedItems = params.getRecipeConditionDisplayItems(recipe);
-
-            double x = width / 2f - 3;
-            double y = 3.75;
-            double wh = 10.8;
-            widgets.drawable(graphics -> {
-                int itemIndex = (int) ((System.currentTimeMillis() / 1500L) % displayedItems.size());
-                ItemStack displayedItem = displayedItems.get(itemIndex).copyWithCount(1);
-
-                graphics.pose().pushPose();
-                // Make sure that we don't overlap with the EU/t text
-                double itemx = Math.max(x, endOfEuText + 1);
-                graphics.pose().translate(itemx, y, 0);
-                graphics.pose().scale((float) wh / 16, (float) wh / 16, 1);
-                graphics.renderFakeItem(displayedItem, 0, 0);
-                graphics.pose().popPose();
-            });
+            CategoryHelper.drawConditionDisplay(widgets, width, endOfEuText, displayedItems);
         }
-        // Tooltips
-        List<Component> tooltips = params.getRecipeTooltip(recipe);
-        if (!tooltips.isEmpty()) {
-            widgets.tooltip(3, 3, width - 6, 13, tooltips);
-        }
-    }
-
-    private double getSeconds(MachineRecipe recipe) {
-        return recipe.duration / 20.0;
+        CategoryHelper.drawTooltips(widgets, width, params.getRecipeTooltip(recipe));
     }
 
     private DrawOffset getOffset() {
@@ -250,8 +185,6 @@ public class MachineCategory extends ViewerCategory<RecipeHolder<MachineRecipe>>
 
         return new DrawOffset(xoffset, yoffset);
     }
-
-    private record DrawOffset(int x, int y) {}
 
     @Override
     public ResourceLocation getRecipeId(RecipeHolder<MachineRecipe> recipe) {

@@ -127,8 +127,9 @@ public class GeneratorMultiblockBlockEntity extends MultiblockMachineBlockEntity
         long inserted = 0;
         for (EnergyComponent e : energyOutputs) {
             if (rem > 0) {
-                inserted += e.insertEu(rem, simulation);
-                rem -= inserted;
+                long amountInserted = e.insertEu(rem, simulation);
+                inserted += amountInserted;
+                rem -= amountInserted;
             }
         }
         return inserted;

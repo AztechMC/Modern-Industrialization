@@ -24,25 +24,18 @@
 
 package aztech.modern_industrialization.compat.rei.machines;
 
-import static aztech.modern_industrialization.MITooltips.EU_PER_TICK_PARSER;
-
-import aztech.modern_industrialization.MI;
-import aztech.modern_industrialization.MIItem;
-import aztech.modern_industrialization.MIText;
-import aztech.modern_industrialization.MITooltips;
 import aztech.modern_industrialization.inventory.SlotPositions;
 import aztech.modern_industrialization.machines.guicomponents.ProgressBar;
 import aztech.modern_industrialization.machines.init.MachineTier;
 import aztech.modern_industrialization.machines.recipe.MachineRecipe;
 import aztech.modern_industrialization.machines.recipe.MachineRecipeType;
+import aztech.modern_industrialization.machines.recipe.condition.MachineProcessCondition;
+import aztech.modern_industrialization.machines.recipe.condition.MachineProcessConditionHelper;
 import aztech.modern_industrialization.util.TextHelper;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Predicate;
-import net.minecraft.ChatFormatting;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.Style;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 
@@ -116,44 +109,14 @@ public class MachineCategoryParams {
     }
 
     public List<ItemStack> getRecipeConditionDisplayItems(MachineRecipe recipe) {
-        List<ItemStack> items = new ArrayList<>();
-        if (steelHatchRequired(recipe)) {
-            items.add(BuiltInRegistries.ITEM.get(MI.id("steel_item_input_hatch")).getDefaultInstance());
-        }
-        if (upgradeEuRequired(recipe) > 0) {
-            items.add(MIItem.BASIC_UPGRADE.stack());
-        }
-        for (var condition : recipe.conditions) {
-            ItemStack displayedItem = condition.icon();
-            if (!displayedItem.isEmpty()) {
-                items.add(displayedItem);
-            }
-        }
-        if (items.isEmpty()) {
-            items.add(MIItem.WRENCH.stack());
-        }
-        return items;
+        return MachineProcessConditionHelper.getRecipeConditionDisplayItems(steelHatchRequired(recipe), upgradeEuRequired(recipe), recipe.conditions.stream().map(MachineProcessCondition::icon).toList());
     }
 
     public List<Component> getRecipeTooltip(MachineRecipe recipe) {
-        List<Component> lines = new ArrayList<>();
-        if (steamMode != SteamMode.NEITHER) {
-            lines.add(MIText.BaseEuTotal.text(TextHelper.getEuText((long) recipe.duration * recipe.eu)));
-        }
-        if (steamMode.steam) {
-            lines.add((steamMode.electric ? MIText.AcceptsSteamToo : MIText.AcceptsSteam).text().withStyle(ChatFormatting.GRAY));
-            if (steelHatchRequired(recipe)) {
-                lines.add(MIText.RequiresSteelHatch0.text().setStyle(Style.EMPTY.withUnderlined(true)));
-                lines.add(MIText.RequiresSteelHatch1.text().withStyle(ChatFormatting.GRAY));
-            }
-        }
-        int upgradeEuRequired = upgradeEuRequired(recipe);
-        if (upgradeEuRequired > 0) {
-            lines.add(new MITooltips.Line(MIText.RequiresUpgrades).arg(upgradeEuRequired, EU_PER_TICK_PARSER).build());
-        }
+        List<Component> conditionText = new ArrayList<>();
         for (var condition : recipe.conditions) {
-            condition.appendDescription(lines);
+            condition.appendDescription(conditionText);
         }
-        return lines;
+        return TextHelper.getRecipeTooltip(steamMode, recipe.duration, recipe.eu, steelHatchRequired(recipe), upgradeEuRequired(recipe), conditionText);
     }
 }

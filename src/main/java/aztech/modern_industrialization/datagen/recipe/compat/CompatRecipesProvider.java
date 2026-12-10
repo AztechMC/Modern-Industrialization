@@ -25,30 +25,28 @@
 package aztech.modern_industrialization.datagen.recipe.compat;
 
 import aztech.modern_industrialization.MIFluids;
-import aztech.modern_industrialization.datagen.recipe.MIRecipesProvider;
+import aztech.modern_industrialization.datagen.recipe.BaseRecipeProvider;
 import aztech.modern_industrialization.machines.init.MIMachineRecipeTypes;
 import aztech.modern_industrialization.machines.recipe.MachineRecipeBuilder;
 import aztech.modern_industrialization.machines.recipe.MachineRecipeType;
 import aztech.modern_industrialization.recipe.json.MIRecipeBuilder;
-import net.minecraft.data.PackOutput;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.neoforged.neoforge.common.conditions.ICondition;
 import net.neoforged.neoforge.common.conditions.ModLoadedCondition;
 
-public abstract class CompatRecipesProvider extends MIRecipesProvider {
-    private RecipeOutput consumer;
+public abstract class CompatRecipesProvider extends BaseRecipeProvider {
     private final String compatModId;
-    protected ICondition[] conditions = null;
+    protected ICondition[] conditions;
 
-    public CompatRecipesProvider(PackOutput packOutput, String compatModId) {
-        super(packOutput);
+    public CompatRecipesProvider(HolderLookup.Provider registries, RecipeOutput recipeOutput, String compatModId) {
+        super(registries, recipeOutput);
         this.compatModId = compatModId;
         conditions = new ICondition[] { new ModLoadedCondition(compatModId) };
     }
 
     @Override
-    public void buildRecipes(RecipeOutput consumer) {
-        this.consumer = consumer;
+    protected void buildRecipes() {
         generate();
     }
 
@@ -59,10 +57,10 @@ public abstract class CompatRecipesProvider extends MIRecipesProvider {
     }
 
     protected final void addCuttingRecipe(String input, String output, int outputAmount) {
-        addCompatRecipe("cutting_machine/%s".formatted(formatRecipePath(input, output)), new MachineRecipeBuilder(MIMachineRecipeTypes.CUTTING_MACHINE, 2, 200)
-                .addItemInput(input, 1)
-                .addFluidInput(MIFluids.LUBRICANT, 1)
-                .addItemOutput(output, outputAmount));
+        addCompatRecipe("cutting_machine/%s".formatted(formatRecipePath(input, output)), new MachineRecipeBuilder(fluids, items, MIMachineRecipeTypes.CUTTING_MACHINE, 2, 200)
+                .itemIn(input, 1)
+                .fluidIn(MIFluids.LUBRICANT, 1)
+                .itemOut(output, outputAmount));
     }
 
     protected final void addMiRecipe(MachineRecipeType machine, String input, String output, int outputAmount) {
@@ -75,11 +73,11 @@ public abstract class CompatRecipesProvider extends MIRecipesProvider {
 
     protected final void addMiRecipe(MachineRecipeType machine, String input, int inputAmount, String output, int outputAmount, int eu, int duration) {
         String id = "%s/%s".formatted(machine.getPath(), formatRecipePath(input, output));
-        addCompatRecipe(id, new MachineRecipeBuilder(machine, eu, duration).addItemInput(input, inputAmount).addItemOutput(output, outputAmount));
+        addCompatRecipe(id, new MachineRecipeBuilder(fluids, items, machine, eu, duration).itemIn(input, inputAmount).itemOut(output, outputAmount));
     }
 
     protected final void addCompatRecipe(String id, MIRecipeBuilder recipeJson) {
         id = "compat/%s/%s".formatted(compatModId, id);
-        recipeJson.offerTo(consumer.withConditions(conditions), id);
+        recipeJson.offerTo(output.withConditions(conditions), id);
     }
 }

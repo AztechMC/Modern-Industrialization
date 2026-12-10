@@ -24,8 +24,8 @@
 
 package aztech.modern_industrialization.inventory;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public interface MoveRecipeHandler {
-    void moveRecipe(ResourceLocation recipeId, int fillAction, int amount);
+    void moveRecipe(Identifier recipeId, int fillAction, int amount);
 }

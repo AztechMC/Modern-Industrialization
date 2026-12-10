@@ -436,9 +436,9 @@ public class PipeBlockEntity extends FastBlockEntity implements PipeScreenHandle
 
     @Override
     public void loadAdditional(ValueInput input) {
-        camouflage = input.contains("camouflage") ? PipeBlock.guaranteeNotWaterlogged(NbtUtils.readBlockState(BuiltInRegistries.BLOCK.asLookup(), tag.getCompound("camouflage"))) : null;
-
         var keySet = input.keySet();
+
+        camouflage = keySet.contains("camouflage") ? PipeBlock.guaranteeNotWaterlogged(input.read("camouflage", BlockState.CODEC).orElse(null)) : null;
 
         if (!keySet.contains("pipes")) {
             pipes.clear();

@@ -65,7 +65,8 @@ public class JetpackItem extends Item implements ActivatableItem {
                 .equippable(EquipmentSlot.CHEST)
                 .stacksTo(1)
                 .rarity(Rarity.UNCOMMON)
-                .component(MIComponents.ACTIVATED.get(), false).setNoRepair());
+                .component(MIComponents.ACTIVATED.get(), false)
+                .setNoCombineRepair());
     }
 
     // TODO 1.21.11 - need to be converted into a Glider component; which must probably be added/removed dynamically

@@ -28,13 +28,10 @@ import aztech.modern_industrialization.MI;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.recipes.RecipeOutput;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.CraftingBookCategory;
 import net.minecraft.world.item.crafting.CraftingRecipe;
@@ -53,7 +50,7 @@ public class ShapelessRecipeBuilder implements MIRecipeBuilder {
     }
 
     public ShapelessRecipeBuilder(String result, int count) {
-        this(BuiltInRegistries.ITEM.get(ResourceLocation.parse(result)), count);
+        this(BuiltInRegistries.ITEM.getValue(Identifier.parse(result)), count);
     }
 
     public ShapelessRecipeBuilder(ItemStackTemplate result) {
@@ -114,19 +111,20 @@ public class ShapelessRecipeBuilder implements MIRecipeBuilder {
         return this;
     }
 
-    public ShapelessRecipeBuilder requires(String maybeTag, int quantity) {
-        Ingredient input;
-        if (maybeTag.startsWith("#")) {
-            input = Ingredient.of(ItemTags.create(ResourceLocation.parse(maybeTag.substring(1))));
-        } else {
-            input = Ingredient.of(BuiltInRegistries.ITEM.get(ResourceLocation.parse(maybeTag)));
-        }
-        return requires(input, quantity);
-    }
-
-    public ShapelessRecipeBuilder requires(String maybeTag) {
-        return requires(maybeTag, 1);
-    }
+    // TODO 26.1: might be useless
+//    public ShapelessRecipeBuilder requires(String maybeTag, int quantity) {
+//        Ingredient input;
+//        if (maybeTag.startsWith("#")) {
+//            input = Ingredient.of(ItemTags.create(Identifier.parse(maybeTag.substring(1))));
+//        } else {
+//            input = Ingredient.of(BuiltInRegistries.ITEM.getValue(Identifier.parse(maybeTag)));
+//        }
+//        return requires(input, quantity);
+//    }
+//
+//    public ShapelessRecipeBuilder requires(String maybeTag) {
+//        return requires(maybeTag, 1);
+//    }
 
     public ShapelessRecipe buildRecipe() {
         return new ShapelessRecipe(new Recipe.CommonInfo(true), new CraftingRecipe.CraftingBookInfo(CraftingBookCategory.MISC, ""), this.resultStack, ingredients);

@@ -261,7 +261,7 @@ public class FluidNetworkNode extends PipeNetworkNode {
             type = config.connectionType();
             priority = config.insertPriority();
             if (((FluidNetwork) network).isEmpty(false)) {
-                ((FluidNetworkData) network.data).fluid = config.fluid();
+                network.data = new FluidNetworkData(config.fluid());
             }
             pipe.setChanged();
             if (remesh) {

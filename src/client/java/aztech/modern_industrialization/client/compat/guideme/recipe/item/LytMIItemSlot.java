@@ -27,7 +27,7 @@ package aztech.modern_industrialization.client.compat.guideme.recipe.item;
 import aztech.modern_industrialization.client.compat.guideme.MIGuideMeRenderHelper;
 import aztech.modern_industrialization.client.machines.gui.MachineScreen;
 import aztech.modern_industrialization.machines.recipe.MachineRecipe;
-import aztech.modern_industrialization.thirdparty.fabrictransfer.api.item.ItemVariant;
+import aztech.modern_industrialization.util.MIIngredientHelper;
 import guideme.document.LytRect;
 import guideme.document.block.LytBlock;
 import guideme.document.interaction.GuideTooltip;
@@ -36,9 +36,14 @@ import guideme.layout.LayoutContext;
 import guideme.render.RenderContext;
 import java.util.Optional;
 import java.util.concurrent.TimeUnit;
-import net.minecraft.client.renderer.MultiBufferSource;
+
+import net.minecraft.core.Holder;
+import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.util.context.ContextMap;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.neoforged.neoforge.transfer.item.ItemResource;
 
 public class LytMIItemSlot extends LytBlock implements InteractiveElement {
     private static final int ITEM_SIZE = 16;
@@ -51,10 +56,7 @@ public class LytMIItemSlot extends LytBlock implements InteractiveElement {
     private final boolean input;
 
     public LytMIItemSlot(Ingredient ingredient, int amount, float probability, boolean input) {
-        this.stacks = ingredient.getItems().clone();
-        for (int i = 0; i < this.stacks.length; i++) {
-            this.stacks[i] = this.stacks[i].copyWithCount(amount);
-        }
+        this.stacks = MIIngredientHelper.getItemStacks(null, ingredient, amount);
         this.probability = probability;
         this.input = input;
     }
@@ -63,14 +65,14 @@ public class LytMIItemSlot extends LytBlock implements InteractiveElement {
         this(input.ingredient(), input.amount(), input.probability(), true);
     }
 
-    public LytMIItemSlot(ItemVariant item, int amount, float probability, boolean input) {
+    public LytMIItemSlot(ItemResource item, int amount, float probability, boolean input) {
         this.stacks = new ItemStack[] { item.toStack(amount) };
         this.probability = probability;
         this.input = input;
     }
 
     public LytMIItemSlot(MachineRecipe.ItemOutput output) {
-        this(output.variant(), output.amount(), output.probability(), false);
+        this(output.getResource(), output.template().count(), output.probability(), false);
     }
 
     public LytMIItemSlot(boolean input) {
@@ -86,9 +88,6 @@ public class LytMIItemSlot extends LytBlock implements InteractiveElement {
 
     @Override
     protected void onLayoutMoved(int deltaX, int deltaY) {}
-
-    @Override
-    public void renderBatch(RenderContext context, MultiBufferSource buffers) {}
 
     @Override
     public void render(RenderContext context) {

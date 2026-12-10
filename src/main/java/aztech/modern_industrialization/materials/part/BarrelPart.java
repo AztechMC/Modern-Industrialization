@@ -40,8 +40,11 @@ import aztech.modern_industrialization.definition.BlockDefinition;
 import aztech.modern_industrialization.definition.GeneratedBlockModel;
 import aztech.modern_industrialization.items.ContainerItem;
 import aztech.modern_industrialization.items.SortOrder;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.transfer.item.ItemAccessItemHandler;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import org.apache.commons.lang3.mutable.MutableObject;
 import org.jspecify.annotations.Nullable;
@@ -95,7 +98,8 @@ public class BarrelPart implements PartKeyProvider {
 //                        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, bet.getValue(), (be, side) -> new SlotItemHandler(be));
 
                         var item = (BarrelItem) blockDefinition.asItem();
-                        event.registerItem(Capabilities.ItemHandler.ITEM, (stack, ignored) -> stack.getCount() == 1 ? new ContainerItem.ItemHandler(stack, item) : null, item);
+                        // TODO 26.1
+                        //event.registerItem(Capabilities.Item.ITEM, (stack, ignored) -> stack.getCount() == 1 ? new ItemAccessItemHandler(ignored, DataComponents.CONTAINER, stack.getCount()) : null, item);
                     });
 
                     MICommonProxy.INSTANCE.registerPartBarrelClient(bet::getValue, partContext.get(MEAN_RGB));

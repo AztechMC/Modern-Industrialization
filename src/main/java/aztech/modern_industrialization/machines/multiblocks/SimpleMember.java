@@ -41,7 +41,6 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
@@ -112,8 +111,7 @@ public interface SimpleMember {
                 return Ingredient.of(StreamSupport.stream(blocks.spliterator(), false)
                         .map(Holder::value)
                         .map(Block::asItem)
-                        .filter((item) -> item != Items.AIR)
-                        .map(ItemStack::new));
+                        .filter(item -> item != Items.AIR));
             }
 
             @Override
@@ -136,12 +134,12 @@ public interface SimpleMember {
         return forBlock(() -> BuiltInRegistries.BLOCK.getValue(id));
     }
 
-    static SimpleMember forBlockTagId(ResourceLocation id, ResourceLocation tagId) {
+    static SimpleMember forBlockTagId(Identifier id, Identifier tagId) {
         Objects.requireNonNull(id);
         Objects.requireNonNull(tagId);
 
         var tag = TagKey.create(Registries.BLOCK, tagId);
-        return forBlockTag(() -> BuiltInRegistries.BLOCK.get(id), tag);
+        return forBlockTag(() -> BuiltInRegistries.BLOCK.getValue(id), tag);
     }
 
     static SimpleMember forBlockState(BlockState state) {
@@ -172,7 +170,7 @@ public interface SimpleMember {
 
             @Override
             public BlockState getPreviewState() {
-                var block = BuiltInRegistries.BLOCK.get(ResourceLocation.parse(blockId));
+                var block = BuiltInRegistries.BLOCK.getValue(Identifier.parse(blockId));
                 return modifier.apply(block.defaultBlockState());
             }
         };

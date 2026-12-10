@@ -27,15 +27,10 @@ package aztech.modern_industrialization.client.compat.viewer.impl.jei;
 import aztech.modern_industrialization.MI;
 import aztech.modern_industrialization.client.compat.viewer.abstraction.ViewerCategory;
 import aztech.modern_industrialization.client.machines.gui.MachineScreen;
-import aztech.modern_industrialization.thirdparty.fabrictransfer.api.fluid.FluidVariant;
-import aztech.modern_industrialization.thirdparty.fabrictransfer.api.item.ItemVariant;
-import aztech.modern_industrialization.thirdparty.fabrictransfer.api.storage.TransferVariant;
 import aztech.modern_industrialization.util.TextHelper;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.Consumer;
-import java.util.stream.Stream;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.builder.IRecipeSlotBuilder;
 import mezz.jei.api.gui.builder.ITooltipBuilder;
@@ -105,19 +100,19 @@ class ViewerCategoryJei<D> extends AbstractRecipeCategory<D> {
             @Override
             public void invisibleInput(Ingredient ingredient, int count) {
                 builder.addInvisibleIngredients(RecipeIngredientRole.INPUT)
-                        .add(stack);
+                        .add(ingredient);
             }
 
             @Override
             public void invisibleOutput(Ingredient ingredient, int count) {
                 builder.addInvisibleIngredients(RecipeIngredientRole.OUTPUT)
-                        .add(stack);
+                        .add(ingredient);
             }
 
             @Override
-            public void scrollableSlots(int cols, int rows, List<ItemStack> stacks) {
-                for (var stack : stacks) {
-                    builder.addInputSlot().add(stack);
+            public void scrollableSlots(int cols, int rows, List<SizedIngredient> ingredients) {
+                for (var ingredient : ingredients) {
+                    builder.addInputSlot().add(ingredient.ingredient().display());
                 }
             }
 

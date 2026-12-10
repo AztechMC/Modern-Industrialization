@@ -25,9 +25,16 @@
 package aztech.modern_industrialization.machines.components;
 
 import aztech.modern_industrialization.machines.MachineComponent;
+
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
+
+import aztech.modern_industrialization.util.NbtHelper;
+import com.mojang.serialization.Codec;
 import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.nbt.ListTag;
@@ -70,17 +77,12 @@ public class ShapeValidComponent implements MachineComponent.ClientOnly {
         return false;
     }
 
+    private static final Codec<Set<BlockPos>> MISMATCHING_BLOCK_ENTITIES_CODEC = BlockPos.CODEC.listOf().xmap(HashSet::new, ArrayList::new);
+
     @Override
     public void writeClientNbt(ValueOutput output) {
         output.putBoolean("shapeValid", shapeValid);
-
-        ListTag mismatchingBlockEntitiesTag = new ListTag();
-        for (BlockPos pos : mismatchingBlockEntities) {
-            CompoundTag blockTag = new CompoundTag();
-            blockTag.put("pos", NbtUtils.writeBlockPos(pos));
-            mismatchingBlockEntitiesTag.add(blockTag);
-        }
-        tag.put("mismatchingBlockEntities", mismatchingBlockEntitiesTag);
+        NbtHelper.putList(output, "mismatchingBlockEntities", new ArrayList<>(mismatchingBlockEntities), BlockPos.CODEC);
     }
 
     @Override
@@ -88,11 +90,6 @@ public class ShapeValidComponent implements MachineComponent.ClientOnly {
         shapeValid = input.getBooleanOr("shapeValid", false);
 
         mismatchingBlockEntities.clear();
-        ListTag mismatchingBlockEntitiesTag = tag.getList("mismatchingBlockEntities", Tag.TAG_COMPOUND);
-        for (Tag blockTag : mismatchingBlockEntitiesTag) {
-            if (blockTag instanceof CompoundTag blockCompoundTag) {
-                NbtUtils.readBlockPos(blockCompoundTag, "pos").ifPresent(mismatchingBlockEntities::add);
-            }
-        }
+        NbtHelper.getList(input, "mismatchingBlockEntities", mismatchingBlockEntities, BlockPos.CODEC);
     }
 }

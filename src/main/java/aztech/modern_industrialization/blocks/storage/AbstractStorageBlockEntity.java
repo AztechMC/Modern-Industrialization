@@ -27,10 +27,10 @@ package aztech.modern_industrialization.blocks.storage;
 import aztech.modern_industrialization.MIText;
 import aztech.modern_industrialization.blocks.FastBlockEntity;
 import aztech.modern_industrialization.blocks.WrenchableBlockEntity;
-import aztech.modern_industrialization.thirdparty.fabrictransfer.api.item.ItemVariant;
 import aztech.modern_industrialization.transfer.LongResourceStack;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.TransferPreconditions;
+import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.resource.Resource;
 import net.neoforged.neoforge.transfer.transaction.SnapshotJournal;
 import net.neoforged.neoforge.transfer.transaction.TransactionContext;
@@ -55,6 +55,8 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.BlockHitResult;
 import org.jspecify.annotations.Nullable;
+
+import java.util.Objects;
 
 public abstract class AbstractStorageBlockEntity<T extends Resource> extends FastBlockEntity
         implements ResourceHandler<T>, WrenchableBlockEntity, Clearable {
@@ -127,7 +129,7 @@ public abstract class AbstractStorageBlockEntity<T extends Resource> extends Fas
 
     public ItemStack getItemStack() {
         if (cachedItemStack == null) {
-            if (!(resource instanceof ItemVariant itemResource)) {
+            if (!(resource instanceof ItemResource itemResource)) {
                 throw new IllegalStateException("Cannot get ItemStack of non-item storage");
             }
             if (behaviour.isCreative()) {

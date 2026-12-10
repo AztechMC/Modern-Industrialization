@@ -31,7 +31,6 @@ import aztech.modern_industrialization.pipes.api.PipeConfigType;
 import aztech.modern_industrialization.pipes.api.SavedPipeConfig;
 import aztech.modern_industrialization.pipes.impl.CamouflageHelper;
 import aztech.modern_industrialization.pipes.impl.PipeBlock;
-import aztech.modern_industrialization.thirdparty.fabrictransfer.api.fluid.FluidVariantAttributes;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
@@ -64,7 +63,7 @@ public class ConfigCardItem extends Item {
         if (CamouflageHelper.isReasonableCamouflage(hitState)) {
             player.getItemInHand(usedHand).remove(MIComponents.SAVED_CONFIG);
             player.getItemInHand(usedHand).set(MIComponents.CAMOUFLAGE, hitState);
-            player.displayClientMessage(MITooltips.line(MIText.ConfigCardSetCamouflage, Style.EMPTY).arg(hitState, MITooltips.BLOCK_STATE_PARSER).build(), true);
+            player.sendOverlayMessage(MITooltips.line(MIText.ConfigCardSetCamouflage, Style.EMPTY).arg(hitState, MITooltips.BLOCK_STATE_PARSER).build());
             return true;
         }
         return false;
@@ -107,28 +106,28 @@ public class ConfigCardItem extends Item {
         return super.use(level, player, usedHand);
     }
 
-    private void addItemFilterTooltip(SavedPipeConfig savedConfig, List<Component> tooltipComponents) {
+    private void addItemFilterTooltip(SavedPipeConfig savedConfig, Consumer<Component> tooltipComponents) {
         var filterSlots = savedConfig.filter();
         var setFilters = filterSlots.stream().filter(filterStack -> !filterStack.isEmpty()).toList();
         if (setFilters.isEmpty()) {
-            tooltipComponents.add(MIText.ConfigCardConfiguredNoItems.text()
+            tooltipComponents.accept(MIText.ConfigCardConfiguredNoItems.text()
                     .withStyle(MITooltips.DEFAULT_STYLE));
         } else {
-            tooltipComponents.add(MIText.ConfigCardConfiguredItems.text(
+            tooltipComponents.accept(MIText.ConfigCardConfiguredItems.text(
                     Component.literal("" + setFilters.size())
                             .setStyle(MITooltips.NUMBER_TEXT))
                     .withStyle(MITooltips.DEFAULT_STYLE));
         }
     }
 
-    private void addFluidFilterTooltip(SavedPipeConfig savedConfig, List<Component> tooltipComponents) {
-        if (savedConfig.fluid().isBlank()) {
-            tooltipComponents.add(MIText.ConfigCardConfiguredNoFluid.text()
+    private void addFluidFilterTooltip(SavedPipeConfig savedConfig, Consumer<Component> tooltipComponents) {
+        if (savedConfig.fluid().isEmpty()) {
+            tooltipComponents.accept(MIText.ConfigCardConfiguredNoFluid.text()
                     .withStyle(MITooltips.DEFAULT_STYLE));
 
         } else {
-            tooltipComponents.add(MIText.ConfigCardConfiguredFluid.text(
-                    FluidVariantAttributes.getName(savedConfig.fluid())
+            tooltipComponents.accept(MIText.ConfigCardConfiguredFluid.text(
+                    savedConfig.fluid().getFluidType().getDescription()
                             .plainCopy()
                             .setStyle(MITooltips.NUMBER_TEXT))
                     .withStyle(MITooltips.DEFAULT_STYLE));
@@ -140,8 +139,8 @@ public class ConfigCardItem extends Item {
         var savedConfig = stack.get(MIComponents.SAVED_CONFIG);
         if (savedConfig != null) {
             switch (savedConfig.configType()) {
-                case PipeConfigType.ITEM -> addItemFilterTooltip(savedConfig, tooltipComponents);
-                case PipeConfigType.FLUID -> addFluidFilterTooltip(savedConfig, tooltipComponents);
+                case PipeConfigType.ITEM -> addItemFilterTooltip(savedConfig, tooltip);
+                case PipeConfigType.FLUID -> addFluidFilterTooltip(savedConfig, tooltip);
             }
         }
 

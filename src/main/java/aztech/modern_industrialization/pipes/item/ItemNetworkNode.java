@@ -62,6 +62,7 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.capabilities.BlockCapabilityCache;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import org.jspecify.annotations.Nullable;
 
@@ -282,7 +283,7 @@ public class ItemNetworkNode extends PipeNetworkNode {
                     extractPriority,
                     Arrays.asList(stacks),
                     upgradeStack.copy(),
-                    FluidVariant.blank());
+                    FluidResource.EMPTY);
         }
 
         public void applyConfig(PipeBlockEntity pipe, @Nullable SavedPipeConfig config, Player player) {

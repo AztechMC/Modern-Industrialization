@@ -92,7 +92,7 @@ public final class MIStartupConfig {
                 "Include Transaction Caller Name",
                 "Enable to have transfer transactions include the name of the class that called it.",
                 "Note that this comes at the cost of performance. It is recommended to not use this outside of debugging.")
-                .define("transactionCallerName", !FMLEnvironment.production);
+                .define("transactionCallerName", !FMLLoader.getCurrent().isProduction());
         this.debugCommands = builder.start("debugCommands",
                 "Debug commands",
                 "Enable UNSUPPORTED and DANGEROUS debug commands.")

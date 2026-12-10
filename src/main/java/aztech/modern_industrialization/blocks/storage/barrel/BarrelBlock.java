@@ -27,6 +27,7 @@ package aztech.modern_industrialization.blocks.storage.barrel;
 import aztech.modern_industrialization.MICommonProxy;
 import aztech.modern_industrialization.blocks.storage.AbstractStorageBlock;
 import aztech.modern_industrialization.blocks.storage.StorageBehaviour;
+import aztech.modern_industrialization.transfer.MITransferUtil;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 import aztech.modern_industrialization.util.MobSpawning;
@@ -56,14 +57,16 @@ public class BarrelBlock extends AbstractStorageBlock<ItemResource> implements E
 
     private static boolean transferWithItem(ItemStack stack, BarrelBlockEntity barrelBlockEntity, Direction direction, boolean fromItemToBarrel) {
         if (stack.getItem() instanceof BarrelItem barrelItem && stack.getCount() == 1) {
-            var itemItemHandler = Capabilities.ItemHandler.ITEM.getCapability(stack, null);
-            var blockItemHandler = Capabilities.ItemHandler.BLOCK.getCapability(
+            var itemItemHandler = Capabilities.Item.ITEM.getCapability(stack, null);
+            var blockItemHandler = Capabilities.Item.BLOCK.getCapability(
                     barrelBlockEntity.getLevel(), barrelBlockEntity.getBlockPos(), barrelBlockEntity.getBlockState(),
                     barrelBlockEntity, direction);
             var source = fromItemToBarrel ? itemItemHandler : blockItemHandler;
             var target = fromItemToBarrel ? blockItemHandler : itemItemHandler;
             if (source != null && target != null) {
-                return TransferHelper.moveAll(source, target, true);
+                try (var transaction = Transaction.open(null)) {
+                    return MITransferUtil.move(source, target::insert, item -> true, Integer.MAX_VALUE, transaction) > 0;
+                }
             }
         }
         return false;

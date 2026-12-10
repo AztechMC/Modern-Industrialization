@@ -34,15 +34,17 @@ import aztech.modern_industrialization.inventory.MIInventory;
 import aztech.modern_industrialization.inventory.SlotPositions;
 import aztech.modern_industrialization.machines.guicomponents.MachineProblemsDisplay;
 import java.util.List;
+import java.util.Optional;
+
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Unit;
 import org.jspecify.annotations.Nullable;
 
 public class MachineProblemsDisplayClient extends GuiComponentClient<Unit, MachineProblemsDisplay.Data> {
-    private static final ResourceLocation SLOT_PROBLEM = MI.id("textures/gui/container/slot_problem.png");
+    private static final Identifier SLOT_PROBLEM = MI.id("textures/gui/container/slot_problem.png");
 
     @Nullable
     private MIInventory inventory;
@@ -62,8 +64,8 @@ public class MachineProblemsDisplayClient extends GuiComponentClient<Unit, Machi
     }
 
     public class Renderer implements ClientComponentRenderer {
-        private static void renderSlotProblems(GuiGraphics guiGraphics, int x, int y, List<? extends AbstractConfigurableStack> stacks,
-                SlotPositions positions) {
+        private static void renderSlotProblems(GuiGraphicsExtractor guiGraphics, int x, int y, List<? extends AbstractConfigurableStack> stacks,
+                                               SlotPositions positions) {
             for (int index = 0; index < positions.size(); index++) {
                 // Only display the border on output slots
                 if (!stacks.get(index).canPlayerInsert()) {
@@ -76,7 +78,7 @@ public class MachineProblemsDisplayClient extends GuiComponentClient<Unit, Machi
             }
         }
 
-        private static boolean renderSlotProblemTooltip(Font font, GuiGraphics guiGraphics, int x, int y,
+        private static boolean renderSlotProblemTooltip(Font font, GuiGraphicsExtractor guiGraphics, int x, int y,
                 List<? extends AbstractConfigurableStack> stacks, SlotPositions positions, int cursorX, int cursorY) {
             for (int index = 0; index < positions.size(); index++) {
                 // Only display tooltips on output slots
@@ -86,8 +88,8 @@ public class MachineProblemsDisplayClient extends GuiComponentClient<Unit, Machi
                     int px = x + sx - 1;
                     int py = y + sy - 1;
                     if (cursorX >= px && cursorX < px + 18 && cursorY >= py && cursorY < py + 18) {
-                        guiGraphics.renderComponentTooltip(font, List.of(MIText.MachineMultipleRecipes1.text().withStyle(ChatFormatting.RED),
-                                MIText.MachineMultipleRecipes2.text().withStyle(ChatFormatting.RED)), cursorX, cursorY);
+                        guiGraphics.setTooltipForNextFrame(font, List.of(MIText.MachineMultipleRecipes1.text().withStyle(ChatFormatting.RED),
+                                MIText.MachineMultipleRecipes2.text().withStyle(ChatFormatting.RED)), Optional.empty(), cursorX, cursorY);
                         return true;
                     }
                 }
@@ -96,7 +98,7 @@ public class MachineProblemsDisplayClient extends GuiComponentClient<Unit, Machi
         }
 
         @Override
-        public void renderBackground(GuiGraphics guiGraphics, int x, int y) {
+        public void extractBackground(GuiGraphicsExtractor guiGraphics, int x, int y) {
             if (inventory != null && data.hasProblems()) {
                 renderSlotProblems(guiGraphics, x, y, inventory.getItemStacks(), inventory.itemPositions);
                 renderSlotProblems(guiGraphics, x, y, inventory.getFluidStacks(), inventory.fluidPositions);
@@ -104,7 +106,7 @@ public class MachineProblemsDisplayClient extends GuiComponentClient<Unit, Machi
         }
 
         @Override
-        public boolean renderTooltip(MachineScreen screen, Font font, GuiGraphics guiGraphics, int leftPos, int topPos, int cursorX, int cursorY) {
+        public boolean renderTooltip(MachineScreen screen, Font font, GuiGraphicsExtractor guiGraphics, int leftPos, int topPos, int cursorX, int cursorY) {
             if (inventory != null && data.hasProblems()) {
                 return renderSlotProblemTooltip(font, guiGraphics, leftPos, topPos, inventory.getItemStacks(), inventory.itemPositions, cursorX,
                         cursorY) ||

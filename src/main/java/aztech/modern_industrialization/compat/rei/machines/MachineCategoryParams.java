@@ -118,7 +118,7 @@ public class MachineCategoryParams {
     public List<ItemStack> getRecipeConditionDisplayItems(MachineRecipe recipe) {
         List<ItemStack> items = new ArrayList<>();
         if (steelHatchRequired(recipe)) {
-            items.add(BuiltInRegistries.ITEM.get(MI.id("steel_item_input_hatch")).getDefaultInstance());
+            items.add(BuiltInRegistries.ITEM.getValue(MI.id("steel_item_input_hatch")).getDefaultInstance());
         }
         if (upgradeEuRequired(recipe) > 0) {
             items.add(MIItem.BASIC_UPGRADE.stack());

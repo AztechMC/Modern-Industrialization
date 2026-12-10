@@ -25,11 +25,11 @@
 package aztech.modern_industrialization.pipes.api;
 
 import aztech.modern_industrialization.pipes.item.ItemPipeInterface;
-import aztech.modern_industrialization.thirdparty.fabrictransfer.api.fluid.FluidVariant;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
 
 public record SavedPipeConfig(
         PipeConfigType configType,
@@ -39,7 +39,7 @@ public record SavedPipeConfig(
         int extractPriority,
         List<ItemStack> filter,
         ItemStack upgrade,
-        FluidVariant fluid) {
+        FluidResource fluid) {
     public static final Codec<SavedPipeConfig> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             PipeConfigType.CODEC.fieldOf("configType").forGetter(SavedPipeConfig::configType),
             PipeEndpointType.CODEC.fieldOf("connectionType").forGetter(SavedPipeConfig::connectionType),
@@ -49,5 +49,5 @@ public record SavedPipeConfig(
             ItemStack.OPTIONAL_CODEC.listOf(0, ItemPipeInterface.SLOTS).fieldOf("filter")
                     .forGetter(SavedPipeConfig::filter),
             ItemStack.OPTIONAL_CODEC.fieldOf("upgrade").forGetter(SavedPipeConfig::upgrade),
-            FluidVariant.CODEC.fieldOf("fluid").forGetter(SavedPipeConfig::fluid)).apply(instance, SavedPipeConfig::new));
+            FluidResource.CODEC.fieldOf("fluid").forGetter(SavedPipeConfig::fluid)).apply(instance, SavedPipeConfig::new));
 }

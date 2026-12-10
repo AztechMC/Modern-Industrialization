@@ -25,8 +25,6 @@
 package aztech.modern_industrialization.client.compat.guideme.recipe.fluid;
 
 import aztech.modern_industrialization.MITooltips;
-import aztech.modern_industrialization.thirdparty.fabrictransfer.api.fluid.FluidVariant;
-import aztech.modern_industrialization.thirdparty.fabrictransfer.api.fluid.FluidVariantAttributes;
 import aztech.modern_industrialization.util.FluidHelper;
 import aztech.modern_industrialization.util.TextHelper;
 import guideme.document.interaction.GuideTooltip;
@@ -42,16 +40,17 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforgespi.language.IModInfo;
 
 public class MIGuideFluidTooltip implements GuideTooltip {
-    private final FluidVariant fluid;
+    private final FluidResource fluid;
     private final ItemStack icon;
     private final long amount;
     private final float probability;
     private final boolean input;
 
-    public MIGuideFluidTooltip(FluidVariant fluid, long amount, float probability, boolean input) {
+    public MIGuideFluidTooltip(FluidResource fluid, long amount, float probability, boolean input) {
         this.fluid = fluid;
         this.icon = fluid.getFluid().getFluidType().getBucket(fluid.toStack(1));
         this.amount = amount;
@@ -68,7 +67,7 @@ public class MIGuideFluidTooltip implements GuideTooltip {
     public List<ClientTooltipComponent> getLines() {
         List<Component> lines = new ArrayList<>();
 
-        lines.add(FluidVariantAttributes.getName(fluid));
+        lines.add(Component.translatable(fluid.value().getFluidType().getDescriptionId()));
 
         if (Minecraft.getInstance().options.advancedItemTooltips) {
             lines.add(Component.literal(BuiltInRegistries.FLUID.getKey(fluid.getFluid()).toString()).withStyle(ChatFormatting.DARK_GRAY));

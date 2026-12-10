@@ -84,13 +84,13 @@ public class BuiltMultiblockQuestTask extends AbstractBooleanTask {
                 .thenComparing(o -> o.shape().orElse(null), Comparator.nullsFirst(Comparator.naturalOrder())));
         return NameMap.of(options.getFirst(), options)
                 .name(option -> {
-                    var name = BuiltInRegistries.ITEM.get(option.id()).getDescription().copy();
+                    var name = Component.translatable(BuiltInRegistries.ITEM.getValue(option.id()).getDescriptionId());
                     if (option.shape().isPresent()) {
                         name.append(" (").append(option.shape().get()).append(")");
                     }
                     return name;
                 })
-                .icon(option -> ItemIcon.getItemIcon(BuiltInRegistries.ITEM.get(option.id())))
+                .icon(option -> ItemIcon.getItemIcon(BuiltInRegistries.ITEM.getValue(option.id())))
                 .create();
     }
 
@@ -111,13 +111,13 @@ public class BuiltMultiblockQuestTask extends AbstractBooleanTask {
 
     @Override
     public Icon getAltIcon() {
-        var block = BuiltInRegistries.BLOCK.get(multiblock.id());
+        var block = BuiltInRegistries.BLOCK.getValue(multiblock.id());
         return block == Blocks.AIR ? super.getAltIcon() : ItemIcon.getItemIcon(block.asItem());
     }
 
     @Override
     public Component getAltTitle() {
-        var block = BuiltInRegistries.BLOCK.get(multiblock.id());
+        var block = BuiltInRegistries.BLOCK.getValue(multiblock.id());
         if (block == Blocks.AIR) {
             return super.getAltTitle();
         }

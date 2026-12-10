@@ -33,6 +33,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.RenderPipelines;
@@ -75,25 +76,19 @@ public class ForgeHammerScreen extends MIContainerScreen<ForgeHammerScreenHandle
     }
 
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (keyCode == InputConstants.KEY_SPACE) {
+    public boolean keyPressed(KeyEvent event) {
+        if (event.key() == InputConstants.KEY_SPACE) {
             var lastRecipe = handler.getLastCraftedRecipe();
             if (lastRecipe != null) {
                 new MoveRecipePacket(
                         handler.containerId,
-                        lastRecipe.id(),
+                        lastRecipe.id().identifier(),
                         0,
                         64).sendToServer();
                 return true;
             }
         }
-        return super.keyPressed(keyCode, scanCode, modifiers);
-    }
-
-    @Override
-    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float delta) {
-        super.render(guiGraphics, mouseX, mouseY, delta);
-        this.renderTooltip(guiGraphics, mouseX, mouseY);
+        return super.keyPressed(event);
     }
 
     @Override

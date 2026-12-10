@@ -50,9 +50,6 @@ public class LytMachineRecipeHeaderConditionItemImage extends LytBlock implement
     protected void onLayoutMoved(int deltaX, int deltaY) {}
 
     @Override
-    public void renderBatch(RenderContext context, MultiBufferSource buffers) {}
-
-    @Override
     public void render(RenderContext context) {
         if (!displayedItems.isEmpty()) {
             context.renderItem(getDisplayedItem(), bounds.x(), bounds.y(), 8, 8);

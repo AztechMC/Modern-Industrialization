@@ -24,29 +24,28 @@
 
 package aztech.modern_industrialization.machines.gui;
 
+import aztech.modern_industrialization.MICommonProxy;
 import aztech.modern_industrialization.compat.rei.machines.ReiMachineRecipes;
 import aztech.modern_industrialization.inventory.ConfigurableFluidStack;
 import aztech.modern_industrialization.inventory.ConfigurableItemStack;
 import aztech.modern_industrialization.inventory.MoveRecipeHandler;
 import aztech.modern_industrialization.machines.MachineBlockEntity;
 import aztech.modern_industrialization.network.machines.MachineComponentSyncPacket;
-import aztech.modern_industrialization.thirdparty.fabrictransfer.api.fluid.FluidVariant;
-import aztech.modern_industrialization.thirdparty.fabrictransfer.api.item.ItemVariant;
-import aztech.modern_industrialization.thirdparty.fabrictransfer.api.transaction.Transaction;
 import com.google.common.primitives.Ints;
 import io.netty.buffer.Unpooled;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.items.wrapper.PlayerMainInvWrapper;
+import net.neoforged.neoforge.transfer.access.ItemAccess;
+import net.neoforged.neoforge.transfer.item.PlayerInventoryWrapper;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
 
 public class MachineMenuServer extends MachineMenuCommon implements MoveRecipeHandler {
     public final MachineBlockEntity blockEntity;
@@ -89,20 +88,20 @@ public class MachineMenuServer extends MachineMenuCommon implements MoveRecipeHa
     }
 
     @Override
-    public void moveRecipe(ResourceLocation recipeId, int fillAction, int amount) {
+    public void moveRecipe(Identifier recipeId, int fillAction, int amount) {
         var category = ReiMachineRecipes.categories.get(guiParams.blockId);
         if (category == null) {
             return;
         }
         var world = playerInventory.player.level();
-        var recipeHolder = world.getRecipeManager().getAllRecipesFor(category.recipeType).stream()
-                .filter(r -> r.id().equals(recipeId)).findFirst().orElse(null);
+        var recipeHolder = MICommonProxy.INSTANCE.getRecipeMap(world).byType(category.recipeType).stream()
+                .filter(r -> r.id().identifier().equals(recipeId)).findFirst().orElse(null);
         if (recipeHolder == null) {
             return;
         }
         var recipe = recipeHolder.value();
 
-        var playerInventory = new PlayerMainInvWrapper(this.playerInventory);
+        var playerInventory = PlayerInventoryWrapper.of(this.playerInventory);
         var machineItemInventory = this.getMachineInventory().itemStorage;
         var machineFluidInventory = this.getMachineInventory().fluidStorage;
 
@@ -111,7 +110,7 @@ public class MachineMenuServer extends MachineMenuCommon implements MoveRecipeHa
         for (var itemInput : recipe.itemInputs) {
             int remainingAmount = Ints.saturatedCast((long) itemInput.amount() * amount);
             // Check contents of the machine first
-            for (int slot = 0; slot < machineItemInventory.itemHandler.getSlots(); slot++) {
+            for (int slot = 0; slot < machineItemInventory.size(); slot++) {
                 if (remainingAmount <= 0) {
                     continue itemLoop;
                 }
@@ -119,26 +118,29 @@ public class MachineMenuServer extends MachineMenuCommon implements MoveRecipeHa
                 if (!configurableStack.canPlayerInsert()) {
                     continue;
                 }
-                var stack = machineItemInventory.itemHandler.getStackInSlot(slot);
-                if (itemInput.matches(stack)) {
-                    remainingAmount -= stack.getCount();
+                var resource = machineItemInventory.getResource(slot);
+                if (itemInput.matches(resource.toStack())) {
+                    remainingAmount -= machineItemInventory.getAmountAsInt(slot);
                 }
             }
             // Try to insert from player inventory
-            for (int slot = 0; slot < playerInventory.getSlots(); slot++) {
+            for (int slot = 0; slot < playerInventory.size(); slot++) {
                 if (remainingAmount <= 0) {
                     continue itemLoop;
                 }
-                var stack = playerInventory.getStackInSlot(slot);
-                if (itemInput.matches(stack)) {
-                    var tryExtracted = playerInventory.extractItem(slot, remainingAmount, true);
-                    if (tryExtracted.isEmpty()) {
+                var resource = playerInventory.getResource(slot);
+                if (itemInput.matches(resource.toStack())) {
+                    int amountToExtract;
+                    try (var simulate = Transaction.open(null)) {
+                        amountToExtract = playerInventory.extract(slot, resource, remainingAmount, simulate);
+                    }
+                    if (amountToExtract == 0) {
                         continue;
                     }
                     try (var transaction = Transaction.openRoot()) {
-                        int insertedAmount = Ints.saturatedCast(machineItemInventory.insert(ItemVariant.of(tryExtracted), tryExtracted.getCount(), transaction, ConfigurableItemStack::canPlayerInsert, false));
+                        int insertedAmount = Ints.saturatedCast(machineItemInventory.insert(resource, amountToExtract, transaction, ConfigurableItemStack::canPlayerInsert, false));
                         if (insertedAmount > 0) {
-                            playerInventory.extractItem(slot, insertedAmount, false);
+                            playerInventory.extract(slot, resource, insertedAmount, transaction);
                             transaction.commit();
                             remainingAmount -= insertedAmount;
                         }
@@ -150,9 +152,9 @@ public class MachineMenuServer extends MachineMenuCommon implements MoveRecipeHa
         // Handle fluid inputs
         fluidLoop:
         for (var fluidInput : recipe.fluidInputs) {
-            int remainingAmount = Ints.saturatedCast(fluidInput.amount() * amount);
+            int remainingAmount = fluidInput.amount() * amount;
             // Check contents of the machine first
-            for (int tank = 0; tank < machineFluidInventory.fluidHandler.getTanks(); tank++) {
+            for (int tank = 0; tank < machineFluidInventory.size(); tank++) {
                 if (remainingAmount <= 0) {
                     continue fluidLoop;
                 }
@@ -160,32 +162,40 @@ public class MachineMenuServer extends MachineMenuCommon implements MoveRecipeHa
                 if (!configurableStack.canPlayerInsert()) {
                     continue;
                 }
-                var fluidStack = machineFluidInventory.fluidHandler.getFluidInTank(tank);
-                if (fluidInput.fluid().test(fluidStack)) {
-                    remainingAmount -= fluidStack.getAmount();
+                var resource = machineFluidInventory.getResource(tank);
+                int fluidAmount = machineFluidInventory.getAmountAsInt(tank);
+                if (fluidInput.fluid().test(resource.toStack(fluidAmount))) {
+                    remainingAmount -= fluidAmount;
                 }
             }
             // Try to insert from fluid containers in player inventory
-            for (int slot = 0; slot < playerInventory.getSlots(); slot++) {
+            for (int slot = 0; slot < playerInventory.size(); slot++) {
                 if (remainingAmount <= 0) {
                     continue fluidLoop;
                 }
-                var stack = playerInventory.getStackInSlot(slot);
-                if (stack.getCapability(Capabilities.FluidHandler.ITEM) != null) {
-                    var fluidContainerStack = stack.copy();
-                    var fluidContainer = fluidContainerStack.getCapability(Capabilities.FluidHandler.ITEM);
-                    for (int tank = 0; tank < fluidContainer.getTanks(); tank++) {
-                        var fluidStack = fluidContainer.getFluidInTank(tank);
-                        if (fluidInput.fluid().test(fluidStack)) {
-                            var tryExtracted = fluidContainer.drain(fluidStack.copyWithAmount(remainingAmount), IFluidHandler.FluidAction.SIMULATE);
-                            if (tryExtracted.isEmpty()) {
+                var originalResourceAccess = ItemAccess.forHandlerIndex(playerInventory, slot);
+                if (originalResourceAccess.getCapability(Capabilities.Fluid.ITEM) != null) {
+                    if (playerInventory.getAmountAsInt(slot) > 1) {
+                        continue;
+                    }
+                    var resourceAccess = ItemAccess.forStack(playerInventory.getResource(slot).toStack());
+                    var fluidContainer = resourceAccess.getCapability(Capabilities.Fluid.ITEM);
+                    for (int index = 0; index < fluidContainer.size(); index++) {
+                        var resource = fluidContainer.getResource(index);
+                        var resourceStack = resource.toStack(fluidContainer.getAmountAsInt(index));
+                        if (fluidInput.fluid().test(resourceStack)) {
+                            int extractedAmount;
+                            try (var simulated = Transaction.open(null)) {
+                                extractedAmount = fluidContainer.extract(resource, fluidContainer.getAmountAsInt(index), simulated);
+                            }
+                            if (extractedAmount == 0) {
                                 continue;
                             }
                             try (var transaction = Transaction.openRoot()) {
-                                int insertedAmount = Ints.saturatedCast(machineFluidInventory.insert(FluidVariant.of(tryExtracted), tryExtracted.getAmount(), transaction, ConfigurableFluidStack::canPlayerInsert, false));
+                                int insertedAmount = Ints.saturatedCast(machineFluidInventory.insert(resource, extractedAmount, transaction, ConfigurableFluidStack::canPlayerInsert, false));
                                 if (insertedAmount > 0) {
-                                    fluidContainer.drain(fluidStack.copyWithAmount(remainingAmount), IFluidHandler.FluidAction.EXECUTE);
-                                    playerInventory.setStackInSlot(slot, fluidContainerStack);
+                                    fluidContainer.extract(resource, remainingAmount, transaction);
+                                    originalResourceAccess.exchange(resourceAccess.getResource(), resourceAccess.getAmount(), transaction);
                                     transaction.commit();
                                     remainingAmount -= insertedAmount;
                                 }

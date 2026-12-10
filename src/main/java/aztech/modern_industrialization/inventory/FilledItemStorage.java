@@ -24,18 +24,19 @@
 
 package aztech.modern_industrialization.inventory;
 
-import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
 
 public interface FilledItemStorage {
-    static boolean isFull(IItemHandler handler) {
+    static boolean isFull(ResourceHandler<ItemResource> handler) {
         // If we have a FilledItemStorage implementation, check that since it will be faster
         if (handler instanceof FilledItemStorage filled) {
             return filled.isFull();
         }
         // Check the slots manually for fullness
         // Beware that if a mod implements IItemHandler#getStackInSlot poorly (i.e. copies stacks each time it returns) this can do more harm than good
-        for (int index = 0; index < handler.getSlots(); index++) {
-            if (handler.getStackInSlot(index).getCount() < handler.getSlotLimit(index)) {
+        for (int index = 0; index < handler.size(); index++) {
+            if (handler.getAmountAsLong(index) < handler.getCapacityAsLong(index, ItemResource.EMPTY)) {
                 return false;
             }
         }

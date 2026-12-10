@@ -27,7 +27,6 @@ package aztech.modern_industrialization.client.compat.guideme.recipe.fluid;
 import aztech.modern_industrialization.client.compat.guideme.MIGuideMeRenderHelper;
 import aztech.modern_industrialization.client.machines.gui.MachineScreen;
 import aztech.modern_industrialization.machines.recipe.MachineRecipe;
-import aztech.modern_industrialization.thirdparty.fabrictransfer.api.fluid.FluidVariant;
 import guideme.document.LytRect;
 import guideme.document.block.LytBlock;
 import guideme.document.interaction.GuideTooltip;
@@ -39,6 +38,7 @@ import java.util.Optional;
 import java.util.concurrent.TimeUnit;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.world.level.material.Fluid;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import org.jspecify.annotations.Nullable;
 
 public class LytMIFluidSlot extends LytBlock implements InteractiveElement {
@@ -90,9 +90,6 @@ public class LytMIFluidSlot extends LytBlock implements InteractiveElement {
     protected void onLayoutMoved(int deltaX, int deltaY) {}
 
     @Override
-    public void renderBatch(RenderContext context, MultiBufferSource buffers) {}
-
-    @Override
     public void render(RenderContext context) {
         var x = bounds.x();
         var y = bounds.y();
@@ -101,7 +98,7 @@ public class LytMIFluidSlot extends LytBlock implements InteractiveElement {
 
         var fluid = getDisplayedFluid();
         if (fluid != null) {
-            context.renderFluid(fluid, x + PADDING, y + PADDING, 1, ITEM_SIZE, ITEM_SIZE);
+            context.renderFluid(fluid, x + PADDING, y + PADDING, ITEM_SIZE, ITEM_SIZE);
         }
     }
 
@@ -111,7 +108,7 @@ public class LytMIFluidSlot extends LytBlock implements InteractiveElement {
         if (fluid == null) {
             return Optional.empty();
         }
-        return Optional.of(new MIGuideFluidTooltip(FluidVariant.of(fluid), amount, probability, input));
+        return Optional.of(new MIGuideFluidTooltip(FluidResource.of(fluid), amount, probability, input));
     }
 
     @Nullable

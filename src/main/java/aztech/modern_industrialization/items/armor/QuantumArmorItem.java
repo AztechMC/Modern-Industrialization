@@ -41,7 +41,8 @@ public class QuantumArmorItem extends Item {
                 .equippable(type.getSlot())
                 .stacksTo(1)
                 .rarity(Rarity.EPIC)
-                .attributes(buildModifiers(type)).setNoRepair());
+                .attributes(buildModifiers(type))
+                .setNoCombineRepair());
     }
 
     private static ItemAttributeModifiers buildModifiers(ArmorType type) {

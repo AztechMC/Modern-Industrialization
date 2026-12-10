@@ -25,19 +25,18 @@
 package aztech.modern_industrialization.client.machines.multiblocks;
 
 import aztech.modern_industrialization.machines.multiblocks.MultiblockMemberTooltipData;
+import aztech.modern_industrialization.util.MIIngredientHelper;
 import aztech.modern_industrialization.util.TextHelper;
 import com.mojang.datafixers.util.Either;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.ClientHooks;
-import org.joml.Matrix4f;
 
 public record MultiblockMemberTooltip(MultiblockMemberTooltipData data) implements ClientTooltipComponent {
     private List<ClientTooltipComponent> getLines() {
@@ -55,8 +54,8 @@ public record MultiblockMemberTooltip(MultiblockMemberTooltipData data) implemen
     }
 
     @Override
-    public int getHeight() {
-        return 18 + Math.max(0, getLines().size() - 1) * (Minecraft.getInstance().font.lineHeight + 1);
+    public int getHeight(Font font) {
+        return 18 + Math.max(0, getLines().size() - 1) * (font.lineHeight + 1);
     }
 
     @Override
@@ -74,7 +73,7 @@ public record MultiblockMemberTooltip(MultiblockMemberTooltipData data) implemen
     }
 
     private ItemStack getItemToDisplay() {
-        var items = data.member().getItemPreviewState(data.registries()).getItems();
+        var items = MIIngredientHelper.getItemStacks(Minecraft.getInstance().level, data.member().getItemPreviewState(data.registries()), 1);
         if (items.length == 0) {
             return ItemStack.EMPTY;
         }
@@ -83,18 +82,18 @@ public record MultiblockMemberTooltip(MultiblockMemberTooltipData data) implemen
     }
 
     @Override
-    public void renderImage(Font font, int x, int y, GuiGraphics graphics) {
-        graphics.renderFakeItem(getItemToDisplay(), x, y);
+    public void extractImage(Font font, int x, int y, int w, int h, GuiGraphicsExtractor graphics) {
+        graphics.fakeItem(getItemToDisplay(), x, y);
     }
 
     @Override
-    public void renderText(Font font, int x, int y, Matrix4f matrix, MultiBufferSource.BufferSource buffer) {
+    public void extractText(GuiGraphicsExtractor graphics, Font font, int x, int y) {
         var lines = getLines();
         for (int index = 0; index < lines.size(); index++) {
             var line = lines.get(index);
             int lineX = x + (index == 0 ? 18 : 0);
             int lineY = y + 4 + (index * (font.lineHeight + 1)) + (index > 0 ? 4 : 0);
-            line.renderText(font, lineX, lineY, matrix, buffer);
+            line.extractText(graphics, font, lineX, lineY);
         }
     }
 }

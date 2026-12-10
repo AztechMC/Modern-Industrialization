@@ -25,6 +25,8 @@
 package aztech.modern_industrialization.util;
 
 import aztech.modern_industrialization.pipes.api.PipeEndpointType;
+
+import java.util.Collection;
 import java.util.List;
 import java.util.function.Function;
 
@@ -89,7 +91,7 @@ public class NbtHelper {
         }
     }
 
-    public static <T> void getList(ValueInput input, String key, List<T> list, Codec<T> elementCodec) {
+    public static <T> void getList(ValueInput input, String key, Collection<T> list, Codec<T> elementCodec) {
         list.clear();
         for (T t : input.listOrEmpty(key, elementCodec)) {
             list.add(t);

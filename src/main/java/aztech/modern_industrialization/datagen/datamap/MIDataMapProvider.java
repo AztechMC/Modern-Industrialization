@@ -108,14 +108,14 @@ public class MIDataMapProvider extends DataMapProvider {
         addFluidFuel(MIFluids.DIESEL, 400);
         addFluidFuel(MIFluids.BOOSTED_DIESEL, 800);
 
-        addFluidFuel(ResourceLocation.fromNamespaceAndPath("immersiveengineering", "creosote"), creosote, new ModLoadedCondition("immersiveengineering"));
+        addFluidFuel(Identifier.fromNamespaceAndPath("immersiveengineering", "creosote"), creosote, new ModLoadedCondition("immersiveengineering"));
     }
 
     private void addFluidFuel(FluidDefinition fluidDefinition, int euPerMb) {
         addFluidFuel(fluidDefinition.getId(), euPerMb);
     }
 
-    private void addFluidFuel(ResourceLocation fluidId, int euPerMb, ICondition... conditions) {
+    private void addFluidFuel(Identifier fluidId, int euPerMb, ICondition... conditions) {
         builder(MIDataMaps.FLUID_FUELS).add(fluidId, new FluidFuel(euPerMb), false, conditions);
     }
 

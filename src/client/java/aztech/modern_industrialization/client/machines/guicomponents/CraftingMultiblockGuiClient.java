@@ -60,11 +60,11 @@ public class CraftingMultiblockGuiClient extends GuiComponentClient<Unit, Crafti
     public static class BaseScreenRenderer {
         private static final Identifier TEXTURE = MI.id("textures/gui/container/multiblock_info.png");
 
-        protected static int drawWordWrap(GuiGraphics graphics, Font font, Component text, int x, int y, int lineHeight, int color, boolean dropShadow) {
+        protected static int drawWordWrap(GuiGraphicsExtractor graphics, Font font, Component text, int x, int y, int lineHeight, int color, boolean dropShadow) {
             int lineWidth = CraftingMultiblockGui.W - 10;
             int deltaY = 0;
             for (var line : font.split(text, lineWidth)) {
-                graphics.drawString(font, line, x, y + deltaY, color, dropShadow);
+                graphics.text(font, line, x, y + deltaY, color, dropShadow);
                 deltaY += lineHeight;
             }
             return deltaY;
@@ -131,11 +131,11 @@ public class CraftingMultiblockGuiClient extends GuiComponentClient<Unit, Crafti
         }
 
         @Override
-        public boolean renderTooltip(MachineScreen screen, Font font, GuiGraphics guiGraphics, int x, int y, int cursorX, int cursorY) {
+        public boolean renderTooltip(MachineScreen screen, Font font, GuiGraphicsExtractor guiGraphics, int x, int y, int cursorX, int cursorY) {
             if (RenderHelper.isPointWithinRectangle(CraftingMultiblockGui.X, CraftingMultiblockGui.Y, CraftingMultiblockGui.W, CraftingMultiblockGui.H, cursorX - x, cursorY - y)) {
                 List<Component> tooltip = getTooltip();
                 if (!tooltip.isEmpty()) {
-                    guiGraphics.renderTooltip(font, tooltip, Optional.empty(), cursorX, cursorY);
+                    guiGraphics.setTooltipForNextFrame(font, tooltip, Optional.empty(), cursorX, cursorY);
                     return true;
                 }
             }

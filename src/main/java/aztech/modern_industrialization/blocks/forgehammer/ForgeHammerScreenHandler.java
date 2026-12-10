@@ -369,6 +369,7 @@ public class ForgeHammerScreenHandler extends AbstractContainerMenu implements M
         });
     }
 
+    @Override
     public void moveRecipe(Identifier recipeId, int fillAction, int amount) {
         var recipeHolder = MICommonProxy.INSTANCE.getRecipeMap(this.world).byType(MIRegistries.FORGE_HAMMER_RECIPE_TYPE.get()).stream()
                 .filter(r -> r.id().identifier().equals(recipeId)).findFirst().orElse(null);

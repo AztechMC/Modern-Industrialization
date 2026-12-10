@@ -38,7 +38,6 @@ import aztech.modern_industrialization.compat.rei.machines.SteamMode;
 import aztech.modern_industrialization.items.ForgeTool;
 import aztech.modern_industrialization.machines.init.MIMachineRecipeTypes;
 import aztech.modern_industrialization.machines.recipe.MachineRecipe;
-import aztech.modern_industrialization.thirdparty.fabrictransfer.api.item.ItemVariant;
 import aztech.modern_industrialization.util.TextHelper;
 import guideme.compiler.tags.RecipeTypeMappingSupplier;
 import guideme.document.DefaultStyles;
@@ -54,6 +53,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeHolder;
+import net.neoforged.neoforge.transfer.item.ItemResource;
 
 public class MIRecipeTypeContributions implements RecipeTypeMappingSupplier {
     @Override
@@ -75,7 +75,7 @@ public class MIRecipeTypeContributions implements RecipeTypeMappingSupplier {
 
         return LytStandardRecipeBox.builder()
                 .icon(MIBlock.FORGE_HAMMER)
-                .title(MIBlock.FORGE_HAMMER.asItem().getDescription().getString())
+                .title(Component.translatable(MIBlock.FORGE_HAMMER.asItem().getDescriptionId()).getString())
                 .addTop(durabilityText)
                 .customBody(forgeHammerGrid(recipe))
                 .build(holder);
@@ -89,12 +89,12 @@ public class MIRecipeTypeContributions implements RecipeTypeMappingSupplier {
         grid.setAlignItems(AlignItems.CENTER);
         grid.setWrap(false);
 
-        grid.append(requiresTool ? new LytMIItemSlot(Ingredient.of(ForgeTool.TAG), 1, 1, true) : new LytMIItemSlot(true));
+        grid.append(requiresTool ? new LytMIItemSlot(Ingredient.of(BuiltInRegistries.ITEM.getOrThrow(ForgeTool.TAG)), 1, 1, true) : new LytMIItemSlot(true));
         grid.append(new LytMIItemSlot(recipe.ingredient(), recipe.count(), 1, true));
 
         grid.append(new LytGuiSprite(GuiAssets.ARROW, new LytSize(24, 17)));
 
-        grid.append(new LytMIItemSlot(ItemVariant.of(recipe.result()), recipe.result().getCount(), 1, false));
+        grid.append(new LytMIItemSlot(ItemResource.of(recipe.result()), recipe.result().count(), 1, false));
 
         return grid;
     }
@@ -105,7 +105,7 @@ public class MIRecipeTypeContributions implements RecipeTypeMappingSupplier {
             if (params.recipeType == recipe.getType() && params.recipePredicate.test(recipe)) {
                 var paramsDimensions = params.calculateDimensions();
                 return LytStandardRecipeBox.builder()
-                        .icon(BuiltInRegistries.ITEM.get(params.workstations.getFirst()).getDefaultInstance())
+                        .icon(BuiltInRegistries.ITEM.getValue(params.workstations.getFirst()).getDefaultInstance())
                         .title(Component.translatable("rei_categories.%s.%s".formatted(params.category.getNamespace(), params.category.getPath())).getString())
                         .addTop(machineHeader(params, paramsDimensions, recipe))
                         .customBody(new LytMachineRecipeSlots(params, paramsDimensions, recipe))

@@ -29,21 +29,21 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
 import net.minecraft.advancements.Criterion;
-import net.minecraft.advancements.critereon.ContextAwarePredicate;
-import net.minecraft.advancements.critereon.EntityPredicate;
-import net.minecraft.advancements.critereon.SimpleCriterionTrigger;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.advancements.criterion.ContextAwarePredicate;
+import net.minecraft.advancements.criterion.EntityPredicate;
+import net.minecraft.advancements.criterion.SimpleCriterionTrigger;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import org.jspecify.annotations.Nullable;
 
 public class BuiltMultiblockTrigger extends SimpleCriterionTrigger<BuiltMultiblockTrigger.TriggerInstance> {
-    public static Criterion<TriggerInstance> builtMultiblock(ResourceLocation multiblockId, @Nullable String shapeId) {
+    public static Criterion<TriggerInstance> builtMultiblock(Identifier multiblockId, @Nullable String shapeId) {
         return MIAdvancementTriggers.BUILT_MULTIBLOCK.get().createCriterion(new TriggerInstance(
                 Optional.empty(),
                 Optional.of(new MultiblockPredicate(multiblockId, Optional.ofNullable(shapeId)))));
     }
 
-    public static Criterion<TriggerInstance> builtMultiblock(ResourceLocation multiblockId) {
+    public static Criterion<TriggerInstance> builtMultiblock(Identifier multiblockId) {
         return builtMultiblock(multiblockId, null);
     }
 
@@ -68,10 +68,10 @@ public class BuiltMultiblockTrigger extends SimpleCriterionTrigger<BuiltMultiblo
         }
     }
 
-    public record MultiblockPredicate(ResourceLocation id, Optional<String> shape) {
+    public record MultiblockPredicate(Identifier id, Optional<String> shape) {
         public static final Codec<MultiblockPredicate> CODEC = RecordCodecBuilder.create((instance) -> instance
                 .group(
-                        ResourceLocation.CODEC.fieldOf("id").forGetter(MultiblockPredicate::id),
+                        Identifier.CODEC.fieldOf("id").forGetter(MultiblockPredicate::id),
                         Codec.STRING.optionalFieldOf("shape").forGetter(MultiblockPredicate::shape))
                 .apply(instance, MultiblockPredicate::new));
 

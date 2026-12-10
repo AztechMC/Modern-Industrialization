@@ -47,14 +47,14 @@ public interface NetworkNodeConnection {
         if (player.isShiftKeyDown()) {
             stack.remove(MIComponents.CAMOUFLAGE);
             stack.set(MIComponents.SAVED_CONFIG, getConfig());
-            player.displayClientMessage(MIText.ConfigCardSet.text(), true);
+            player.sendOverlayMessage(MIText.ConfigCardSet.text());
         } else if (stack.has(MIComponents.SAVED_CONFIG)) {
             SavedPipeConfig config = stack.get(MIComponents.SAVED_CONFIG);
             if (config.configType().equals(conn.getConfigType())) {
                 applyConfig(pipe, config, player);
-                player.displayClientMessage(MIText.ConfigCardApplied.text(), true);
+                player.sendOverlayMessage(MIText.ConfigCardApplied.text());
             } else {
-                player.displayClientMessage(MIText.ConfigCardWrongType.text(), true);
+                player.sendOverlayMessage(MIText.ConfigCardWrongType.text());
             }
         }
     }

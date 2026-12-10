@@ -30,24 +30,24 @@ import io.netty.buffer.ByteBuf;
 import java.util.Optional;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 
-public record BuiltMultiblockContext(ResourceLocation id, Optional<String> shape) {
+public record BuiltMultiblockContext(Identifier id, Optional<String> shape) {
     public static final Codec<BuiltMultiblockContext> CODEC = RecordCodecBuilder.create(instance -> instance
             .group(
-                    ResourceLocation.CODEC.fieldOf("id").forGetter(BuiltMultiblockContext::id),
+                    Identifier.CODEC.fieldOf("id").forGetter(BuiltMultiblockContext::id),
                     Codec.STRING.optionalFieldOf("shape").forGetter(BuiltMultiblockContext::shape))
             .apply(instance, BuiltMultiblockContext::new));
 
     public static final StreamCodec<ByteBuf, BuiltMultiblockContext> STREAM_CODEC = StreamCodec.composite(
-            ResourceLocation.STREAM_CODEC,
+            Identifier.STREAM_CODEC,
             BuiltMultiblockContext::id,
             ByteBufCodecs.optional(ByteBufCodecs.STRING_UTF8),
             BuiltMultiblockContext::shape,
             BuiltMultiblockContext::new);
 
-    public BuiltMultiblockContext(ResourceLocation id, @Nullable String shape) {
+    public BuiltMultiblockContext(Identifier id, @Nullable String shape) {
         this(id, shape == null || shape.isEmpty() ? Optional.empty() : Optional.of(shape));
     }
 }

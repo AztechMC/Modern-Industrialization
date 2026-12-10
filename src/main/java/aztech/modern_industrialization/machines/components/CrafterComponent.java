@@ -69,9 +69,9 @@ import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.FluidUtil;
 import net.neoforged.neoforge.fluids.crafting.FluidIngredient;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.fluid.FluidUtil;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.resource.DataComponentHolderResource;
 import org.jspecify.annotations.Nullable;
@@ -527,7 +527,7 @@ public class CrafterComponent implements MachineComponent.ServerOnly, CrafterAcc
         }
         output.putInt("efficiencyTicks", this.efficiencyTicks);
         output.putInt("maxEfficiencyTicks", this.maxEfficiencyTicks);
-        tag.putBoolean("finishedRecipe", this.finishedRecipe);
+        output.putBoolean("finishedRecipe", this.finishedRecipe);
     }
 
     public void readNbt(ValueInput input, boolean isUpgradingMachine) {
@@ -541,7 +541,7 @@ public class CrafterComponent implements MachineComponent.ServerOnly, CrafterAcc
         }
         this.efficiencyTicks = input.getIntOr("efficiencyTicks", 0);
         this.maxEfficiencyTicks = input.getIntOr("maxEfficiencyTicks", 0);
-        this.finishedRecipe = tag.getBoolean("finishedRecipe");
+        this.finishedRecipe = input.getBooleanOr("finishedRecipe", false);
     }
 
     public static boolean doInputsMatch(List<ConfigurableItemStack> itemInputs, List<ConfigurableFluidStack> fluidInputs, MachineRecipe recipe) {
@@ -604,7 +604,7 @@ public class CrafterComponent implements MachineComponent.ServerOnly, CrafterAcc
 
     protected static boolean takeFluidInputs(List<ConfigurableFluidStack> baseList, PlayerStatistics stats, MachineRecipe recipe, boolean oneInputPerStack, boolean simulate) {
         boolean[] usedStacks = oneInputPerStack ? new boolean[baseList.size()] : null;
-        long[] used = simulate ? new long[baseList.size()] : null;
+        int[] used = simulate ? new int[baseList.size()] : null;
 
         boolean ok = true;
         for (MachineRecipe.FluidInput input : recipe.fluidInputs) {
@@ -621,7 +621,7 @@ public class CrafterComponent implements MachineComponent.ServerOnly, CrafterAcc
                 }
 
                 ConfigurableFluidStack stack = baseList.get(stackIndex);
-                long amount = stack.getAmount();
+                int amount = stack.getAmount();
                 if (simulate) {
                     amount -= used[stackIndex];
                 }
@@ -630,7 +630,7 @@ public class CrafterComponent implements MachineComponent.ServerOnly, CrafterAcc
                     continue;
                 }
 
-                long taken = Math.min(amount, remainingAmount);
+                int taken = Math.min(amount, remainingAmount);
                 if (taken <= 0) {
                     continue;
                 }
@@ -705,21 +705,22 @@ public class CrafterComponent implements MachineComponent.ServerOnly, CrafterAcc
                 if (randFloat > output.probability())
                     continue;
             }
+            var outputVariant = output.getResource();
             int remainingAmount = output.template().count();
             // Try to insert in non-empty stacks or locked first, then also allow insertion
             // in empty stacks.
             for (int loopRun = 0; loopRun < 2; loopRun++) {
                 for (int stackIndex = 0; stackIndex < baseList.size(); stackIndex++) {
                     var stack = simulate ? simulatedStacks.get(stackIndex) : baseList.get(stackIndex);
-                    ItemVariant key = stack.getResource();
-                    if (stack.isResourceAllowedByLock(output.variant()) &&
-                            (key.equals(output.variant()) || key.isBlank())) {
+                    var key = stack.getResource();
+                    if (stack.isResourceAllowedByLock(outputVariant) &&
+                            (key.equals(output.getResource()) || key.isEmpty())) {
                         // If simulating or chanced output or is the first try, respect the adjusted capacity.
                         // If putting the output on the second try, don't respect the adjusted capacity in case it was
                         // reduced during the processing.
                         int remainingCapacity = simulate || output.probability() < 1 || loopRun == 0
-                                ? (int) stack.getRemainingCapacityFor(outputVariant)
-                                : outputVariant.getMaxStackSize() - (int) stack.getAmount();
+                                ? stack.getRemainingCapacityFor(outputVariant)
+                                : outputVariant.getMaxStackSize() - stack.getAmount();
                         int ins = Math.min(remainingAmount, remainingCapacity);
                         if (ins > 0) {
                             if (key.isEmpty()) {
@@ -923,7 +924,7 @@ public class CrafterComponent implements MachineComponent.ServerOnly, CrafterAcc
                     () -> {
                         // Find the first match in the player inventory
                         for (int i = 0; i < inventory.getContainerSize(); i++) {
-                            var playerStack = FluidUtil.getFluidContained(inventory.getItem(i)).orElse(FluidStack.EMPTY);
+                            var playerStack = FluidUtil.getFirstStackContained(inventory.getItem(i));
                             if (!playerStack.isEmpty() && input.fluid().test(new FluidStack(playerStack.getFluid(), 1))) {
                                 return playerStack.getFluid();
                             }

@@ -26,8 +26,6 @@ package aztech.modern_industrialization.inventory;
 
 import aztech.modern_industrialization.api.machine.component.ItemAccess;
 import aztech.modern_industrialization.compat.viewer.ReiDraggable;
-import aztech.modern_industrialization.util.MIExtraCodecs;
-import aztech.modern_industrialization.thirdparty.fabrictransfer.api.storage.base.ResourceAmount;
 import aztech.modern_industrialization.util.Simulation;
 import java.util.ArrayList;
 import java.util.List;
@@ -38,10 +36,7 @@ import java.util.function.Predicate;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.netty.buffer.ByteBuf;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.ExtraCodecs;
@@ -52,6 +47,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.resource.ResourceStack;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -163,13 +159,13 @@ public class ConfigurableItemStack extends AbstractConfigurableStack<Item, ItemR
 
     @Override
     public int getCapacity() {
-        long capacity = Math.min(adjustedCapacity, maxCapacity);
+        int capacity = Math.min(adjustedCapacity, maxCapacity);
         return key.isEmpty() ? capacity : Math.min(capacity, key.getMaxStackSize());
     }
 
     @Override
     public int getRemainingCapacityFor(ItemResource key) {
-        long capacity = Math.min(adjustedCapacity, maxCapacity);
+        int capacity = Math.min(adjustedCapacity, maxCapacity);
         if (capacity < amount) {
             return 0; // Make sure we don't get negative counts if this happens!
         }
@@ -239,19 +235,19 @@ public class ConfigurableItemStack extends AbstractConfigurableStack<Item, ItemR
     }
 
     @Override
-    public void setAmount(long amount) {
+    public void setAmount(int amount) {
         cachedItemStack = null;
         super.setAmount(amount);
     }
 
     @Override
-    public void setKey(ItemVariant key) {
+    public void setKey(ItemResource key) {
         cachedItemStack = null;
         super.setKey(key);
     }
 
     @Override
-    public void revertToSnapshot(ResourceAmount<ItemVariant> ra) {
+    public void revertToSnapshot(ResourceStack<ItemResource> ra) {
         cachedItemStack = null;
         super.revertToSnapshot(ra);
     }

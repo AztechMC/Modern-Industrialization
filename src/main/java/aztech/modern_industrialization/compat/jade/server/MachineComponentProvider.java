@@ -32,14 +32,13 @@ import aztech.modern_industrialization.api.machine.holder.EnergyListComponentHol
 import aztech.modern_industrialization.api.machine.holder.FluidStorageComponentHolder;
 import aztech.modern_industrialization.api.machine.holder.MultiblockInventoryComponentHolder;
 import aztech.modern_industrialization.machines.MachineBlockEntity;
-import aztech.modern_industrialization.thirdparty.fabrictransfer.api.fluid.FluidVariant;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import snownee.jade.addon.universal.ItemCollector;
 import snownee.jade.api.Accessor;
 import snownee.jade.api.view.ClientViewGroup;
@@ -95,7 +94,7 @@ public abstract sealed class MachineComponentProvider<S, C>
         @Override
         public List<ViewGroup<FluidView.Data>> getGroups(Accessor<?> accessor) {
             var machine = (MachineBlockEntity) accessor.getTarget();
-            var fluidContents = new HashMap<FluidVariant, FluidContents>();
+            var fluidContents = new HashMap<FluidResource, FluidContents>();
             if (machine instanceof MultiblockInventoryComponentHolder holder) {
                 var component = holder.getMultiblockInventoryComponent();
                 var inputs = component.getFluidInputs();
@@ -124,7 +123,7 @@ public abstract sealed class MachineComponentProvider<S, C>
             }
             var fluidData = new ViewGroup<FluidView.Data>(new ArrayList<>());
             for (var entry : fluidContents.entrySet()) {
-                fluidData.views.add(FluidView.writeDefault(MIJadeCommonPlugin.fluidStack(entry.getKey(), entry.getValue().amount), entry.getValue().capacity));
+                fluidData.views.add(new FluidView.Data(MIJadeCommonPlugin.fluidStack(entry.getKey(), entry.getValue().amount), entry.getValue().capacity));
             }
             return List.of(fluidData);
         }
@@ -134,7 +133,7 @@ public abstract sealed class MachineComponentProvider<S, C>
             private long capacity;
         }
 
-        private void addFluids(Map<FluidVariant, FluidContents> fluidContents, List<? extends FluidAccess> stacks) {
+        private void addFluids(Map<FluidResource, FluidContents> fluidContents, List<? extends FluidAccess> stacks) {
             for (var stack : stacks) {
                 fluidContents.compute(stack.getVariant(), (key, contents) -> {
                     if (contents == null) {

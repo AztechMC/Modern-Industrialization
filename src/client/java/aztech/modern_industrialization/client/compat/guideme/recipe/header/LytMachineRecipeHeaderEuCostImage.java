@@ -50,9 +50,6 @@ public class LytMachineRecipeHeaderEuCostImage extends LytBlock {
     protected void onLayoutMoved(int deltaX, int deltaY) {}
 
     @Override
-    public void renderBatch(RenderContext context, MultiBufferSource buffers) {}
-
-    @Override
     public void render(RenderContext context) {
         var bounds = getBounds();
         switch (steamMode) {

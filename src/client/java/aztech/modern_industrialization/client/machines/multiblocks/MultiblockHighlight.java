@@ -40,11 +40,12 @@ import java.util.List;
 import java.util.Map;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
+import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipPositioner;
+import net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner;
 import net.minecraft.client.renderer.LevelRenderer;
-import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.ItemStack;
@@ -54,7 +55,6 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
-import net.neoforged.neoforge.client.model.data.ModelData;
 import net.neoforged.neoforge.common.NeoForge;
 import org.jspecify.annotations.Nullable;
 
@@ -93,51 +93,49 @@ public class MultiblockHighlight {
         return pos;
     }
 
-    private static void end(RenderLevelStageEvent event) {
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_LEVEL) {
-            return;
-        }
+    private static void end(RenderLevelStageEvent.AfterLevel event) {
         if (!highlightQueue.isEmpty()) {
-            RenderSystem.clear(256, Minecraft.ON_OSX);
-            var poseStack = event.getPoseStack();
-            poseStack.pushPose();
-            poseStack.mulPose(event.getModelViewMatrix());
-            if (highlightTargetPos != null) {
-                var pos = highlightTargetPos.pos();
-                var entry = highlightQueue.get(pos);
-                if (entry != null) {
-                    poseStack.pushPose();
-                    prepareForPos(poseStack, pos);
-                    entry.prepare(poseStack);
-                    LevelRenderer.renderLineBox(poseStack, immediate.getBuffer(RenderType.LINES), 0, 0, 0, 1, 1, 1, 1, 1, 1, 1);
-                    poseStack.popPose();
-                }
-            }
-            for (var entry : highlightQueue.entrySet()) {
-                poseStack.pushPose();
-                prepareForPos(poseStack, entry.getKey());
-                entry.getValue().prepare(poseStack);
-                entry.getValue().render(poseStack);
-                poseStack.popPose();
-            }
-            poseStack.popPose();
-            RenderSystem.backupProjectionMatrix();
-            RenderSystem.setProjectionMatrix(RenderSystem.getProjectionMatrix(), reverseDistanceToOrigin);
-            immediate.endBatch();
-            RenderSystem.restoreProjectionMatrix();
+            // TODO 26.1
+//            RenderSystem.clear(256, Minecraft.ON_OSX);
+//            var poseStack = event.getPoseStack();
+//            poseStack.pushPose();
+//            poseStack.mulPose(event.getModelViewMatrix());
+//            if (highlightTargetPos != null) {
+//                var pos = highlightTargetPos.pos();
+//                var entry = highlightQueue.get(pos);
+//                if (entry != null) {
+//                    poseStack.pushPose();
+//                    prepareForPos(poseStack, pos);
+//                    entry.prepare(poseStack);
+//                    LevelRenderer.renderLineBox(poseStack, immediate.getBuffer(RenderType.LINES), 0, 0, 0, 1, 1, 1, 1, 1, 1, 1);
+//                    poseStack.popPose();
+//                }
+//            }
+//            for (var entry : highlightQueue.entrySet()) {
+//                poseStack.pushPose();
+//                prepareForPos(poseStack, entry.getKey());
+//                entry.getValue().prepare(poseStack);
+//                entry.getValue().render(poseStack);
+//                poseStack.popPose();
+//            }
+//            poseStack.popPose();
+//            RenderSystem.backupProjectionMatrix();
+//            RenderSystem.setProjectionMatrix(RenderSystem.getProjectionMatrix(), reverseDistanceToOrigin);
+//            immediate.endBatch();
+//            RenderSystem.restoreProjectionMatrix();
             highlightQueue.clear();
         }
     }
 
     private static void prepareForPos(PoseStack poseStack, BlockPos pos) {
-        var cameraPos = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
+        var cameraPos = Minecraft.getInstance().gameRenderer.getMainCamera().position();
         double x = pos.getX() - cameraPos.x;
         double y = pos.getY() - cameraPos.y;
         double z = pos.getZ() - cameraPos.z;
         poseStack.translate(x, y, z);
     }
 
-    private static void renderTooltipOverlay(GuiGraphics graphics, DeltaTracker delta) {
+    private static void renderTooltipOverlay(GuiGraphicsExtractor graphics, DeltaTracker delta) {
         if (Minecraft.getInstance().options.hideGui) {
             highlightTargetPos = null;
             return;
@@ -147,7 +145,7 @@ public class MultiblockHighlight {
                     Minecraft.getInstance().level.registryAccess(),
                     highlightTargetPos.member(),
                     highlightTargetPos.hatchFlags());
-            graphics.renderComponentTooltipFromElements(Minecraft.getInstance().font, List.of(Either.right(image)), graphics.guiWidth() / 2, graphics.guiHeight() / 2, ItemStack.EMPTY);
+            graphics.tooltip(Minecraft.getInstance().font, List.of(ClientTooltipComponent.create(image)), graphics.guiWidth() / 2, graphics.guiHeight() / 2, DefaultTooltipPositioner.INSTANCE, null);
             highlightTargetPos = null;
         }
     }
@@ -169,19 +167,20 @@ public class MultiblockHighlight {
 
         @Override
         public void render(PoseStack poseStack) {
-            if (value == null) {
-                RenderHelper.drawCube(poseStack, immediate, 1, 50f / 256, 50f / 256, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
-            } else {
-                BlockState state = value.getFirst();
-                BlockEntity blockEntity = value.getSecond();
-                var berDispatcher = Minecraft.getInstance().getBlockEntityRenderDispatcher();
-                if (blockEntity != null && berDispatcher.getRenderer(blockEntity) != null) {
-                    berDispatcher.render(blockEntity, 0, poseStack, immediate);
-                } else {
-                    ModelData modelData = blockEntity == null ? ModelData.EMPTY : blockEntity.getModelData();
-                    Minecraft.getInstance().getBlockRenderer().renderSingleBlock(state, poseStack, immediate, 15728880, OverlayTexture.NO_OVERLAY, modelData, null);
-                }
-            }
+            // TODO 26.1
+//            if (value == null) {
+//                RenderHelper.drawCube(poseStack, immediate, 1, 50f / 256, 50f / 256, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
+//            } else {
+//                BlockState state = value.getFirst();
+//                BlockEntity blockEntity = value.getSecond();
+//                var berDispatcher = Minecraft.getInstance().getBlockEntityRenderDispatcher();
+//                if (blockEntity != null && berDispatcher.getRenderer(blockEntity) != null) {
+//                    berDispatcher.render(blockEntity, 0, poseStack, immediate);
+//                } else {
+//                    ModelData modelData = blockEntity == null ? ModelData.EMPTY : blockEntity.getModelData();
+//                    Minecraft.getInstance().getBlockRenderer().renderSingleBlock(state, poseStack, immediate, 15728880, OverlayTexture.NO_OVERLAY, modelData, null);
+//                }
+//            }
         }
     }
 
@@ -194,7 +193,8 @@ public class MultiblockHighlight {
 
         @Override
         public void render(PoseStack poseStack) {
-            RenderHelper.drawOverlay(poseStack, immediate, OverlayTexture.NO_OVERLAY);
+            // TODO 26.1
+            //RenderHelper.drawOverlay(poseStack, immediate, OverlayTexture.NO_OVERLAY);
         }
     }
 }

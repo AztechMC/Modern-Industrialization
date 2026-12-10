@@ -172,7 +172,7 @@ public record MIAdvancementsProvider(TranslationProvider translations) implement
                         true)
                 .parent(forgeHammer)
                 .addCriterion("matches_multiple_recipes", createSimpleCriterion(MIAdvancementTriggers.OVERLAPPING_RECIPES))
-                .save(consumer, existingFileHelper);
+                .save(consumer);
 
         // @formatter:off
         var steelWiremill = createBasic(consumer, "steel_wiremill", steelMachineCasing, "Neither a Wire nor a Mill", "Craft a Steel Wiremill");
@@ -280,7 +280,7 @@ public record MIAdvancementsProvider(TranslationProvider translations) implement
 
     private AdvancementHolder createMultiblock(Consumer<AdvancementHolder> consumer, String icon, String machineId, @Nullable String shapeId, AdvancementHolder parent,
             AdvancementType frame, String titleEnglishName, String englishDescription) {
-        var item = BuiltInRegistries.ITEM.get(MI.id(icon));
+        var item = BuiltInRegistries.ITEM.getValue(MI.id(icon));
 
         var advancementTask = newBuilder(shapeId != null ? shapeId : machineId);
 

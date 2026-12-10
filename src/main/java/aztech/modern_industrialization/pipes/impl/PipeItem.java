@@ -163,7 +163,7 @@ public class PipeItem extends Item {
         }
         BlockPos pos = ctx.getClickedPos();
         if (!ctx.getLevel().isInWorldBounds(pos)) {
-            int worldHeightLimit = ctx.getLevel().getMaxBuildHeight();
+            int worldHeightLimit = ctx.getLevel().getMaxY();
             if (ctx.getPlayer() instanceof ServerPlayer player && pos.getY() >= worldHeightLimit) {
                 player.sendSystemMessage(Component.translatable("build.tooHigh", worldHeightLimit - 1).withStyle(ChatFormatting.RED), true);
             }

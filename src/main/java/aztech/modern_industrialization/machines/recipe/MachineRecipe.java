@@ -25,17 +25,20 @@
 package aztech.modern_industrialization.machines.recipe;
 
 import aztech.modern_industrialization.machines.recipe.condition.MachineProcessCondition;
+import aztech.modern_industrialization.util.DefaultedListWrapper;
 import aztech.modern_industrialization.util.MIExtraCodecs;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
 import net.minecraft.core.Holder;
+import net.minecraft.core.NonNullList;
 import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -58,6 +61,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.common.util.NeoForgeExtraCodecs;
 import net.neoforged.neoforge.fluids.crafting.FluidIngredient;
+import net.neoforged.neoforge.transfer.item.ItemResource;
 
 public class MachineRecipe implements Recipe<RecipeInput> {
     public static MapCodec<MachineRecipe> codec(MachineRecipeType type) {
@@ -154,15 +158,6 @@ public class MachineRecipe implements Recipe<RecipeInput> {
     @Override
     public String group() {
         return "";
-    }
-
-    public NonNullList<Ingredient> getIngredients() {
-        // This function is implemented for AE2 pattern shift-clicking compat.
-        // The item stacks in the ingredient are copied with the correct count
-        // instead of being modified in place, because some mods (e.g. AllTheLeaks)
-        // cache and lock the item stacks of ingredients.
-        return new DefaultedListWrapper<>(itemInputs.stream().filter(i -> i.probability == 1).map(i -> Ingredient.of(
-                Arrays.stream(i.ingredient.getItems()).map(stack -> stack.copyWithCount(i.amount)))).collect(Collectors.toList()));
     }
 
     @Override
@@ -276,6 +271,10 @@ public class MachineRecipe implements Recipe<RecipeInput> {
                 ByteBufCodecs.FLOAT,
                 ItemOutput::probability,
                 ItemOutput::new);
+
+        public ItemResource getResource() {
+            return ItemResource.of(template);
+        }
 
         public ItemStack getStack() {
             return template.create();

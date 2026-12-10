@@ -67,6 +67,7 @@ import aztech.modern_industrialization.items.ConfigCardItem;
 import aztech.modern_industrialization.items.SteamDrillItem;
 import aztech.modern_industrialization.machines.MachineBlock;
 import aztech.modern_industrialization.machines.blockentities.multiblocks.LargeTankMultiblockBlockEntity;
+import aztech.modern_industrialization.machines.components.FuelBurningComponent;
 import aztech.modern_industrialization.machines.multiblocks.MultiblockMachineBlockEntity;
 import aztech.modern_industrialization.machines.multiblocks.MultiblockMemberTooltipData;
 import aztech.modern_industrialization.misc.runtime_datagen.RuntimeDataGen;
@@ -122,6 +123,7 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
 import net.neoforged.neoforge.event.AddPackFindersEvent;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
+import net.neoforged.neoforge.registries.datamaps.builtin.NeoForgeDataMaps;
 
 @EventBusSubscriber(value = Dist.CLIENT, modid = MI.ID)
 public class MIClient {
@@ -156,16 +158,14 @@ public class MIClient {
         NeoForge.EVENT_BUS.addListener(ItemTooltipEvent.class, event -> {
             MITooltips.attachTooltip(event.getContext(), event.getItemStack(), event.getToolTip());
 
-            // Apparently tooltips are accessed from the main menu, or something, hence the
-            // != null check
-            if (Minecraft.getInstance().level != null && MIClientConfig.INSTANCE.fuelTooltips.getAsBoolean()) {
+            var level = event.getContext().level();
+            if (level != null && MIClientConfig.INSTANCE.fuelTooltips.getAsBoolean()) {
                 try {
-                    // TODO 26.1
-//                    int fuelTime = event.getItemStack().getBurnTime(null);
-//                    if (fuelTime > 0) {
-//                        long totalEu = fuelTime * FuelBurningComponent.EU_PER_BURN_TICK;
-//                        event.getToolTip().add(new MITooltips.Line(MIText.BaseEuTotalStored).arg(totalEu, MITooltips.EU_PARSER).build());
-//                    }
+                    int fuelTime = event.getItemStack().getBurnTime(null, level.fuelValues());
+                    if (fuelTime > 0) {
+                        long totalEu = fuelTime * FuelBurningComponent.EU_PER_BURN_TICK;
+                        event.getToolTip().add(new MITooltips.Line(MIText.BaseEuTotalStored).arg(totalEu, MITooltips.EU_PARSER).build());
+                    }
                 } catch (Exception e) {
                     MI.LOGGER.warn("Could not show MI fuel tooltip.", e);
                 }

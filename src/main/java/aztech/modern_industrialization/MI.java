@@ -28,6 +28,7 @@ import aztech.modern_industrialization.api.datamaps.MIDataMaps;
 import aztech.modern_industrialization.blocks.WrenchableBlockEntity;
 import aztech.modern_industrialization.blocks.storage.barrel.BarrelBlock;
 import aztech.modern_industrialization.compat.ae2.MIAEAddon;
+import aztech.modern_industrialization.compat.ftbquests.FTBQuestsFacade;
 import aztech.modern_industrialization.compat.kubejs.KubeJSProxy;
 import aztech.modern_industrialization.config.MIServerConfig;
 import aztech.modern_industrialization.config.MIStartupConfig;
@@ -72,9 +73,11 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.inventory.AnvilMenu;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
@@ -84,6 +87,7 @@ import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+import net.neoforged.neoforge.client.event.GatherSkippedAttributeTooltipsEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
 import net.neoforged.neoforge.event.AddPackFindersEvent;
@@ -199,6 +203,18 @@ public class MI {
                 event.setAmount((float) Integer.MAX_VALUE);
             }
         });
+        NeoForge.EVENT_BUS.addListener(GatherSkippedAttributeTooltipsEvent.class, event -> {
+            // Hides the attack damage attribute on items when the infinite damage attribute is present
+            boolean hasInfiniteDamageAttribute = event.getStack().getAttributeModifiers().modifiers().stream()
+                    .anyMatch((modifier) -> modifier.attribute().is(MIRegistries.INFINITE_DAMAGE.getKey()));
+            if (hasInfiniteDamageAttribute) {
+                for (ItemAttributeModifiers.Entry modifier : event.getStack().getAttributeModifiers().modifiers()) {
+                    if (modifier.attribute().is(Attributes.ATTACK_DAMAGE.getKey())) {
+                        event.skipId(modifier.modifier().id());
+                    }
+                }
+            }
+        });
 
         modBus.addListener(FMLCommonSetupEvent.class, event -> {
             MIBlock.BLOCK_DEFINITIONS.values().forEach(BlockDefinition::onRegister);
@@ -260,6 +276,8 @@ public class MI {
             // TODO 26.1
 //            event.register(MIGameTests.class);
         });
+
+        FTBQuestsFacade.INSTANCE.init();
 
         LOGGER.info("Modern Industrialization setup done!");
     }

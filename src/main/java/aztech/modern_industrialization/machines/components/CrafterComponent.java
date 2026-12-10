@@ -28,6 +28,7 @@ import static aztech.modern_industrialization.util.Simulation.ACT;
 import static aztech.modern_industrialization.util.Simulation.SIMULATE;
 
 import aztech.modern_industrialization.MI;
+import aztech.modern_industrialization.MIAdvancementTriggers;
 import aztech.modern_industrialization.api.machine.component.CrafterAccess;
 import aztech.modern_industrialization.api.machine.component.InventoryAccess;
 import aztech.modern_industrialization.compat.almostunified.AlmostUnifiedFacade;
@@ -42,13 +43,17 @@ import aztech.modern_industrialization.machines.recipe.condition.MachineProcessC
 import aztech.modern_industrialization.stats.PlayerStatistics;
 import aztech.modern_industrialization.stats.PlayerStatisticsData;
 import aztech.modern_industrialization.util.Simulation;
+import com.google.common.base.Function;
 import com.google.common.base.Preconditions;
 import com.google.common.base.Predicate;
 import com.google.common.base.Supplier;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -151,6 +156,9 @@ public class CrafterComponent implements MachineComponent.ServerOnly, CrafterAcc
     @Nullable
     private Identifier delayedActiveRecipe;
 
+    private boolean matchesMultipleRecipes;
+    private boolean finishedRecipe;
+
     private long usedEnergy;
     private long recipeEnergy;
     private long recipeMaxEu;
@@ -166,6 +174,9 @@ public class CrafterComponent implements MachineComponent.ServerOnly, CrafterAcc
 
     @Override
     public float getProgress() {
+        if (finishedRecipe) {
+            return 1f;
+        }
         return (float) usedEnergy / recipeEnergy;
     }
 
@@ -184,6 +195,11 @@ public class CrafterComponent implements MachineComponent.ServerOnly, CrafterAcc
         return activeRecipe != null;
     }
 
+    @Override
+    public boolean matchesMultipleRecipes() {
+        return matchesMultipleRecipes;
+    }
+
     public Inventory getInventory() {
         return inventory;
     }
@@ -193,6 +209,7 @@ public class CrafterComponent implements MachineComponent.ServerOnly, CrafterAcc
     }
 
     public void decreaseEfficiencyTicks() {
+        resetFinishedState();
         efficiencyTicks = Math.max(efficiencyTicks - 1, 0);
         clearActiveRecipeIfPossible();
     }
@@ -221,6 +238,7 @@ public class CrafterComponent implements MachineComponent.ServerOnly, CrafterAcc
         if (behavior.getCrafterWorld().isClientSide()) {
             throw new IllegalStateException("May not call client side.");
         }
+        resetFinishedState();
         boolean isActive;
         boolean isEnabled = behavior.isEnabled();
 
@@ -231,7 +249,11 @@ public class CrafterComponent implements MachineComponent.ServerOnly, CrafterAcc
         boolean recipeStarted = false;
         if (usedEnergy == 0 && isEnabled) {
             if (behavior.consumeEu(1, SIMULATE) == 1) {
+                boolean matchesMultipleRecipesBefore = matchesMultipleRecipes;
                 recipeStarted = updateActiveRecipe();
+                if (matchesMultipleRecipes && !matchesMultipleRecipesBefore) {
+                    behavior.getStatsOrDummy().triggerAdvancement(behavior.getCrafterWorld(), MIAdvancementTriggers.OVERLAPPING_RECIPES);
+                }
             }
         }
 
@@ -241,9 +263,8 @@ public class CrafterComponent implements MachineComponent.ServerOnly, CrafterAcc
 
         // PROCESS RECIPE TICK
         long eu = 0;
-        boolean finishedRecipe = false; // whether the recipe finished this tick
-        if (activeRecipe != null && isEnabled) {
-            if (usedEnergy > 0 || recipeStarted) {
+        if (activeRecipe != null) {
+            if ((usedEnergy > 0 || recipeStarted) && isEnabled) {
                 recipeMaxEu = getRecipeMaxEu(activeRecipe.value().eu, recipeEnergy, efficiencyTicks);
                 eu = activeRecipe.value().conditionsMatch(conditionContext)
                         ? behavior.consumeEu(Math.min(recipeMaxEu, recipeEnergy - usedEnergy), ACT)
@@ -254,7 +275,6 @@ public class CrafterComponent implements MachineComponent.ServerOnly, CrafterAcc
                 if (usedEnergy == recipeEnergy) {
                     putItemOutputs(activeRecipe.value(), false, false);
                     putFluidOutputs(activeRecipe.value(), false, false);
-                    clearLocks();
                     usedEnergy = 0;
                     finishedRecipe = true;
                     behavior.onCraft();
@@ -291,8 +311,12 @@ public class CrafterComponent implements MachineComponent.ServerOnly, CrafterAcc
             }
         }
 
-        // If the recipe is done, allow starting another one when the efficiency reaches zero
-        clearActiveRecipeIfPossible();
+        // If the recipe is done, allow starting another one when the efficiency reaches zero.
+        // A recipe that finished this tick is kept so the following GUI sync reports 100% instead of blanking.
+        // Only matters when maxEfficiencyTicks == 0; otherwise the recipe is retained anyway.
+        if (!finishedRecipe) {
+            clearActiveRecipeIfPossible();
+        }
 
         return isActive;
     }
@@ -337,23 +361,102 @@ public class CrafterComponent implements MachineComponent.ServerOnly, CrafterAcc
         }
     }
 
+    private static boolean areAllSlotsLocked(List<? extends AbstractConfigurableStack> slots) {
+        for (var output : slots) {
+            if (!output.canPlayerLock()) {
+                return true;
+            }
+            if (!output.isPlayerLocked()) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private boolean areAllOutputSlotsLocked() {
+        return areAllSlotsLocked(inventory.getItemOutputs()) &&
+                areAllSlotsLocked(inventory.getFluidOutputs());
+    }
+
+    private boolean shouldUpdateActiveRecipe() {
+        int currentHash = inventory.hash();
+        if (currentHash == lastInvHash) {
+            if (lastForcedTick == 0) {
+                lastForcedTick = 100;
+            } else {
+                --lastForcedTick;
+                return false;
+            }
+        } else {
+            lastInvHash = currentHash;
+        }
+        return true;
+    }
+
     private boolean updateActiveRecipe() {
+        if (!shouldUpdateActiveRecipe()) {
+            return false;
+        }
         // Only then can we run the iteration over the recipes
+        var outputsLocked = areAllOutputSlotsLocked();
+        RecipeHolder<MachineRecipe> newActiveRecipe = null;
         for (RecipeHolder<MachineRecipe> recipe : getRecipes()) {
             if (behavior.banRecipe(recipe.value()))
                 continue;
-            if (tryStartRecipe(recipe.value())) {
-                // Make sure we recalculate the max efficiency ticks if the recipe changes or if
-                // the efficiency has reached 0 (the latter is to recalculate the efficiency for
-                // 0.3.6 worlds without having to break and replace the machines)
-                if (activeRecipe != recipe || efficiencyTicks == 0) {
-                    maxEfficiencyTicks = getRecipeMaxEfficiencyTicks(recipe.value());
+            if (canStartRecipe(recipe.value())) {
+                if (newActiveRecipe != null) {
+                    if (overlaps(newActiveRecipe.value(), recipe.value())) {
+                        matchesMultipleRecipes = true;
+                        return false;
+                    }
+                    continue;
                 }
-                activeRecipe = recipe;
-                usedEnergy = 0;
-                recipeEnergy = recipe.value().getTotalEu();
-                recipeMaxEu = getRecipeMaxEu(recipe.value().eu, recipeEnergy, efficiencyTicks);
-                return true;
+                newActiveRecipe = recipe;
+                if (outputsLocked) {
+                    break;
+                }
+            }
+        }
+        matchesMultipleRecipes = false;
+        if (newActiveRecipe != null && tryStartRecipe(newActiveRecipe.value())) {
+            // Make sure we recalculate the max efficiency ticks if the recipe changes or if
+            // the efficiency has reached 0 (the latter is to recalculate the efficiency for
+            // 0.3.6 worlds without having to break and replace the machines)
+            if (activeRecipe != newActiveRecipe || efficiencyTicks == 0) {
+                maxEfficiencyTicks = getRecipeMaxEfficiencyTicks(newActiveRecipe.value());
+            }
+            activeRecipe = newActiveRecipe;
+            usedEnergy = 0;
+            recipeEnergy = newActiveRecipe.value().getTotalEu();
+            recipeMaxEu = getRecipeMaxEu(newActiveRecipe.value().eu, recipeEnergy, efficiencyTicks);
+            return true;
+        }
+        return false;
+    }
+
+    private boolean overlaps(MachineRecipe first, MachineRecipe second) {
+        // When we find which ingredient matches, check if the second recipe has an ingredient that also matches this stack
+        // We must do an overlap check this way because ingredients are not able to be easily compared against each other aside from equality
+        for (var stack : inventory.getFluidInputs()) {
+            for (var input : first.fluidInputs) {
+                if (input.fluid().test(stack.toStack())) {
+                    for (var otherInput : second.fluidInputs) {
+                        if (otherInput.fluid().test(stack.toStack())) {
+                            return true;
+                        }
+                    }
+                }
+            }
+        }
+        for (var stack : inventory.getItemInputs()) {
+            for (var input : first.itemInputs) {
+                if (input.matches(stack.toStack())) {
+                    for (var otherInput : second.itemInputs) {
+                        if (otherInput.matches(stack.toStack())) {
+                            return true;
+                        }
+                    }
+                }
             }
         }
         return false;
@@ -363,24 +466,12 @@ public class CrafterComponent implements MachineComponent.ServerOnly, CrafterAcc
         if (efficiencyTicks > 0) {
             return Collections.singletonList(activeRecipe);
         } else {
-            int currentHash = inventory.hash();
-            if (currentHash == lastInvHash) {
-                if (lastForcedTick == 0) {
-                    lastForcedTick = 100;
-                } else {
-                    --lastForcedTick;
-                    return Collections.emptyList();
-                }
-            } else {
-                lastInvHash = currentHash;
-            }
-
             return getRecipes(behavior.getCrafterWorld(), behavior.recipeType(), inventory.getItemInputs());
         }
     }
 
-    public static List<RecipeHolder<MachineRecipe>> getRecipes(ServerLevel level, MachineRecipeType recipeType, List<ConfigurableItemStack> itemInputs) {
-        List<RecipeHolder<MachineRecipe>> recipes = new ArrayList<>(recipeType.getFluidOnlyRecipes(level));
+    public static Collection<RecipeHolder<MachineRecipe>> getRecipes(ServerLevel level, MachineRecipeType recipeType, List<ConfigurableItemStack> itemInputs) {
+        Set<RecipeHolder<MachineRecipe>> recipes = new HashSet<>(recipeType.getFluidOnlyRecipes(level));
         for (ConfigurableItemStack stack : itemInputs) {
             if (!stack.isEmpty()) {
                 recipes.addAll(recipeType.getMatchingRecipes(level, stack.getResource().getItem()));
@@ -389,13 +480,17 @@ public class CrafterComponent implements MachineComponent.ServerOnly, CrafterAcc
         return recipes;
     }
 
+    private boolean canStartRecipe(MachineRecipe recipe) {
+        return takeItemInputs(recipe, true) && takeFluidInputs(recipe, true) && putItemOutputs(recipe, true, false)
+                && putFluidOutputs(recipe, true, false) && recipe.conditionsMatch(conditionContext);
+    }
+
     /**
      * Try to start a recipe. Return true if success, false otherwise. If false,
      * nothing was changed.
      */
     private boolean tryStartRecipe(MachineRecipe recipe) {
-        if (takeItemInputs(recipe, true) && takeFluidInputs(recipe, true) && putItemOutputs(recipe, true, false)
-                && putFluidOutputs(recipe, true, false) && recipe.conditionsMatch(conditionContext)) {
+        if (canStartRecipe(recipe)) {
             takeItemInputs(recipe, false);
             takeFluidInputs(recipe, false);
             putItemOutputs(recipe, true, true);
@@ -432,6 +527,7 @@ public class CrafterComponent implements MachineComponent.ServerOnly, CrafterAcc
         }
         output.putInt("efficiencyTicks", this.efficiencyTicks);
         output.putInt("maxEfficiencyTicks", this.maxEfficiencyTicks);
+        tag.putBoolean("finishedRecipe", this.finishedRecipe);
     }
 
     public void readNbt(ValueInput input, boolean isUpgradingMachine) {
@@ -445,6 +541,7 @@ public class CrafterComponent implements MachineComponent.ServerOnly, CrafterAcc
         }
         this.efficiencyTicks = input.getIntOr("efficiencyTicks", 0);
         this.maxEfficiencyTicks = input.getIntOr("maxEfficiencyTicks", 0);
+        this.finishedRecipe = tag.getBoolean("finishedRecipe");
     }
 
     public static boolean doInputsMatch(List<ConfigurableItemStack> itemInputs, List<ConfigurableFluidStack> fluidInputs, MachineRecipe recipe) {
@@ -457,7 +554,7 @@ public class CrafterComponent implements MachineComponent.ServerOnly, CrafterAcc
     }
 
     protected static boolean takeItemInputs(List<ConfigurableItemStack> baseList, PlayerStatistics stats, MachineRecipe recipe, boolean simulate) {
-        List<ConfigurableItemStack> stacks = simulate ? ConfigurableItemStack.copyList(baseList) : baseList;
+        long[] used = simulate ? new long[baseList.size()] : null;
 
         boolean ok = true;
         for (MachineRecipe.ItemInput input : recipe.itemInputs) {
@@ -467,17 +564,32 @@ public class CrafterComponent implements MachineComponent.ServerOnly, CrafterAcc
                 }
             }
             int remainingAmount = input.amount();
-            for (ConfigurableItemStack stack : stacks) {
-                if (stack.getAmount() > 0 && stack.getResource().test(input.ingredient())) {
-                    int taken = Math.min((int) stack.getAmount(), remainingAmount);
-                    if (taken > 0 && !simulate) {
-                        stats.addUsedItems(stack.getResource().getItem(), taken);
-                    }
-                    stack.decrement(taken);
-                    remainingAmount -= taken;
-                    if (remainingAmount == 0)
-                        break;
+            for (int stackIndex = 0; stackIndex < baseList.size(); stackIndex++) {
+                ConfigurableItemStack stack = baseList.get(stackIndex);
+                long amount = stack.getAmount();
+                if (simulate) {
+                    amount -= used[stackIndex];
                 }
+
+                if (amount <= 0 || !stack.getResource().test(input.ingredient())) {
+                    continue;
+                }
+
+                int taken = Math.min((int) amount, remainingAmount);
+                if (taken <= 0) {
+                    continue;
+                }
+
+                if (!simulate) {
+                    stats.addUsedItems(stack.getResource().getItem(), taken);
+                    stack.decrement(taken);
+                } else {
+                    used[stackIndex] += taken;
+                }
+
+                remainingAmount -= taken;
+                if (remainingAmount == 0)
+                    break;
             }
             if (remainingAmount > 0)
                 ok = false;
@@ -491,8 +603,8 @@ public class CrafterComponent implements MachineComponent.ServerOnly, CrafterAcc
     }
 
     protected static boolean takeFluidInputs(List<ConfigurableFluidStack> baseList, PlayerStatistics stats, MachineRecipe recipe, boolean oneInputPerStack, boolean simulate) {
-        List<ConfigurableFluidStack> stacks = simulate ? ConfigurableFluidStack.copyList(baseList) : baseList;
-        boolean[] usedStacks = oneInputPerStack ? new boolean[stacks.size()] : null;
+        boolean[] usedStacks = oneInputPerStack ? new boolean[baseList.size()] : null;
+        long[] used = simulate ? new long[baseList.size()] : null;
 
         boolean ok = true;
         for (MachineRecipe.FluidInput input : recipe.fluidInputs) {
@@ -501,26 +613,42 @@ public class CrafterComponent implements MachineComponent.ServerOnly, CrafterAcc
                     continue;
                 }
             }
+
             int remainingAmount = input.amount();
-            for (int istack = 0; istack < stacks.size(); ++istack) {
-                if (oneInputPerStack && usedStacks[istack]) {
+            for (int stackIndex = 0; stackIndex < baseList.size(); ++stackIndex) {
+                if (oneInputPerStack && usedStacks[stackIndex]) {
                     continue;
                 }
-                ConfigurableFluidStack stack = stacks.get(istack);
-                if (fluidIngredientMatch(stack.getResource(), input.fluid())) {
-                    int taken = Math.min(remainingAmount, stack.getAmount());
-                    if (taken > 0) {
-                        if (oneInputPerStack) {
-                            usedStacks[istack] = true;
-                        }
-                        if (!simulate) {
-                            stats.addUsedFluids(stack.getResource().getFluid(), taken);
-                        }
-                        stack.decrement(taken);
-                        remainingAmount -= taken;
-                        if (remainingAmount == 0)
-                            break;
-                    }
+
+                ConfigurableFluidStack stack = baseList.get(stackIndex);
+                long amount = stack.getAmount();
+                if (simulate) {
+                    amount -= used[stackIndex];
+                }
+
+                if (amount <= 0 || !fluidIngredientMatch(stack.getResource(), input.fluid())) {
+                    continue;
+                }
+
+                long taken = Math.min(amount, remainingAmount);
+                if (taken <= 0) {
+                    continue;
+                }
+
+                if (oneInputPerStack) {
+                    usedStacks[stackIndex] = true;
+                }
+
+                if (!simulate) {
+                    stats.addUsedFluids(stack.getResource().getFluid(), taken);
+                    stack.decrement(taken);
+                } else {
+                    used[stackIndex] += taken;
+                }
+
+                remainingAmount -= taken;
+                if (remainingAmount == 0) {
+                    break;
                 }
             }
             if (remainingAmount > 0)
@@ -542,9 +670,28 @@ public class CrafterComponent implements MachineComponent.ServerOnly, CrafterAcc
         }
     }
 
+    private record OptimizedUpdatedStacksArray<T>(List<T> baseList, T @Nullable [] updatedStacks, Function<T, T> copyFunction) {
+        public T get(int index) {
+            T stack = updatedStacks[index];
+            if (stack == null) {
+                stack = baseList.get(index);
+            }
+            return stack;
+        }
+
+        public T getToModify(T baseValue, int index) {
+            var simStack = updatedStacks[index];
+            if (simStack == null) {
+                simStack = copyFunction.apply(baseValue);
+                updatedStacks[index] = simStack;
+            }
+            return simStack;
+        }
+    }
+
     protected boolean putItemOutputs(MachineRecipe recipe, boolean simulate, boolean toggleLock) {
         List<ConfigurableItemStack> baseList = inventory.getItemOutputs();
-        List<ConfigurableItemStack> stacks = simulate ? ConfigurableItemStack.copyList(baseList) : baseList;
+        var simulatedStacks = simulate ? new OptimizedUpdatedStacksArray<>(baseList, new ConfigurableItemStack[baseList.size()], ConfigurableItemStack::new) : null;
 
         List<Integer> locksToToggle = new ArrayList<>();
         List<Item> lockItems = new ArrayList<>();
@@ -562,35 +709,36 @@ public class CrafterComponent implements MachineComponent.ServerOnly, CrafterAcc
             // Try to insert in non-empty stacks or locked first, then also allow insertion
             // in empty stacks.
             for (int loopRun = 0; loopRun < 2; loopRun++) {
-                int stackId = 0;
-                for (ConfigurableItemStack stack : stacks) {
-                    stackId++;
-                    ItemResource key = stack.getResource();
-                    if (key.matches(output.template()) || key.isEmpty()) {
-                        var outputVariant = ItemResource.of(new ItemStack(output.template().item(), 1, output.template().components()));
-                        // If simulating or chanced output, respect the adjusted capacity.
-                        // If putting the output, don't respect the adjusted capacity in case it was
+                for (int stackIndex = 0; stackIndex < baseList.size(); stackIndex++) {
+                    var stack = simulate ? simulatedStacks.get(stackIndex) : baseList.get(stackIndex);
+                    ItemVariant key = stack.getResource();
+                    if (stack.isResourceAllowedByLock(output.variant()) &&
+                            (key.equals(output.variant()) || key.isBlank())) {
+                        // If simulating or chanced output or is the first try, respect the adjusted capacity.
+                        // If putting the output on the second try, don't respect the adjusted capacity in case it was
                         // reduced during the processing.
-                        int remainingCapacity = simulate || output.probability() < 1
+                        int remainingCapacity = simulate || output.probability() < 1 || loopRun == 0
                                 ? (int) stack.getRemainingCapacityFor(outputVariant)
                                 : outputVariant.getMaxStackSize() - (int) stack.getAmount();
                         int ins = Math.min(remainingAmount, remainingCapacity);
                         if (ins > 0) {
                             if (key.isEmpty()) {
-                                if ((stack.isMachineLocked() || stack.isPlayerLocked() || loopRun == 1) && stack.isValid(output.getStack())) {
-                                    stack.setAmount(ins);
-                                    stack.setKey(outputVariant);
+                                if (stack.isMachineLocked() || stack.isPlayerLocked() || loopRun == 1) {
+                                    var stackToModify = simulate ? simulatedStacks.getToModify(stack, stackIndex) : stack;
+                                    stackToModify.setAmount(ins);
+                                    stackToModify.setKey(outputVariant);
                                 } else {
                                     ins = 0;
                                 }
                             } else {
-                                stack.increment(ins);
+                                var stackToModify = simulate ? simulatedStacks.getToModify(stack, stackIndex) : stack;
+                                stackToModify.increment(ins);
                             }
                         }
                         remainingAmount -= ins;
                         // ins changed inside of previous if, need to check again!
                         if (ins > 0) {
-                            locksToToggle.add(stackId - 1);
+                            locksToToggle.add(stackIndex);
                             lockItems.add(outputVariant.getItem());
                             if (!simulate) {
                                 behavior.getStatsOrDummy().addProducedItems(behavior.getCrafterWorld(), outputVariant.getItem(), ins);
@@ -615,7 +763,7 @@ public class CrafterComponent implements MachineComponent.ServerOnly, CrafterAcc
 
     protected boolean putFluidOutputs(MachineRecipe recipe, boolean simulate, boolean toggleLock) {
         List<ConfigurableFluidStack> baseList = inventory.getFluidOutputs();
-        List<ConfigurableFluidStack> stacks = simulate ? ConfigurableFluidStack.copyList(baseList) : baseList;
+        var simulatedStacks = simulate ? new OptimizedUpdatedStacksArray<>(baseList, new ConfigurableFluidStack[baseList.size()], ConfigurableFluidStack::new) : null;
 
         List<Integer> locksToToggle = new ArrayList<>();
         List<Fluid> lockFluids = new ArrayList<>();
@@ -634,16 +782,17 @@ public class CrafterComponent implements MachineComponent.ServerOnly, CrafterAcc
             // we insert in any stack
             outer:
             for (int tries = 0; tries < 2; ++tries) {
-                for (int j = 0; j < stacks.size(); j++) {
-                    ConfigurableFluidStack stack = stacks.get(j);
+                for (int stackIndex = 0; stackIndex < baseList.size(); stackIndex++) {
+                    ConfigurableFluidStack stack = simulate ? simulatedStacks.get(stackIndex) : baseList.get(stackIndex);
                     FluidResource outputKey = FluidResource.of(output.fluid());
                     if (stack.isResourceAllowedByLock(outputKey)
                             && ((tries == 1 && stack.isEmpty()) || stack.getResource().equals(outputKey))) {
                         int inserted = Math.min(output.amount(), stack.getRemainingSpace());
                         if (inserted > 0) {
-                            stack.setKey(outputKey);
-                            stack.increment(inserted);
-                            locksToToggle.add(j);
+                            var stackToModify = simulate ? simulatedStacks.getToModify(stack, stackIndex) : stack;
+                            stackToModify.setKey(outputKey);
+                            stackToModify.increment(inserted);
+                            locksToToggle.add(stackIndex);
                             lockFluids.add(output.fluid());
                             if (!simulate) {
                                 behavior.getStatsOrDummy().addProducedFluids(output.fluid(), inserted);
@@ -667,6 +816,17 @@ public class CrafterComponent implements MachineComponent.ServerOnly, CrafterAcc
             }
         }
         return ok;
+    }
+
+    /**
+     * Runs at the start of every tick, after the completion tick's GUI sync: the finished craft drops its 100%
+     * progress and output locks here.
+     */
+    private void resetFinishedState() {
+        if (finishedRecipe) {
+            finishedRecipe = false;
+            clearLocks();
+        }
     }
 
     protected void clearLocks() {
@@ -731,15 +891,15 @@ public class CrafterComponent implements MachineComponent.ServerOnly, CrafterAcc
                                 return targetItem;
                             }
                         }
-                        // Find the first match that is an item from MI (useful for ingots for example)
+                        // Find the first match that is an item from MI or vanilla (useful for ingots for example)
                         for (Item item : inputItems) {
                             Identifier id = BuiltInRegistries.ITEM.getKey(item);
-                            if (id.getNamespace().equals(MI.ID)) {
+                            if (id.getNamespace().equals(MI.ID) || id.getNamespace().equals("minecraft")) {
                                 return item;
                             }
                         }
-                        // If there is only one value in the tag, pick that one
-                        if (inputItems.size() == 1) {
+                        // If there are items in the tag, pick the first one
+                        if (!inputItems.isEmpty()) {
                             return inputItems.get(0);
                         }
                         return null;
@@ -769,15 +929,15 @@ public class CrafterComponent implements MachineComponent.ServerOnly, CrafterAcc
                             }
                         }
                         List<Fluid> inputFluids = input.getInputFluids();
-                        // Find the first match that is an item from MI
+                        // Find the first match that is an item from MI or vanilla
                         for (Fluid fluid : inputFluids) {
                             Identifier id = BuiltInRegistries.FLUID.getKey(fluid);
-                            if (id.getNamespace().equals(MI.ID)) {
+                            if (id.getNamespace().equals(MI.ID) || id.getNamespace().equals("minecraft")) {
                                 return fluid;
                             }
                         }
-                        // If there is only one value in the tag, pick that one
-                        if (inputFluids.size() == 1) {
+                        // If there are fluids in the tag, pick the first one
+                        if (!inputFluids.isEmpty()) {
                             return inputFluids.get(0);
                         }
                         return null;
@@ -793,15 +953,11 @@ public class CrafterComponent implements MachineComponent.ServerOnly, CrafterAcc
         }
 
         // LOCK ITEMS
-        if (recipe.value().itemInputs.size() > 0 || recipe.value().itemOutputs.size() > 0) {
-            lockAll(this.inventory.getItemInputs());
-            lockAll(this.inventory.getItemOutputs());
-        }
+        lockAll(this.inventory.getItemInputs());
+        lockAll(this.inventory.getItemOutputs());
         // LOCK FLUIDS
-        if (recipe.value().fluidInputs.size() > 0 || recipe.value().fluidOutputs.size() > 0) {
-            lockAll(this.inventory.getFluidInputs());
-            lockAll(this.inventory.getFluidOutputs());
-        }
+        lockAll(this.inventory.getFluidInputs());
+        lockAll(this.inventory.getFluidOutputs());
     }
 
     private static void lockAll(List<? extends AbstractConfigurableStack<?, ?>> stacks) {

@@ -49,8 +49,9 @@ import aztech.modern_industrialization.client.machines.models.CasingModels;
 import aztech.modern_industrialization.client.machines.models.MachineItemModel;
 import aztech.modern_industrialization.client.machines.models.MachineUnbakedModel;
 import aztech.modern_industrialization.client.machines.models.UseBlockModelBakedModel;
-import aztech.modern_industrialization.client.machines.multiblocks.MultiblockErrorHighlight;
+import aztech.modern_industrialization.client.machines.multiblocks.MultiblockHighlight;
 import aztech.modern_industrialization.client.machines.multiblocks.MultiblockMachineBER;
+import aztech.modern_industrialization.client.machines.multiblocks.MultiblockMemberTooltip;
 import aztech.modern_industrialization.client.machines.multiblocks.MultiblockTankBER;
 import aztech.modern_industrialization.client.misc.VersionEvents;
 import aztech.modern_industrialization.client.pipes.MIPipesClient;
@@ -67,6 +68,7 @@ import aztech.modern_industrialization.items.SteamDrillItem;
 import aztech.modern_industrialization.machines.MachineBlock;
 import aztech.modern_industrialization.machines.blockentities.multiblocks.LargeTankMultiblockBlockEntity;
 import aztech.modern_industrialization.machines.multiblocks.MultiblockMachineBlockEntity;
+import aztech.modern_industrialization.machines.multiblocks.MultiblockMemberTooltipData;
 import aztech.modern_industrialization.misc.runtime_datagen.RuntimeDataGen;
 import aztech.modern_industrialization.pipes.MIPipes;
 import aztech.modern_industrialization.util.TextHelper;
@@ -132,10 +134,12 @@ public class MIClient {
         modContainer.registerConfig(ModConfig.Type.CLIENT, MIClientConfig.SPEC);
         modContainer.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
 
+        MIShaders.init(modBus);
+
 //        NeoForge.EVENT_BUS.addListener(SteamDrillHighlight::onBlockHighlight);
 //        NeoForge.EVENT_BUS.addListener(MachineOverlayClient::onBlockOutline);
         DeferredBarrelTextRenderer.init();
-        MultiblockErrorHighlight.init();
+        MultiblockHighlight.init(modBus);
         MIPipesClient.setupClient(modBus);
         VersionEvents.init(ModLoadingContext.get().getActiveContainer());
         NeoForge.EVENT_BUS.addListener(RecipesReceivedEvent.class, event -> {
@@ -149,7 +153,7 @@ public class MIClient {
             ClientKeyHandler.onEndTick(Minecraft.getInstance());
         });
         NeoForge.EVENT_BUS.addListener(ItemTooltipEvent.class, event -> {
-            MITooltips.attachTooltip(event.getItemStack(), event.getToolTip());
+            MITooltips.attachTooltip(event.getContext(), event.getItemStack(), event.getToolTip());
 
             // Apparently tooltips are accessed from the main menu, or something, hence the
             // != null check
@@ -183,6 +187,7 @@ public class MIClient {
 
         modBus.addListener(RegisterRenderBuffersEvent.class, event -> {
 //            event.registerRenderBuffer(MIRenderTypes.cutoutHighlight());
+            event.registerRenderBuffer(MIRenderTypes.translucentHighlight());
         });
 
         // Warn if neither JEI nor REI is present!
@@ -286,6 +291,7 @@ public class MIClient {
         event.register(BarrelTooltipData.class, BarrelTooltipComponent::new);
         event.register(ConfigCardItem.TooltipData.class, ClientConfigCardTooltip::new);
         event.register(SteamDrillItem.SteamDrillTooltipData.class, SteamDrillTooltipComponent::new);
+        event.register(MultiblockMemberTooltipData.class, MultiblockMemberTooltip::new);
     }
 
     @SubscribeEvent

@@ -97,7 +97,7 @@ public final class MIInventory implements MachineComponent {
 //        }
 //
 //        var target = outputCache.getCapability();
-//        if (target != null) {
+//        if (target != null && !FilledItemStorage.isFull(target)) {
 //            TransferHelper.moveAll(itemStorage.itemHandler, target, true);
 //        }
     }
@@ -115,7 +115,7 @@ public final class MIInventory implements MachineComponent {
         // TODO 26.1
 //        IItemHandler target = world.getCapability(Capabilities.ItemHandler.BLOCK, pos.relative(direction), direction.getOpposite());
 //
-//        if (target != null) {
+//        if (target != null && !FilledItemStorage.isFull(itemStorage.itemHandler)) {
 //            TransferHelper.moveAll(target, itemStorage.itemHandler, false);
 //        }
     }
@@ -140,6 +140,11 @@ public final class MIInventory implements MachineComponent {
 
         NbtHelper.getList(input, "items", newItemStacks, ConfigurableItemStack.CODEC);
         NbtHelper.getList(input, "fluids", newFluidStacks, ConfigurableFluidStack.CODEC);
+
+        // Old saves have no maxCap in their stack NBT, so take the cap from the slot definition instead.
+        for (int i = 0; i < newItemStacks.size() && i < itemStorage.stacks.size(); ++i) {
+            newItemStacks.get(i).setMaxCapacity(itemStorage.stacks.get(i).getMaxCapacity());
+        }
 
         if (isUpgradingMachine) {
             // Increase fluid slot capacities if upgrading

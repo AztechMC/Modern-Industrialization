@@ -28,6 +28,8 @@ import aztech.modern_industrialization.MI;
 import aztech.modern_industrialization.blocks.forgehammer.ForgeHammerScreenHandler;
 import aztech.modern_industrialization.client.screen.MIContainerScreen;
 import aztech.modern_industrialization.client.util.RenderHelper;
+import aztech.modern_industrialization.network.machines.MoveRecipePacket;
+import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -70,6 +72,28 @@ public class ForgeHammerScreen extends MIContainerScreen<ForgeHammerScreenHandle
         }
 
         return super.mouseClicked(event, doubleClick);
+    }
+
+    @Override
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (keyCode == InputConstants.KEY_SPACE) {
+            var lastRecipe = handler.getLastCraftedRecipe();
+            if (lastRecipe != null) {
+                new MoveRecipePacket(
+                        handler.containerId,
+                        lastRecipe.id(),
+                        0,
+                        64).sendToServer();
+                return true;
+            }
+        }
+        return super.keyPressed(keyCode, scanCode, modifiers);
+    }
+
+    @Override
+    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float delta) {
+        super.render(guiGraphics, mouseX, mouseY, delta);
+        this.renderTooltip(guiGraphics, mouseX, mouseY);
     }
 
     @Override

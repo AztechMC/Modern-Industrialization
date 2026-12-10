@@ -199,7 +199,7 @@ public class NuclearReactorGuiClient extends GuiComponentClient<Unit, NuclearRea
         }
 
         @Override
-        public void renderTooltip(MachineScreen screen, Font font, GuiGraphicsExtractor guiGraphics, int x, int y, int cursorX, int cursorY) {
+        public boolean renderTooltip(MachineScreen screen, Font font, GuiGraphicsExtractor guiGraphics, int x, int y, int cursorX, int cursorY) {
             int i = (cursorX - (x + centerX - data.gridSizeX() * 9)) / 18;
             int j = (cursorY - (y + centerY - data.gridSizeY() * 9)) / 18;
 
@@ -215,10 +215,12 @@ public class NuclearReactorGuiClient extends GuiComponentClient<Unit, NuclearRea
                             if (variantAmount > 0 & !variant.isEmpty()) {
                                 if (variant instanceof ItemResource itemResource) {
                                     guiGraphics.setTooltipForNextFrame(font, itemResource.toStack((int) variantAmount), cursorX, cursorY);
+                                    return true;
                                 } else if (variant instanceof FluidResource fluidResource) {
                                     guiGraphics.setTooltipForNextFrame(font,
                                             FluidHelper.getTooltipForFluidStorage(fluidResource, variantAmount, NuclearHatch.capacity, false),
                                             Optional.empty(), cursorX, cursorY);
+                                    return true;
                                 }
                             }
 
@@ -235,12 +237,12 @@ public class NuclearReactorGuiClient extends GuiComponentClient<Unit, NuclearRea
                             }
 
                             guiGraphics.setTooltipForNextFrame(font, tooltip, Optional.empty(), cursorX, cursorY);
-                            return;
+                            return true;
 
                         } else if (currentMode == Renderer.Mode.EU_GENERATION) {
                             double euGeneration = tileData.getMeanEuGeneration();
                             guiGraphics.setTooltipForNextFrame(font, TextHelper.getEuTextTick(euGeneration, true), cursorX, cursorY);
-                            return;
+                            return true;
                         } else {
                             double neutronRateFast;
                             double neutronRateThermal;
@@ -307,7 +309,7 @@ public class NuclearReactorGuiClient extends GuiComponentClient<Unit, NuclearRea
                             }
 
                             guiGraphics.setTooltipForNextFrame(font, tooltips, Optional.empty(), cursorX, cursorY);
-                            return;
+                            return true;
                         }
 
                     }
@@ -325,8 +327,10 @@ public class NuclearReactorGuiClient extends GuiComponentClient<Unit, NuclearRea
                     Component tooltip = MIText.NuclearFuelEfficiencyTooltip.text(euProduction, euFuelConsumption);
 
                     guiGraphics.setTooltipForNextFrame(font, tooltip, cursorX, cursorY);
+                    return true;
                 }
             }
+            return false;
         }
 
         public Component getEfficiencyText() {

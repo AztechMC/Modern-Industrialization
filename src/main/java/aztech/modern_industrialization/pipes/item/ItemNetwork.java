@@ -24,6 +24,7 @@
 
 package aztech.modern_industrialization.pipes.item;
 
+import aztech.modern_industrialization.inventory.FilledItemStorage;
 import aztech.modern_industrialization.inventory.WhitelistedItemStorage;
 import aztech.modern_industrialization.pipes.api.PipeNetwork;
 import aztech.modern_industrialization.transfer.CombinedInsertionHandler;
@@ -107,21 +108,36 @@ public class ItemNetwork extends PipeNetwork {
                     insertTargets.removeLast();
                 }
 
-                try {
-                    lastMovedItems += MITransferUtil.move(
-                            source.itemHandler(),
-                            insertionHandler,
-                            source.connection()::canMoveThrough,
-                            source.connection().getMoves(),
-                            tx);
-                } catch (Exception exception) {
-                    var crashReport = CrashReport.forThrowable(exception, "Moving items in a pipe network");
-                    crashReport.addCategory("Block being extracted from:")
-                            .setDetail("Dimension", world.dimension())
-                            .setDetail("Position", source.queryPos())
-                            .setDetail("Accessed from side", source.querySide());
-                    throw new ReportedException(crashReport);
-                }
+            try {
+                lastMovedItems += moveAll(world, target, insertTargets, target.connection()::canStackMoveThrough,
+                        target.connection().getMoves());
+            } catch (Exception exception) {
+                var crashReport = CrashReport.forThrowable(exception, "Moving items in a pipe network");
+                crashReport.addCategory("Block being extracted from:")
+                        .setDetail("Dimension", world.dimension())
+                        .setDetail("Position", target.queryPos())
+                        .setDetail("Accessed from side", target.querySide());
+                throw new ReportedException(crashReport);
+            }
+        }
+    }
+
+    // TODO 26.1: use MITransferUtil
+    private static int moveAll(ServerLevel world, ExtractionSource target, List<? extends ItemSink> sinks, Predicate<ItemStack> filter,
+            int maxToMove) {
+        if (sinks.isEmpty()) {
+            return 0;
+        }
+
+        IItemHandler source = target.storage();
+        int moved = 0;
+
+        int sourceSlots = source.getSlots();
+        for (int i = 0; i < sourceSlots; ++i) {
+            // Filter check
+            var stack = source.getStackInSlot(i);
+            if (stack.isEmpty() || !filter.test(stack)) {
+                continue;
             }
 
             tx.commit();
@@ -145,7 +161,7 @@ public class ItemNetwork extends PipeNetwork {
                                 entry.getPos().relative(connection.direction), connection.direction.getOpposite());
                     }
                     var target = connection.cache.getCapability();
-                    if (target != null && target.size() > 0) {
+                    if (target != null && target.size() > 0 && !FilledItemStorage.isFull(target)) {
                         PriorityBucket bucket = priorityBuckets.computeIfAbsent(connection.insertPriority, PriorityBucket::new);
                         InsertTarget it = new InsertTarget(connection, target);
 
@@ -234,6 +250,23 @@ public class ItemNetwork extends PipeNetwork {
         }
 
         @Override
+        public int moveAll(ServerLevel world, ExtractionSource source, int sourceSlot, int maxAmount) {
+            var stack = source.storage().getStackInSlot(sourceSlot);
+
+            List<InsertTarget> insertTargets = targets;
+            boolean checkComponents = true;
+            if (stack.isComponentsPatchEmpty()) {
+                insertTargets = map.get(stack.getItem());
+                if (insertTargets == null) {
+                    return 0;
+                }
+                checkComponents = false;
+            }
+
+            return insertTargets(insertTargets, world, source, sourceSlot, maxAmount, checkComponents);
+        }
+
+        @Override
         public int insert(ItemResource resource, int amount, TransactionContext transaction) {
             var insertionTargets = resource.isComponentsPatchEmpty() ? map.get(resource.getItem()) : targets;
             return insertionTargets == null ? 0 : insertTargets(insertionTargets, resource, amount, transaction);
@@ -268,6 +301,24 @@ public class ItemNetwork extends PipeNetwork {
     private int insertTargets(List<InsertTarget> targets, ItemResource resource, int amount, TransactionContext transaction) {
         int inserted = 0;
         for (var target : targets) {
+            if (source.connection() == target.connection()) {
+                continue;
+            }
+            // TODO 26.1
+//            if (checkComponents) {
+//                var stack = source.storage().getStackInSlot(sourceSlot);
+//                if (stack.isEmpty()) {
+//                    break;
+//                }
+//                if (!target.connection.canStackMoveThrough(stack)) {
+//                    continue;
+//                }
+//            }
+//
+//            moved += target.target.moveAll(world, source, sourceSlot, maxAmount - moved);
+//            if (moved >= maxAmount) {
+//                break;
+//            }
             if (currentExtractionSource != null && currentExtractionSource.connection() == target.connection()) {
                 // Avoid self-insertion
                 continue;

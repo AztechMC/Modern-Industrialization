@@ -27,6 +27,7 @@ package aztech.modern_industrialization.inventory;
 import aztech.modern_industrialization.api.machine.component.ItemAccess;
 import aztech.modern_industrialization.compat.viewer.ReiDraggable;
 import aztech.modern_industrialization.util.MIExtraCodecs;
+import aztech.modern_industrialization.thirdparty.fabrictransfer.api.storage.base.ResourceAmount;
 import aztech.modern_industrialization.util.Simulation;
 import java.util.ArrayList;
 import java.util.List;
@@ -76,6 +77,9 @@ public class ConfigurableItemStack extends AbstractConfigurableStack<Item, ItemR
     public static final StreamCodec<ByteBuf, List<ConfigurableItemStack>> LIST_STREAM_CODEC = STREAM_CODEC.apply(ByteBufCodecs.list());
 
     private int adjustedCapacity = 64;
+    private int maxCapacity = 64;
+
+    private @Nullable ItemStack cachedItemStack;
 
     public ConfigurableItemStack() {}
 
@@ -88,6 +92,12 @@ public class ConfigurableItemStack extends AbstractConfigurableStack<Item, ItemR
         ConfigurableItemStack stack = new ConfigurableItemStack();
         stack.playerInsert = true;
         stack.pipesInsert = true;
+        return stack;
+    }
+
+    public static ConfigurableItemStack standardInputSlot(int maxCapacity) {
+        ConfigurableItemStack stack = standardInputSlot();
+        stack.setMaxCapacity(maxCapacity);
         return stack;
     }
 
@@ -121,6 +131,7 @@ public class ConfigurableItemStack extends AbstractConfigurableStack<Item, ItemR
     public ConfigurableItemStack(ConfigurableItemStack other) {
         super(other);
         this.adjustedCapacity = other.adjustedCapacity;
+        this.maxCapacity = other.maxCapacity;
     }
 
     @Override
@@ -132,12 +143,12 @@ public class ConfigurableItemStack extends AbstractConfigurableStack<Item, ItemR
         if (!super.equals(o))
             return false;
         ConfigurableItemStack that = (ConfigurableItemStack) o;
-        return adjustedCapacity == that.adjustedCapacity;
+        return adjustedCapacity == that.adjustedCapacity && maxCapacity == that.maxCapacity;
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(super.hashCode(), adjustedCapacity);
+        return Objects.hash(super.hashCode(), adjustedCapacity, maxCapacity);
     }
 
     @Override
@@ -152,21 +163,23 @@ public class ConfigurableItemStack extends AbstractConfigurableStack<Item, ItemR
 
     @Override
     public int getCapacity() {
-        return key.isEmpty() ? adjustedCapacity : Math.min(adjustedCapacity, key.getMaxStackSize());
+        long capacity = Math.min(adjustedCapacity, maxCapacity);
+        return key.isEmpty() ? capacity : Math.min(capacity, key.getMaxStackSize());
     }
 
     @Override
     public int getRemainingCapacityFor(ItemResource key) {
-        if (adjustedCapacity < amount) {
+        long capacity = Math.min(adjustedCapacity, maxCapacity);
+        if (capacity < amount) {
             return 0; // Make sure we don't get negative counts if this happens!
         }
-        return Math.min(key.getMaxStackSize(), adjustedCapacity) - amount;
+        return Math.min(key.getMaxStackSize(), capacity) - amount;
     }
 
     @Override
     public int getTotalCapacityFor(Item instance) {
         // TODO: should be made stack-aware
-        return Math.min(instance.getDefaultMaxStackSize(), adjustedCapacity);
+        return Math.min(instance.getDefaultMaxStackSize(), Math.min(adjustedCapacity, maxCapacity));
     }
 
     /**
@@ -189,7 +202,7 @@ public class ConfigurableItemStack extends AbstractConfigurableStack<Item, ItemR
         if (!isIncrease) {
             delta = -delta;
         }
-        adjustedCapacity = Mth.clamp(adjustedCapacity + delta, 0, 64);
+        adjustedCapacity = Mth.clamp(adjustedCapacity + delta, 0, maxCapacity);
         notifyListeners();
     }
 
@@ -197,9 +210,50 @@ public class ConfigurableItemStack extends AbstractConfigurableStack<Item, ItemR
         return adjustedCapacity;
     }
 
+    public int getMaxCapacity() {
+        return maxCapacity;
+    }
+
+    public void setMaxCapacity(int maxCapacity) {
+        maxCapacity = Mth.clamp(maxCapacity, 0, 64);
+        if (this.maxCapacity != maxCapacity) {
+            this.maxCapacity = maxCapacity;
+            if (adjustedCapacity > maxCapacity) {
+                adjustedCapacity = maxCapacity;
+            }
+            notifyListeners();
+        }
+    }
+
     @Override
     public ItemResource getVariant() {
         return getResource();
+    }
+
+    @Override
+    public ItemStack toStack() {
+        if (cachedItemStack == null) {
+            cachedItemStack = ItemAccess.super.toStack();
+        }
+        return cachedItemStack;
+    }
+
+    @Override
+    public void setAmount(long amount) {
+        cachedItemStack = null;
+        super.setAmount(amount);
+    }
+
+    @Override
+    public void setKey(ItemVariant key) {
+        cachedItemStack = null;
+        super.setKey(key);
+    }
+
+    @Override
+    public void revertToSnapshot(ResourceAmount<ItemVariant> ra) {
+        cachedItemStack = null;
+        super.revertToSnapshot(ra);
     }
 
     public class ConfigurableItemSlot extends HackySlot implements ReiDraggable, BackgroundRenderedSlot {
@@ -242,6 +296,7 @@ public class ConfigurableItemStack extends AbstractConfigurableStack<Item, ItemR
         protected void setRealStack(ItemStack stack) {
             key = ItemResource.of(stack);
             amount = stack.getCount();
+            cachedItemStack = null;
             notifyListeners();
             markDirty.run();
         }

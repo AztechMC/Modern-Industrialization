@@ -70,6 +70,17 @@ public class ModelHelper {
 
         long[] uv = ModelHelper.bakeUvs(pos, sprite, d);
 
+        // TODO 26.1
+//        for (int i = 0; i < 4; ++i) {
+//            vc.addVertex(pos[i].x, pos[i].y, pos[i].z);
+//            vc.setColor(255, 255, 255, 255);
+//            var rotatedUv = uv[(i + uvRotation) % 4];
+//            vc.setUv(rotatedUv.x, rotatedUv.y);
+//            vc.setLight(0);
+//            var normal = d.getNormal();
+//            vc.setNormal(normal.getX(), normal.getY(), normal.getZ());
+//        }
+
         var material = new Material.Baked(sprite, false);
         var materialInfo = BakedQuad.MaterialInfo.of(material, sprite.transparency(), -1, true, 0, true);
         return new BakedQuad(

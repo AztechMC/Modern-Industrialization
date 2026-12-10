@@ -191,10 +191,12 @@ public class MachineScreen extends MIContainerScreen<MachineMenuClient> implemen
         // Normal render - handles background and slots
         super.extractRenderState(guiGraphics, mouseX, mouseY, delta);
         // Tooltips
-        renderConfigurableSlotTooltips(guiGraphics, mouseX, mouseY);
         for (ClientComponentRenderer renderer : renderers) {
-            renderer.renderTooltip(this, font, guiGraphics, leftPos, topPos, mouseX, mouseY);
+            if (renderer.renderTooltip(this, font, guiGraphics, leftPos, topPos, mouseX, mouseY)) {
+                return;
+            }
         }
+        renderConfigurableSlotTooltips(guiGraphics, mouseX, mouseY);
     }
 
     private FormattedCharSequence titleToRender() {
@@ -310,11 +312,13 @@ public class MachineScreen extends MIContainerScreen<MachineMenuClient> implemen
         }
         Optional<TooltipComponent> data = vanillaStack.getTooltipImage();
         // Append capacity
-        var capacityText = Component.literal(String.valueOf(stack.getAdjustedCapacity()));
-        if (stack.getAdjustedCapacity() != 64) {
-            capacityText.setStyle(TextHelper.YELLOW_BOLD);
+        if (stack.getMaxCapacity() > 1) {
+            var capacityText = Component.literal(String.valueOf(stack.getAdjustedCapacity()));
+            if (stack.getAdjustedCapacity() != 64) {
+                capacityText.setStyle(TextHelper.YELLOW_BOLD);
+            }
+            textTooltip.add(MIText.ConfigurableSlotCapacity.text(capacityText).setStyle(TextHelper.GRAY_TEXT));
         }
-        textTooltip.add(MIText.ConfigurableSlotCapacity.text(capacityText).setStyle(TextHelper.GRAY_TEXT));
         // Render
         guiGraphics.setTooltipForNextFrame(font, textTooltip, data, mouseX, mouseY);
     }
@@ -323,14 +327,16 @@ public class MachineScreen extends MIContainerScreen<MachineMenuClient> implemen
     public boolean mouseScrolled(double mouseX, double mouseY, double amountX, double amountY) {
         if (hoveredSlot instanceof ConfigurableItemStack.ConfigurableItemSlot confSlot) {
             ConfigurableItemStack stack = confSlot.getConfStack();
-            boolean isIncrease = amountY > 0;
-            boolean isShiftDown = Minecraft.getInstance().hasShiftDown();
-            // Client side update
-            stack.adjustCapacity(isIncrease, isShiftDown);
-            // Server side update
-            new AdjustSlotCapacityPacket(menu.containerId, menu.slots.indexOf(hoveredSlot), isIncrease, isShiftDown)
-                    .sendToServer();
-            return true;
+            if (stack.getMaxCapacity() > 1) {
+                boolean isIncrease = amountY > 0;
+                boolean isShiftDown = Minecraft.getInstance().hasShiftDown();
+                // Client side update
+                stack.adjustCapacity(isIncrease, isShiftDown);
+                // Server side update
+                new AdjustSlotCapacityPacket(menu.containerId, menu.slots.indexOf(hoveredSlot), isIncrease, isShiftDown)
+                        .sendToServer();
+                return true;
+            }
         }
         return false;
     }

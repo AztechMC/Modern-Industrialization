@@ -72,6 +72,9 @@ public class SteelUpgradeItem extends Item {
         // Find new block
         Block block = context.getLevel().getBlockState(context.getClickedPos()).getBlock();
         Identifier blockKey = BuiltInRegistries.BLOCK.getKey(block);
+        if (!blockKey.getPath().contains("bronze_")) {
+            return super.useOn(context);
+        }
         Identifier newBlock = blockKey.withPath(p -> p.replace("bronze_", "steel_"));
         if (!BuiltInRegistries.BLOCK.containsKey(newBlock)) {
             return super.useOn(context);

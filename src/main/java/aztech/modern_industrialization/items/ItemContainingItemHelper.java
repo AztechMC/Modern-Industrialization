@@ -67,6 +67,10 @@ public interface ItemContainingItemHelper extends ContainerItem<ItemResource> {
             throw new AssertionError("This method should only be called on a ItemContainingItemHelper.");
         }
 
+        if (barrelLike.getCount() != 1) {
+            return false;
+        }
+
         // TODO 26.1
         IItemHandler barrelHandler = null;// new ItemHandler(barrelLike, this);
 

@@ -27,14 +27,16 @@ package aztech.modern_industrialization.items;
 import aztech.modern_industrialization.MIComponents;
 import aztech.modern_industrialization.MIText;
 import aztech.modern_industrialization.MITooltips;
+import aztech.modern_industrialization.pipes.api.PipeConfigType;
+import aztech.modern_industrialization.pipes.api.SavedPipeConfig;
 import aztech.modern_industrialization.pipes.impl.CamouflageHelper;
 import aztech.modern_industrialization.pipes.impl.PipeBlock;
+import aztech.modern_industrialization.thirdparty.fabrictransfer.api.fluid.FluidVariantAttributes;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
 
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -57,6 +59,21 @@ public class ConfigCardItem extends Item {
         super(properties.stacksTo(1));
     }
 
+    public static boolean setCamouflage(Player player, InteractionHand usedHand, BlockState hitState) {
+        hitState = PipeBlock.guaranteeNotWaterlogged(hitState);
+        if (CamouflageHelper.isReasonableCamouflage(hitState)) {
+            player.getItemInHand(usedHand).remove(MIComponents.SAVED_CONFIG);
+            player.getItemInHand(usedHand).set(MIComponents.CAMOUFLAGE, hitState);
+            player.displayClientMessage(MITooltips.line(MIText.ConfigCardSetCamouflage, Style.EMPTY).arg(hitState, MITooltips.BLOCK_STATE_PARSER).build(), true);
+            return true;
+        }
+        return false;
+    }
+
+    public static BlockState readCamouflage(ItemStack stack) {
+        return stack.getOrDefault(MIComponents.CAMOUFLAGE, Blocks.AIR.defaultBlockState());
+    }
+
     @Override
     public InteractionResult useOn(UseOnContext c) {
         var player = c.getPlayer();
@@ -65,8 +82,7 @@ public class ConfigCardItem extends Item {
             var usedHand = c.getHand();
 
             if (hitState.getBlock() instanceof PipeBlock pipe) {
-                var pipeUseResult = pipe.useItemOn(c.getItemInHand(), c.getLevel().getBlockState(c.getClickedPos()), c.getLevel(), c.getClickedPos(),
-                        c.getPlayer(), c.getHand(), new BlockHitResult(c.getClickLocation(), c.getClickedFace(), c.getClickedPos(), c.isInside()));
+                var pipeUseResult = pipe.useItemOn(c.getItemInHand(), c.getLevel().getBlockState(c.getClickedPos()), c.getLevel(), c.getClickedPos(), c.getPlayer(), c.getHand(), new BlockHitResult(c.getClickLocation(), c.getClickedFace(), c.getClickedPos(), c.isInside()));
                 if (pipeUseResult.consumesAction()) {
                     return pipeUseResult;
                 }
@@ -80,17 +96,6 @@ public class ConfigCardItem extends Item {
         return InteractionResult.PASS;
     }
 
-    public static boolean setCamouflage(Player player, InteractionHand usedHand, BlockState hitState) {
-        if (CamouflageHelper.isReasonableCamouflage(hitState)) {
-            player.getItemInHand(usedHand).remove(MIComponents.SAVED_CONFIG);
-            player.getItemInHand(usedHand).set(MIComponents.CAMOUFLAGE, hitState);
-            player.sendOverlayMessage(
-                    MITooltips.line(MIText.ConfigCardSetCamouflage, Style.EMPTY).arg(hitState, MITooltips.BLOCK_STATE_PARSER).build());
-            return true;
-        }
-        return false;
-    }
-
     @Override
     public InteractionResult use(Level level, Player player, InteractionHand usedHand) {
         if (player.isShiftKeyDown()) {
@@ -102,37 +107,63 @@ public class ConfigCardItem extends Item {
         return super.use(level, player, usedHand);
     }
 
+    private void addItemFilterTooltip(SavedPipeConfig savedConfig, List<Component> tooltipComponents) {
+        var filterSlots = savedConfig.filter();
+        var setFilters = filterSlots.stream().filter(filterStack -> !filterStack.isEmpty()).toList();
+        if (setFilters.isEmpty()) {
+            tooltipComponents.add(MIText.ConfigCardConfiguredNoItems.text()
+                    .withStyle(MITooltips.DEFAULT_STYLE));
+        } else {
+            tooltipComponents.add(MIText.ConfigCardConfiguredItems.text(
+                    Component.literal("" + setFilters.size())
+                            .setStyle(MITooltips.NUMBER_TEXT))
+                    .withStyle(MITooltips.DEFAULT_STYLE));
+        }
+    }
+
+    private void addFluidFilterTooltip(SavedPipeConfig savedConfig, List<Component> tooltipComponents) {
+        if (savedConfig.fluid().isBlank()) {
+            tooltipComponents.add(MIText.ConfigCardConfiguredNoFluid.text()
+                    .withStyle(MITooltips.DEFAULT_STYLE));
+
+        } else {
+            tooltipComponents.add(MIText.ConfigCardConfiguredFluid.text(
+                    FluidVariantAttributes.getName(savedConfig.fluid())
+                            .plainCopy()
+                            .setStyle(MITooltips.NUMBER_TEXT))
+                    .withStyle(MITooltips.DEFAULT_STYLE));
+        }
+    }
+
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay tooltipDisplay, Consumer<Component> tooltip, TooltipFlag flag) {
         var savedConfig = stack.get(MIComponents.SAVED_CONFIG);
         if (savedConfig != null) {
-            var filterSize = savedConfig.filter().size();
-            MutableComponent component;
-            if (filterSize == 0) {
-                component = MIText.ConfigCardConfiguredNoItems.text();
-            } else {
-                component = MIText.ConfigCardConfiguredItems.text(Component.literal("" + filterSize).setStyle(MITooltips.NUMBER_TEXT));
+            switch (savedConfig.configType()) {
+                case PipeConfigType.ITEM -> addItemFilterTooltip(savedConfig, tooltipComponents);
+                case PipeConfigType.FLUID -> addFluidFilterTooltip(savedConfig, tooltipComponents);
             }
-            tooltip.accept(component.withStyle(MITooltips.DEFAULT_STYLE));
         }
 
         var camouflage = readCamouflage(stack);
         if (!camouflage.isAir()) {
-            tooltip
-                    .accept(MITooltips.line(MIText.ConfigCardConfiguredCamouflage, Style.EMPTY).arg(camouflage, MITooltips.BLOCK_STATE_PARSER).build());
+            tooltip.accept(MITooltips.line(MIText.ConfigCardConfiguredCamouflage, Style.EMPTY).arg(camouflage, MITooltips.BLOCK_STATE_PARSER).build());
         }
     }
 
-    public static BlockState readCamouflage(ItemStack stack) {
-        return stack.getOrDefault(MIComponents.CAMOUFLAGE, Blocks.AIR.defaultBlockState());
+    @Override
+    public boolean isNotReplaceableByPickAction(ItemStack stack, Player player, int inventorySlot) {
+        return true;
     }
 
     @Override
     public Optional<TooltipComponent> getTooltipImage(ItemStack stack) {
         var savedConfig = stack.get(MIComponents.SAVED_CONFIG);
-        if (savedConfig != null) {
-            var stacks = savedConfig.filter();
-            return stacks.isEmpty() ? Optional.empty() : Optional.of(new TooltipData(stacks));
+
+        if (savedConfig != null && savedConfig.configType() == PipeConfigType.ITEM) {
+            var filterSlots = savedConfig.filter();
+            var setFilters = filterSlots.stream().filter(filterStack -> !filterStack.isEmpty()).toList();
+            return setFilters.isEmpty() ? Optional.empty() : Optional.of(new TooltipData(setFilters));
         }
 
         var camouflage = readCamouflage(stack);

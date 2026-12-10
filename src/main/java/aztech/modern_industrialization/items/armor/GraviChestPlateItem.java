@@ -48,7 +48,7 @@ public class GraviChestPlateItem extends Item implements ActivatableItem, MIEner
                 .equippable(EquipmentSlot.CHEST)
                 .stacksTo(1)
                 .rarity(Rarity.EPIC)
-                .component(MIComponents.ACTIVATED.get(), false));
+                .component(MIComponents.ACTIVATED.get(), false).setNoRepair());
     }
 
     @Override

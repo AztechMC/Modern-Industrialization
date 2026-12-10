@@ -6,7 +6,7 @@ plugins {
     id 'net.neoforged.moddev'
     id 'dev.lukebemish.immaculate' version '0.1.13'
     id 'net.neoforged.licenser' version '0.7.5'
-    id 'me.modmuss50.mod-publish-plugin' version '1.0.0'
+    id 'me.modmuss50.mod-publish-plugin' version '2.1.0'
 }
 
 version = System.getenv("MI_VERSION")
@@ -84,12 +84,12 @@ neoForge {
             sourceSet = sourceSets.client
             loadedMods = [mods.modern_industrialization_with_client]
             // Comma-separated list of namespaces to load gametests from. Empty = all namespaces.
-            systemProperty 'forge.enabledGameTestNamespaces', "modern_industrialization"
+            systemProperty 'neoforge.enabledGameTestNamespaces', "modern_industrialization"
         }
 
         server {
             server()
-            systemProperty 'forge.enabledGameTestNamespaces', "modern_industrialization"
+            systemProperty 'neoforge.enabledGameTestNamespaces', "modern_industrialization"
         }
 
         data {
@@ -106,7 +106,7 @@ neoForge {
         gameTestServer {
             type = "gameTestServer"
             gameDirectory = project.file("build/gametest")
-            systemProperty 'forge.enabledGameTestNamespaces', "modern_industrialization"
+            systemProperty 'neoforge.enabledGameTestNamespaces', "modern_industrialization"
         }
     }
 
@@ -120,7 +120,8 @@ configurations {
 
 dependencies {
     api "org.jspecify:jspecify:${project.jspecify_version}"
-    implementation "org.appliedenergistics:guideme:${project.guideme_version}"
+    compileOnly "org.appliedenergistics:guideme:${project.guideme_version}:api"
+    runtimeOnly "org.appliedenergistics:guideme:${project.guideme_version}"
 
     compileOnly "mezz.jei:jei-${project.jei_minecraft_version}-neoforge-api:${project.jei_version}"
     if (project.runtime_itemlist_mod == "jei") {
@@ -160,6 +161,17 @@ dependencies {
     compileOnly "dev.ftb.mods:ftb-teams-neoforge:${project.ftb_teams_version}"
 
     compileOnly "com.almostreliable.mods:almostunified-neoforge:${project.au_minecraft_version}-${project.au_version}:api"
+
+    localRuntimeOnly ("com.simibubi.create:create-1.21.1:${project.create_version}") {
+        exclude group: "cc.tweaked"
+        exclude group: "top.theillusivec4.curios"
+        exclude group: "info.journeymap"
+        exclude group: "maven.modrinth", module: "journeymap"
+        exclude group: "maven.modrinth", module: "farmers-delight"
+        exclude group: "dev.ftb.mods"
+        exclude group: "dev.architectury"
+        exclude group: "mezz.jei"
+    }
 }
 
 var generateModMetadata = tasks.register("generateModMetadata", ProcessResources) {
@@ -190,6 +202,7 @@ tasks.withType(JavaCompile).configureEach {
     // If Javadoc is generated, this must be specified in that task too.
     it.options.encoding = "UTF-8"
     it.options.compilerArgs.addAll("-Xmaxerrs", "9999")
+    it.options.compilerArgs << "-parameters"
 }
 
 jar {
@@ -343,6 +356,8 @@ publishMods {
         projectId = project.curseforge_project
         accessToken = providers.environmentVariable("CURSEFORGE_API_KEY")
         javaVersions.add JavaVersion.VERSION_25
+        client = true
+        server = true
         shared it
         optional "roughly-enough-items"
     }

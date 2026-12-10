@@ -161,7 +161,7 @@ public class SteamDrillItem
 
     @Override
     public boolean isCorrectToolForDrops(ItemStack stack, BlockState state) {
-        if (isSupportedBlock(stack, state) && canUse(stack) && !state.is(ToolMaterial.NETHERITE.incorrectBlocksForDrops())) {
+        if (isSupportedBlock(stack, state) && canUse(stack) && !state.is(ToolMaterial.DIAMOND.incorrectBlocksForDrops())) {
             return true;
         }
         return super.isCorrectToolForDrops(stack, state);
@@ -550,6 +550,11 @@ public class SteamDrillItem
         }
 
         return false;
+    }
+
+    @Override
+    public boolean isNotReplaceableByPickAction(ItemStack stack, Player player, int inventorySlot) {
+        return true;
     }
 
     @Override

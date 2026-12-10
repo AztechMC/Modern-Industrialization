@@ -26,7 +26,6 @@ package aztech.modern_industrialization.client.machines.multiblocks;
 
 import aztech.modern_industrialization.MITags;
 import aztech.modern_industrialization.client.machines.MachineBlockEntityRenderer;
-import aztech.modern_industrialization.client.util.RenderHelper;
 import aztech.modern_industrialization.config.MIClientConfig;
 import aztech.modern_industrialization.machines.MachineBlock;
 import aztech.modern_industrialization.machines.multiblocks.HatchBlockEntity;
@@ -48,8 +47,6 @@ import net.minecraft.world.phys.AABB;
 import org.jspecify.annotations.Nullable;
 
 public class MultiblockMachineBER extends MachineBlockEntityRenderer<MultiblockMachineBlockEntity> {
-    private static final double MAX_HIGHLIGHT_DISTANCE = 32.0;
-
     public MultiblockMachineBER(BlockEntityRendererProvider.Context ctx) {
         super(ctx);
     }
@@ -59,6 +56,11 @@ public class MultiblockMachineBER extends MachineBlockEntityRenderer<MultiblockM
 //    public void render(MultiblockMachineBlockEntity be, float tickDelta, PoseStack matrices, MultiBufferSource vcp, int light, int overlay) {
 //        super.render(be, tickDelta, matrices, vcp, light, overlay);
 //
+//        int maxHighlightDistance = MIClientConfig.INSTANCE.maxMultiblockHighlightOverlayRange.getAsInt();
+//        if (maxHighlightDistance == 0) {
+//            return;
+//        }
+//
 //        // Only render if holding a wrench AND if the shape is not valid.
 //        boolean drawHighlights = isHoldingWrench() && !be.isShapeValid();
 //        HatchType hatchType = getHeldHatchType();
@@ -67,21 +69,18 @@ public class MultiblockMachineBER extends MachineBlockEntityRenderer<MultiblockM
 //            var player = Minecraft.getInstance().player;
 //
 //            for (BlockPos pos : matcher.getPositions()) {
-//                if (player != null && player.distanceToSqr(pos.getX(), pos.getY(), pos.getZ()) > MAX_HIGHLIGHT_DISTANCE * MAX_HIGHLIGHT_DISTANCE) {
+//                if (player != null && player.distanceToSqr(pos.getX(), pos.getY(), pos.getZ()) > maxHighlightDistance * maxHighlightDistance) {
 //                    // Skip blocks that are far from the player to mitigate FPS drops.
 //                    continue;
 //                }
 //
-//                matrices.pushPose();
-//                matrices.translate(pos.getX() - be.getBlockPos().getX(), pos.getY() - be.getBlockPos().getY(), pos.getZ() - be.getBlockPos().getZ());
-//
+//                boolean visible = false;
 //                HatchFlags hatchFlag = matcher.getHatchFlags(pos);
 //                if (hatchType != null) {
 //                    if (MIClientConfig.INSTANCE.hatchPlacementOverlay.getAsBoolean() && hatchFlag != null && hatchFlag.allows(hatchType)) {
 //                        // Highlight placeable hatches in green
-//                        matrices.translate(-0.005, -0.005, -0.005);
-//                        matrices.scale(1.01f, 1.01f, 1.01f);
-//                        RenderHelper.drawOverlay(matrices, vcp, overlay);
+//                        MultiblockHighlight.enqueueHatchHighlight(pos);
+//                        visible = true;
 //                    }
 //                }
 //                if (drawHighlights) {
@@ -89,27 +88,50 @@ public class MultiblockMachineBER extends MachineBlockEntityRenderer<MultiblockM
 //                        var existingState = be.getLevel().getBlockState(pos);
 //                        if (existingState.isAir() || /* approximate check for e.g. grass and snow */ existingState.canBeReplaced()) {
 //                            // Enqueue state preview
-//                            MultiblockErrorHighlight.enqueueHighlight(pos, matcher.getSimpleMember(pos).getPreviewState());
+//                            var member = matcher.getSimpleMember(pos);
+//                            var state = ShapeMatcher.toWorldState(be.getLevel(), pos, member.getPreviewState(), matcher.controllerDirection);
+//                            var blockEntity = member.newBlockEntity(be.getLevel().registryAccess(), be.getLevel(), pos, state);
+//                            MultiblockHighlight.enqueueErrorHighlight(pos, state, blockEntity);
 //                        } else {
 //                            // Enqueue red cube
-//                            MultiblockErrorHighlight.enqueueHighlight(pos, null);
+//                            MultiblockHighlight.enqueueErrorHighlight(pos, null, null);
 //                        }
+//                        visible = true;
 //                    }
 //                }
-//
-//                matrices.popPose();
+//                if (MIClientConfig.INSTANCE.multiblockTooltipOverlay.getAsBoolean() && visible && isTargetingPos(pos, !drawHighlights)) {
+//                    MultiblockHighlight.enqueueHighlightTargetPos(pos, matcher.getSimpleMember(pos), matcher.getHatchFlags(pos));
+//                }
 //            }
 //        }
 //    }
 
+    private static boolean isTargetingPos(BlockPos pos, boolean isForHatch) {
+        var player = Minecraft.getInstance().player;
+        if (player == null) {
+            return false;
+        }
+        var eyePos = player.getEyePosition();
+        var view = player.getViewVector(1).scale(player.blockInteractionRange());
+        var endPos = eyePos.add(view);
+        var bounds = new AABB(pos);
+        if (!isForHatch) {
+            bounds = bounds.contract(0.5, 0.5, 0.5).move(0.25, 0.25, 0.25);
+        }
+        return bounds.clip(eyePos, endPos).isPresent();
+    }
+
     private static boolean isHoldingWrench() {
         Player player = Minecraft.getInstance().player;
-        return player.getMainHandItem().is(MITags.WRENCHES) || player.getOffhandItem().is(MITags.WRENCHES);
+        return player != null && (player.getMainHandItem().is(MITags.WRENCHES) || player.getOffhandItem().is(MITags.WRENCHES));
     }
 
     @Nullable
     private static HatchType getHeldHatchType() {
         Player player = Minecraft.getInstance().player;
+        if (player == null) {
+            return null;
+        }
         HatchType mainHand = getHatchType(player.getMainHandItem());
         HatchType offHand = getHatchType(player.getOffhandItem());
         return mainHand == null ? offHand : mainHand;
@@ -122,7 +144,7 @@ public class MultiblockMachineBER extends MachineBlockEntityRenderer<MultiblockM
             BlockItem blockItem = (BlockItem) item;
             if (blockItem.getBlock() instanceof MachineBlock) {
                 MachineBlock block = (MachineBlock) blockItem.getBlock();
-                BlockEntity be = block.newBlockEntity(new BlockPos(0, 0, 0), block.defaultBlockState());
+                BlockEntity be = block.getBlockEntityInstance();
                 if (be instanceof HatchBlockEntity hatch) {
                     return hatch.getHatchType();
                 }

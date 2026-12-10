@@ -26,8 +26,12 @@ package aztech.modern_industrialization.client.compat.viewer.impl.jei;
 
 import aztech.modern_industrialization.MI;
 import aztech.modern_industrialization.client.compat.viewer.abstraction.ViewerCategory;
-import aztech.modern_industrialization.client.compat.viewer.impl.ViewerUtil;
 import aztech.modern_industrialization.client.machines.gui.MachineScreen;
+import aztech.modern_industrialization.thirdparty.fabrictransfer.api.fluid.FluidVariant;
+import aztech.modern_industrialization.thirdparty.fabrictransfer.api.item.ItemVariant;
+import aztech.modern_industrialization.thirdparty.fabrictransfer.api.storage.TransferVariant;
+import aztech.modern_industrialization.util.TextHelper;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.Consumer;
@@ -54,6 +58,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.display.SlotDisplay;
 import net.minecraft.world.item.crafting.display.SlotDisplayContext;
+import net.neoforged.neoforge.common.crafting.SizedIngredient;
 import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.fluids.crafting.FluidIngredient;
 import net.neoforged.neoforge.fluids.crafting.display.FluidStackContentsFactory;
@@ -98,13 +103,13 @@ class ViewerCategoryJei<D> extends AbstractRecipeCategory<D> {
             }
 
             @Override
-            public void invisibleInput(ItemStack stack) {
+            public void invisibleInput(Ingredient ingredient, int count) {
                 builder.addInvisibleIngredients(RecipeIngredientRole.INPUT)
                         .add(stack);
             }
 
             @Override
-            public void invisibleOutput(ItemStack stack) {
+            public void invisibleOutput(Ingredient ingredient, int count) {
                 builder.addInvisibleIngredients(RecipeIngredientRole.OUTPUT)
                         .add(stack);
             }
@@ -140,7 +145,7 @@ class ViewerCategoryJei<D> extends AbstractRecipeCategory<D> {
                     private static void addProbability(IRecipeSlotBuilder slot, float probability) {
                         slot.addRichTooltipCallback((recipeSlotView, tooltip) -> {
                             var input = recipeSlotView.getRole() == RecipeIngredientRole.INPUT;
-                            var probabilityLine = ViewerUtil.getProbabilityTooltip(probability, input);
+                            var probabilityLine = TextHelper.getProbabilityTooltip(probability, input);
                             if (probabilityLine != null) {
                                 tooltip.add(probabilityLine);
                             }
@@ -220,13 +225,13 @@ class ViewerCategoryJei<D> extends AbstractRecipeCategory<D> {
             }
 
             @Override
-            public void invisibleInput(ItemStack stack) {}
+            public void invisibleInput(Ingredient ingredient, int count) {}
 
             @Override
-            public void invisibleOutput(ItemStack stack) {}
+            public void invisibleOutput(Ingredient ingredient, int count) {}
 
             @Override
-            public void scrollableSlots(int cols, int rows, List<ItemStack> stacks) {
+            public void scrollableSlots(int cols, int rows, List<SizedIngredient> ingredients) {
                 var slots = builder.getRecipeSlots().getSlots(RecipeIngredientRole.INPUT);
                 var scrollWidget = builder.addScrollGridWidget(slots, cols, rows);
                 scrollWidget.setPosition(0, 0, getWidth(), getHeight(), HorizontalAlignment.CENTER, VerticalAlignment.BOTTOM);
@@ -274,7 +279,7 @@ class ViewerCategoryJei<D> extends AbstractRecipeCategory<D> {
             public void tooltip(int x, int y, int w, int h, List<Component> tooltip) {}
 
             @Override
-            public void scrollableSlots(int cols, int rows, List<ItemStack> stacks) {}
+            public void scrollableSlots(int cols, int rows, List<SizedIngredient> ingredients) {}
         });
 
         guiGraphics.pose().popMatrix();
@@ -315,7 +320,7 @@ class ViewerCategoryJei<D> extends AbstractRecipeCategory<D> {
             }
 
             @Override
-            public void scrollableSlots(int cols, int rows, List<ItemStack> stacks) {}
+            public void scrollableSlots(int cols, int rows, List<SizedIngredient> ingredients) {}
         });
     }
 

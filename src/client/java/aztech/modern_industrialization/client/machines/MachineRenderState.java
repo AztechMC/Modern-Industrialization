@@ -6,7 +6,7 @@ import org.jspecify.annotations.Nullable;
 
 public class MachineRenderState extends BlockEntityRenderState {
     public final ActiveOverlay[] activeOverlays = new ActiveOverlay[] {
-            new ActiveOverlay(),new ActiveOverlay(),new ActiveOverlay(),new ActiveOverlay(),new ActiveOverlay(),new ActiveOverlay()};
+            new ActiveOverlay(), new ActiveOverlay(), new ActiveOverlay(), new ActiveOverlay(), new ActiveOverlay(), new ActiveOverlay() };
 
     public static class ActiveOverlay {
         @Nullable

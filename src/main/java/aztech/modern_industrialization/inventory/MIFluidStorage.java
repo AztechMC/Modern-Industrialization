@@ -24,9 +24,9 @@
 
 package aztech.modern_industrialization.inventory;
 
-import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import java.util.List;
 import net.minecraft.world.level.material.Fluid;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
 
 public class MIFluidStorage extends MIStorage<Fluid, FluidResource, ConfigurableFluidStack> {
     public MIFluidStorage(List<ConfigurableFluidStack> stacks) {

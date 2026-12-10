@@ -25,7 +25,6 @@
 package aztech.modern_industrialization.items;
 
 import aztech.modern_industrialization.MI;
-import aztech.modern_industrialization.MITags;
 import aztech.modern_industrialization.datagen.tag.TagsToGenerate;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.tags.TagKey;

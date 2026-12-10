@@ -31,7 +31,6 @@ import aztech.modern_industrialization.compat.ae2.MIAEAddon;
 import aztech.modern_industrialization.pipes.api.PipeNetworkType;
 import net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.resources.model.sprite.Material;
-import net.neoforged.neoforge.client.ClientHooks;
 
 public class MIAEAddonClient {
     private static final PipeRenderer.Factory ME_RENDERER = new PipeRenderer.Factory() {

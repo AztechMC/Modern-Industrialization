@@ -29,10 +29,10 @@ import aztech.modern_industrialization.MIFluids;
 import aztech.modern_industrialization.machines.blockentities.GeneratorMachineBlockEntity;
 import aztech.modern_industrialization.test.framework.MIGameTest;
 import aztech.modern_industrialization.test.framework.MIGameTestHelper;
-import net.neoforged.neoforge.transfer.transaction.Transaction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
 
 public class GeneratorTests {
     /**

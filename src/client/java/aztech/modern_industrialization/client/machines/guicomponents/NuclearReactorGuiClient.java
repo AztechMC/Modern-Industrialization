@@ -43,7 +43,6 @@ import aztech.modern_industrialization.nuclear.NuclearFuel;
 import aztech.modern_industrialization.nuclear.NuclearTileData;
 import aztech.modern_industrialization.util.FluidHelper;
 import aztech.modern_industrialization.util.TextHelper;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;

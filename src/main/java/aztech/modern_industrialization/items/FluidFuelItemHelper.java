@@ -27,9 +27,7 @@ package aztech.modern_industrialization.items;
 import aztech.modern_industrialization.MIComponents;
 import aztech.modern_industrialization.api.datamaps.MIDataMaps;
 import aztech.modern_industrialization.util.FluidHelper;
-import java.util.List;
 import java.util.function.Consumer;
-
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.TextColor;

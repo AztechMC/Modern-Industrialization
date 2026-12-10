@@ -25,7 +25,6 @@
 package aztech.modern_industrialization.machines.blockentities.hatches;
 
 import static aztech.modern_industrialization.machines.components.NeutronHistoryComponent.Type.*;
-import static net.minecraft.core.Direction.UP;
 
 import aztech.modern_industrialization.MICapabilities;
 import aztech.modern_industrialization.MIFluids;
@@ -42,10 +41,6 @@ import aztech.modern_industrialization.machines.multiblocks.HatchBlockEntity;
 import aztech.modern_industrialization.machines.multiblocks.HatchType;
 import aztech.modern_industrialization.machines.multiblocks.HatchTypes;
 import aztech.modern_industrialization.nuclear.*;
-import net.neoforged.neoforge.transfer.fluid.FluidResource;
-import net.neoforged.neoforge.transfer.item.ItemResource;
-import net.neoforged.neoforge.transfer.resource.Resource;
-import net.neoforged.neoforge.transfer.transaction.Transaction;
 import com.google.common.base.Preconditions;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -56,8 +51,11 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.material.Fluids;
-import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidType;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.resource.Resource;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
 import org.jspecify.annotations.Nullable;
 
 public class NuclearHatch extends HatchBlockEntity implements NuclearTile {

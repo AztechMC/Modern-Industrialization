@@ -24,20 +24,14 @@
 
 package aztech.modern_industrialization.inventory;
 
-import aztech.modern_industrialization.transfer.MIPreconditions;
-import net.neoforged.neoforge.transfer.resource.DataComponentHolderResource;
-import net.neoforged.neoforge.transfer.resource.ResourceStack;
-import net.neoforged.neoforge.transfer.transaction.SnapshotJournal;
-import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 import aztech.modern_industrialization.util.Simulation;
 import it.unimi.dsi.fastutil.objects.Reference2ReferenceLinkedOpenHashMap;
 import it.unimi.dsi.fastutil.objects.Reference2ReferenceMap;
 import java.util.List;
 import java.util.Objects;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.core.Registry;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.Identifier;
+import net.neoforged.neoforge.transfer.resource.DataComponentHolderResource;
+import net.neoforged.neoforge.transfer.resource.ResourceStack;
+import net.neoforged.neoforge.transfer.transaction.SnapshotJournal;
 import org.jspecify.annotations.Nullable;
 
 public abstract class AbstractConfigurableStack<T, K extends DataComponentHolderResource<T>> extends SnapshotJournal<ResourceStack<K>>

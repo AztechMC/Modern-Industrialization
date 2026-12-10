@@ -27,10 +27,10 @@ package aztech.modern_industrialization.datagen.recipe;
 import aztech.modern_industrialization.MIFluids;
 import aztech.modern_industrialization.MITags;
 import aztech.modern_industrialization.machines.init.MIMachineRecipeTypes;
-import aztech.modern_industrialization.machines.recipe.MachineRecipeBuilder;
 import aztech.modern_industrialization.materials.MIMaterials;
 import aztech.modern_industrialization.materials.part.MIParts;
 import aztech.modern_industrialization.recipe.json.ShapedRecipeJson;
+import java.util.concurrent.CompletableFuture;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.RecipeOutput;
@@ -38,8 +38,6 @@ import net.minecraft.data.recipes.RecipeProvider;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.DyeColor;
 import net.neoforged.neoforge.common.Tags;
-
-import java.util.concurrent.CompletableFuture;
 
 public class DyeRecipeProvider extends BaseRecipeProvider {
     protected DyeRecipeProvider(HolderLookup.Provider registries, RecipeOutput output) {

@@ -28,18 +28,15 @@ import static net.minecraft.core.Direction.*;
 
 import aztech.modern_industrialization.client.util.ModelHelper;
 import aztech.modern_industrialization.pipes.impl.PipePartBuilder;
+import java.util.List;
 import net.minecraft.client.model.geom.builders.UVPair;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.core.Direction;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.client.model.quad.BakedColors;
-import net.neoforged.neoforge.client.model.quad.BakedNormals;
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
-
-import java.util.List;
 
 public class PipeMeshBuilder extends PipePartBuilder {
     private final List<BakedQuad> pipeQuads;
@@ -117,7 +114,7 @@ public class PipeMeshBuilder extends PipePartBuilder {
 
         pipeQuads.add(new BakedQuad(
                 new Vector3f(workPos[0]), new Vector3f(workPos[1]), new Vector3f(workPos[2]), new Vector3f(workPos[3]),
-                workUv[0],  workUv[1], workUv[2], workUv[3],
+                workUv[0], workUv[1], workUv[2], workUv[3],
                 direction,
                 BakedQuad.MaterialInfo.of(new Material.Baked(sprite, false), sprite.transparency(), -1, true, 0, true)));
     }

@@ -30,9 +30,6 @@ import aztech.modern_industrialization.materials.part.PartKeyProvider;
 import aztech.modern_industrialization.materials.property.MaterialProperty;
 import java.util.Collections;
 import java.util.Map;
-import java.util.function.BiConsumer;
-import java.util.function.Consumer;
-
 import net.minecraft.core.HolderGetter;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.world.item.Item;
@@ -50,7 +47,7 @@ public class Material {
     public final RecipeProvider registerRecipes;
 
     Material(String name, Map<MaterialProperty<?>, Object> properties, Map<PartKey, MaterialItemPart> parts,
-             RecipeProvider registerRecipes) {
+            RecipeProvider registerRecipes) {
         this.name = name;
         this.properties = properties;
         this.parts = parts;

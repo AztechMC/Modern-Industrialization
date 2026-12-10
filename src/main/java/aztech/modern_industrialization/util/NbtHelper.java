@@ -25,23 +25,10 @@
 package aztech.modern_industrialization.util;
 
 import aztech.modern_industrialization.pipes.api.PipeEndpointType;
-
+import com.mojang.serialization.Codec;
 import java.util.Collection;
 import java.util.List;
-import java.util.function.Function;
-
-import com.mojang.serialization.Codec;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.StringTag;
-import net.minecraft.nbt.Tag;
-import net.minecraft.resources.Identifier;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.level.material.Fluid;
-import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import org.jspecify.annotations.Nullable;

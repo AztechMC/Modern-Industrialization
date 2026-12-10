@@ -63,7 +63,7 @@ public class TankBlock extends AbstractStorageBlock<FluidResource> implements En
     @SuppressWarnings("deprecation")
     @Override
     public InteractionResult useItemOn(ItemStack stack, BlockState state, Level world, BlockPos pos, Player player, InteractionHand hand,
-                                       BlockHitResult hit) {
+            BlockHitResult hit) {
         if (((AbstractTankBlockEntity) world.getBlockEntity(pos)).onPlayerUse(player, hand)) {
             return InteractionResult.SUCCESS;
         }

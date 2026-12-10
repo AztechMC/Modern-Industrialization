@@ -28,14 +28,12 @@ import aztech.modern_industrialization.MIFluids;
 import aztech.modern_industrialization.definition.FluidDefinition;
 import aztech.modern_industrialization.definition.FluidLike;
 import aztech.modern_industrialization.machines.init.MIMachineRecipeTypes;
-import aztech.modern_industrialization.machines.recipe.MachineRecipeBuilder;
+import java.util.concurrent.CompletableFuture;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.data.recipes.RecipeProvider;
 import net.minecraft.world.level.material.Fluids;
-
-import java.util.concurrent.CompletableFuture;
 
 public class HeatExchangerRecipeProvider extends BaseRecipeProvider {
     protected HeatExchangerRecipeProvider(HolderLookup.Provider registries, RecipeOutput output) {

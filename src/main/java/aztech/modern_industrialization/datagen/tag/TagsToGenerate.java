@@ -27,8 +27,6 @@ package aztech.modern_industrialization.datagen.tag;
 import aztech.modern_industrialization.MIItem;
 import java.util.*;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
-import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.ItemLike;

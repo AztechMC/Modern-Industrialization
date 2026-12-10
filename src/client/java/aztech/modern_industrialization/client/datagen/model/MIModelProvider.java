@@ -42,6 +42,11 @@ import aztech.modern_industrialization.definition.GeneratedBlockModel;
 import aztech.modern_industrialization.definition.GeneratedItemModel;
 import aztech.modern_industrialization.definition.ItemDefinition;
 import aztech.modern_industrialization.pipes.MIPipes;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
 import net.minecraft.client.data.models.BlockModelGenerators;
 import net.minecraft.client.data.models.ItemModelGenerators;
 import net.minecraft.client.data.models.ModelProvider;
@@ -54,11 +59,9 @@ import net.minecraft.client.data.models.model.TextureSlot;
 import net.minecraft.client.data.models.model.TexturedModel;
 import net.minecraft.client.renderer.item.CompositeModel;
 import net.minecraft.client.renderer.item.CuboidItemModelWrapper;
-import net.minecraft.client.renderer.item.ItemModel;
 import net.minecraft.client.renderer.item.SelectItemModel;
 import net.minecraft.client.renderer.item.SpecialModelWrapper;
 import net.minecraft.client.renderer.item.properties.select.ComponentContents;
-import net.minecraft.client.renderer.special.SpecialModelRenderer;
 import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.CachedOutput;
@@ -68,11 +71,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.client.model.block.CustomUnbakedBlockStateModel;
 import net.neoforged.neoforge.client.model.generators.blockstate.CustomBlockStateModelBuilder;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.concurrent.CompletableFuture;
 
 public class MIModelProvider extends ModelProvider {
     private final MachineCasingsProvider casingsProvider;
@@ -164,8 +162,7 @@ public class MIModelProvider extends ModelProvider {
                     itemModels.itemModelOutput.accept(item, new CompositeModel.Unbaked(List.of(
                             new CuboidItemModelWrapper.Unbaked(baseBlockModel, Optional.empty(), List.of()),
                             new SpecialModelWrapper.Unbaked(baseBlockModel, Optional.empty(), new UseBlockEntityRenderer.Unbaked())),
-                            Optional.empty()
-                    ));
+                            Optional.empty()));
                 }
                 case GeneratedItemModel.Pipe() -> {
                     itemModels.itemModelOutput.accept(item, new PipeItemModel.Unbaked());

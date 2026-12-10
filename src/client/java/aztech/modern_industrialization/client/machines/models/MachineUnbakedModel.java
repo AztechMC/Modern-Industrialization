@@ -24,24 +24,22 @@
 
 package aztech.modern_industrialization.client.machines.models;
 
+import static aztech.modern_industrialization.client.machines.models.OverlayName.*;
+
 import aztech.modern_industrialization.MI;
 import aztech.modern_industrialization.machines.models.MachineCasing;
-import java.util.HashMap;
-import java.util.Map;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.HashMap;
+import java.util.Map;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.client.resources.model.sprite.MaterialBaker;
 import net.minecraft.resources.Identifier;
-import net.neoforged.neoforge.client.ClientHooks;
 import net.neoforged.neoforge.client.model.block.CustomUnbakedBlockStateModel;
 import org.jspecify.annotations.Nullable;
-
-import static aztech.modern_industrialization.client.machines.models.OverlayName.*;
 
 public record MachineUnbakedModel(
         MachineCasing baseCasing,
@@ -51,13 +49,12 @@ public record MachineUnbakedModel(
     public static final Identifier LOADER_ID = MI.id("machine");
 
     private static final Codec<Map<OverlayName, Identifier>> OVERLAYS_CODEC = Codec.unboundedMap(OverlayName.CODEC, Identifier.CODEC);
-    public static final MapCodec<MachineUnbakedModel> CODEC = RecordCodecBuilder.mapCodec(i ->
-            i.group(
-                    MachineCasing.CODEC.fieldOf("casing").forGetter(MachineUnbakedModel::baseCasing),
-                    OVERLAYS_CODEC.fieldOf("default_overlays").forGetter(MachineUnbakedModel::defaultOverlays),
-                    Codec.unboundedMap(MachineCasing.CODEC, OVERLAYS_CODEC).fieldOf("tiered_overlays").forGetter(MachineUnbakedModel::tieredOverlays),
-                    Codec.BOOL.fieldOf("no_overlay_on_output_side").forGetter(MachineUnbakedModel::noOverlayOnOutputSide))
-                    .apply(i, MachineUnbakedModel::new));
+    public static final MapCodec<MachineUnbakedModel> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+            MachineCasing.CODEC.fieldOf("casing").forGetter(MachineUnbakedModel::baseCasing),
+            OVERLAYS_CODEC.fieldOf("default_overlays").forGetter(MachineUnbakedModel::defaultOverlays),
+            Codec.unboundedMap(MachineCasing.CODEC, OVERLAYS_CODEC).fieldOf("tiered_overlays").forGetter(MachineUnbakedModel::tieredOverlays),
+            Codec.BOOL.fieldOf("no_overlay_on_output_side").forGetter(MachineUnbakedModel::noOverlayOnOutputSide))
+            .apply(i, MachineUnbakedModel::new));
 
     @Override
     public MapCodec<? extends CustomUnbakedBlockStateModel> codec() {

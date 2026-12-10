@@ -24,12 +24,6 @@
 
 package aztech.modern_industrialization.client;
 
-import aztech.modern_industrialization.MI;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import java.io.IOException;
-import net.neoforged.bus.api.IEventBus;
-import org.jspecify.annotations.Nullable;
-
 public class MIShaders {
     // TODO 26.1
 //    @Nullable

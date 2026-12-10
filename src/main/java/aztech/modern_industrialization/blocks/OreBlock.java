@@ -55,7 +55,7 @@ public class OreBlock extends Block {
 
     @Override
     protected InteractionResult useItemOn(ItemStack handStack, BlockState state, Level world, BlockPos pos, Player player, InteractionHand hand,
-                                          BlockHitResult hit) {
+            BlockHitResult hit) {
         if (handStack.getItem() == Items.BOOK) {
             handStack.shrink(1);
             player.getInventory().placeItemBackInInventory(new ItemStack(MIItem.GUIDEBOOK));

@@ -34,7 +34,6 @@ import aztech.modern_industrialization.pipes.impl.PipeBlock;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
-
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.world.InteractionHand;

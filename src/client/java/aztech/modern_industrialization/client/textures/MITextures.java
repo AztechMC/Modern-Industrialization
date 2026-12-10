@@ -43,9 +43,9 @@ import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
-import net.minecraft.util.Util;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceProvider;
+import net.minecraft.util.Util;
 import org.jspecify.annotations.Nullable;
 
 public final class MITextures {

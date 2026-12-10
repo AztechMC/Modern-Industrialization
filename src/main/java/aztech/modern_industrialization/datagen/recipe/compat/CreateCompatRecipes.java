@@ -24,16 +24,8 @@
 
 package aztech.modern_industrialization.datagen.recipe.compat;
 
-import aztech.modern_industrialization.MIFluids;
-import aztech.modern_industrialization.MIItem;
-import aztech.modern_industrialization.machines.init.MIMachineRecipeTypes;
-import aztech.modern_industrialization.machines.recipe.MachineRecipeBuilder;
-import aztech.modern_industrialization.recipe.json.ShapedRecipeJson;
-import aztech.modern_industrialization.recipe.json.ShapelessRecipeBuilder;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.RecipeOutput;
-import net.minecraft.world.level.material.Fluids;
 
 public class CreateCompatRecipes extends CompatRecipesProvider {
     public CreateCompatRecipes(HolderLookup.Provider registries, RecipeOutput recipeOutput) {

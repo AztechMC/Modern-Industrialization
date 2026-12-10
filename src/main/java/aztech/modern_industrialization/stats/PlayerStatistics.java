@@ -38,7 +38,6 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Supplier;
-
 import net.minecraft.advancements.criterion.PlayerTrigger;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -54,16 +53,14 @@ public class PlayerStatistics {
     public static final PlayerStatistics DUMMY = new PlayerStatistics();
 
     public static final Codec<PlayerStatistics> CODEC = RecordCodecBuilder.create(
-            instance ->
-                    instance
-                            .group(
-                                    registryCodec(BuiltInRegistries.ITEM).fieldOf("usedItems").forGetter(s -> s.usedItems),
-                                    registryCodec(BuiltInRegistries.ITEM).fieldOf("producedItems").forGetter(s -> s.producedItems),
-                                    registryCodec(BuiltInRegistries.FLUID).fieldOf("usedFluids").forGetter(s -> s.usedFluids),
-                                    registryCodec(BuiltInRegistries.FLUID).fieldOf("producedFluids").forGetter(s -> s.producedFluids),
-                                    pendingCodec().fieldOf("pendingCraftedStats").forGetter(s -> s.pendingCraftedStats)
-                            )
-                            .apply(instance, PlayerStatistics::new));
+            instance -> instance
+                    .group(
+                            registryCodec(BuiltInRegistries.ITEM).fieldOf("usedItems").forGetter(s -> s.usedItems),
+                            registryCodec(BuiltInRegistries.ITEM).fieldOf("producedItems").forGetter(s -> s.producedItems),
+                            registryCodec(BuiltInRegistries.FLUID).fieldOf("usedFluids").forGetter(s -> s.usedFluids),
+                            registryCodec(BuiltInRegistries.FLUID).fieldOf("producedFluids").forGetter(s -> s.producedFluids),
+                            pendingCodec().fieldOf("pendingCraftedStats").forGetter(s -> s.pendingCraftedStats))
+                    .apply(instance, PlayerStatistics::new));
 
     private PlayerStatisticsData data;
     @Nullable

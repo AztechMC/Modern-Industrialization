@@ -28,10 +28,7 @@ import aztech.modern_industrialization.blocks.storage.ResourceStorage;
 import aztech.modern_industrialization.blocks.storage.StorageBehaviour;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.transfer.ResourceHandler;
-import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.resource.Resource;
-import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
 /**
  * Interface use for Tanks, Barrels, SteamMiningDrill and other items that can contain a resource.

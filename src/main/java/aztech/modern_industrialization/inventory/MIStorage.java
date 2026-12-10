@@ -25,12 +25,12 @@
 package aztech.modern_industrialization.inventory;
 
 import aztech.modern_industrialization.transfer.MIPreconditions;
+import java.util.List;
+import java.util.function.Predicate;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.TransferPreconditions;
 import net.neoforged.neoforge.transfer.resource.DataComponentHolderResource;
 import net.neoforged.neoforge.transfer.transaction.TransactionContext;
-import java.util.List;
-import java.util.function.Predicate;
 
 public class MIStorage<T, K extends DataComponentHolderResource<T>, S extends AbstractConfigurableStack<T, K>> implements ResourceHandler<K> {
     final List<S> stacks;

@@ -24,7 +24,6 @@ import net.minecraft.data.recipes.SmithingTransformRecipeBuilder;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CookingBookCategory;
@@ -3613,6 +3612,7 @@ public class MIRecipeProvider extends BaseRecipeProvider {
     private static ResourceKey<Recipe<?>> key(String path) {
         return ResourceKey.create(Registries.RECIPE, MI.id(path));
     }
+
     private static Item TODO = Items.DIAMOND; // TODO for advancement generation...
 
     // TODO: this would be unnecessary if we had proper static references

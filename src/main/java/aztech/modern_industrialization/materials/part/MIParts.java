@@ -117,7 +117,7 @@ public class MIParts {
             TINY_DUST.key(), new CategoryTag(MITags.convention("tiny_dusts"), "Tiny Dusts"),
             RAW_METAL_BLOCK.key(), new CategoryTag(Tags.Items.STORAGE_BLOCKS, "Storage Blocks"));
 
-    public record CategoryTag(TagKey<Item> tag, String englishName) { }
+    public record CategoryTag(TagKey<Item> tag, String englishName) {}
 
     public static final List<PartKey> BLOCKS = PartKeyProvider.of(ORE, BARREL, BLOCK, COIL, MACHINE_CASING, MACHINE_CASING_SPECIAL,
             MACHINE_CASING_PIPE, RAW_METAL_BLOCK);

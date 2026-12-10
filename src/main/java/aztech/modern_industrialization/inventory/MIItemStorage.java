@@ -24,11 +24,11 @@
 
 package aztech.modern_industrialization.inventory;
 
-import net.neoforged.neoforge.transfer.item.ItemResource;
 import java.util.List;
 import java.util.Set;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
+import net.neoforged.neoforge.transfer.item.ItemResource;
 
 public class MIItemStorage extends MIStorage<Item, ItemResource, ConfigurableItemStack> implements WhitelistedItemStorage {
     public MIItemStorage(List<ConfigurableItemStack> stacks) {

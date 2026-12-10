@@ -27,9 +27,7 @@ package aztech.modern_industrialization.guidebook;
 import aztech.modern_industrialization.MIText;
 import aztech.modern_industrialization.util.TextHelper;
 import guideme.GuidesCommon;
-import java.util.List;
 import java.util.function.Consumer;
-
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;

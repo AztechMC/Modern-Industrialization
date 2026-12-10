@@ -27,7 +27,6 @@ package aztech.modern_industrialization.client.compat.jade;
 import aztech.modern_industrialization.MI;
 import aztech.modern_industrialization.MIText;
 import aztech.modern_industrialization.MITooltips;
-import aztech.modern_industrialization.compat.jade.server.MIJadeCommonPlugin;
 import aztech.modern_industrialization.pipes.MIPipes;
 import aztech.modern_industrialization.pipes.impl.PipeBlockEntity;
 import aztech.modern_industrialization.pipes.impl.PipeVoxelShape;
@@ -47,7 +46,6 @@ import snownee.jade.api.BlockAccessor;
 import snownee.jade.api.IBlockComponentProvider;
 import snownee.jade.api.ITooltip;
 import snownee.jade.api.config.IPluginConfig;
-import snownee.jade.api.ui.BoxStyle;
 import snownee.jade.api.ui.IDisplayHelper;
 import snownee.jade.api.ui.JadeUI;
 
@@ -166,8 +164,8 @@ public class PipeComponentProvider implements IBlockComponentProvider {
                                 JadeUI.spacer(10, 0),
                                 JadeUI.text(MIPipes.ELECTRICITY_PIPE_TIER.get(MIPipes.INSTANCE.getPipeItem(shape.type).type).longEnglishName()
                                         .withStyle(MITooltips.NUMBER_TEXT))
-                                // TODO 26.1
-                                        /*.align(IElement.Align.CENTER)*/));
+                        // TODO 26.1
+                        /*.align(IElement.Align.CENTER)*/));
 
                 // EU/t
                 // TODO: 26.1
@@ -209,8 +207,8 @@ public class PipeComponentProvider implements IBlockComponentProvider {
                                 JadeUI.text(MIText.NetworkMovedItems.text().withStyle(ChatFormatting.WHITE)),
                                 JadeUI.spacer(10, 0),
                                 JadeUI.text(Component.literal("" + items).withStyle(MITooltips.NUMBER_TEXT))
-                                // TODO 26.1
-                                        /*.align(IElement.Align.CENTER)*/));
+                        // TODO 26.1
+                        /*.align(IElement.Align.CENTER)*/));
             }
         }
     }

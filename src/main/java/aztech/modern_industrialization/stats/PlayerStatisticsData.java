@@ -24,21 +24,14 @@
 
 package aztech.modern_industrialization.stats;
 
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Objects;
-import java.util.UUID;
-import java.util.function.Function;
-
 import aztech.modern_industrialization.MI;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.UnboundedMapCodec;
-import net.minecraft.core.HolderLookup;
+import java.util.HashMap;
+import java.util.Objects;
+import java.util.UUID;
 import net.minecraft.core.UUIDUtil;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;

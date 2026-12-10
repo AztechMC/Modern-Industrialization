@@ -25,11 +25,11 @@
 package aztech.modern_industrialization.items.armor;
 
 import aztech.modern_industrialization.MI;
-import java.util.EnumMap;
 import aztech.modern_industrialization.MITags;
+import java.util.EnumMap;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.util.Util;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.Util;
 import net.minecraft.world.item.equipment.ArmorMaterial;
 import net.minecraft.world.item.equipment.ArmorType;
 import net.minecraft.world.item.equipment.EquipmentAssets;

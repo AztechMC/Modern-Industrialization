@@ -30,16 +30,14 @@ import aztech.modern_industrialization.MI;
 import aztech.modern_industrialization.definition.FluidLike;
 import aztech.modern_industrialization.fluid.MIFluid;
 import aztech.modern_industrialization.machines.init.MIMachineRecipeTypes;
-import aztech.modern_industrialization.machines.recipe.MachineRecipeBuilder;
 import com.google.common.base.Preconditions;
+import java.util.concurrent.CompletableFuture;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.data.recipes.RecipeProvider;
 import net.minecraft.world.level.material.Fluid;
-
-import java.util.concurrent.CompletableFuture;
 
 public class PetrochemRecipeProvider extends BaseRecipeProvider {
     protected PetrochemRecipeProvider(HolderLookup.Provider registries, RecipeOutput output) {

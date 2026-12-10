@@ -24,12 +24,11 @@
 
 package aztech.modern_industrialization.client.machines.models;
 
-import java.util.List;
-import java.util.function.Supplier;
-
 import aztech.modern_industrialization.MI;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.List;
+import java.util.function.Supplier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
@@ -49,10 +48,9 @@ import net.neoforged.neoforge.common.util.Lazy;
 import org.jspecify.annotations.Nullable;
 
 public record UseBlockModelBakedModel(BlockState targetState,
-                                      Supplier<BlockStateModel> stateModel) implements DynamicBlockStateModel {
+        Supplier<BlockStateModel> stateModel) implements DynamicBlockStateModel {
 
     // The rest just delegates to stateModel.get()
-
     @Override
     public @Nullable Object createGeometryKey(BlockAndTintGetter level, BlockPos pos, BlockState state, RandomSource random) {
         return stateModel.get().createGeometryKey(level, pos, state, random);
@@ -88,10 +86,8 @@ public record UseBlockModelBakedModel(BlockState targetState,
     public record Unbaked(Block block) implements CustomUnbakedBlockStateModel {
         public static final Identifier TYPE_ID = MI.id("use_block_model");
 
-        public static final MapCodec<Unbaked> CODEC = RecordCodecBuilder.mapCodec(i ->
-                i.group(
-                        BuiltInRegistries.BLOCK.byNameCodec().fieldOf("block").forGetter(Unbaked::block)
-                ).apply(i, Unbaked::new));
+        public static final MapCodec<Unbaked> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+                BuiltInRegistries.BLOCK.byNameCodec().fieldOf("block").forGetter(Unbaked::block)).apply(i, Unbaked::new));
 
         @Override
         public MapCodec<? extends CustomUnbakedBlockStateModel> codec() {

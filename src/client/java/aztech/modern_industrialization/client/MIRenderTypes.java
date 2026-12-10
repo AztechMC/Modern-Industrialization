@@ -24,11 +24,6 @@
 
 package aztech.modern_industrialization.client;
 
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.VertexFormat;
-import net.minecraft.client.renderer.texture.TextureAtlas;
-import org.jspecify.annotations.Nullable;
-
 public class MIRenderTypes {
     // TODO 26.1
 //    private static @Nullable RenderType MACHINE_WRENCH_OVERLAY;

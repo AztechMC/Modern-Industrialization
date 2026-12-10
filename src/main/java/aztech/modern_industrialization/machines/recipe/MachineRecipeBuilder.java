@@ -26,7 +26,6 @@ package aztech.modern_industrialization.machines.recipe;
 
 import aztech.modern_industrialization.MI;
 import aztech.modern_industrialization.recipe.json.MIRecipeBuilder;
-import dev.latvian.mods.kubejs.recipe.RecipeKey;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.recipes.RecipeOutput;

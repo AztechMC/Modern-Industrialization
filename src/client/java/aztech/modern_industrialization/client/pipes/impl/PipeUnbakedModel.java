@@ -5,14 +5,13 @@ import aztech.modern_industrialization.client.pipes.MIPipesClient;
 import aztech.modern_industrialization.client.pipes.api.PipeRenderer;
 import aztech.modern_industrialization.config.MIStartupConfig;
 import com.mojang.serialization.MapCodec;
+import java.util.IdentityHashMap;
+import java.util.Map;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.client.model.block.CustomUnbakedBlockStateModel;
-
-import java.util.IdentityHashMap;
-import java.util.Map;
 
 public class PipeUnbakedModel implements CustomUnbakedBlockStateModel {
     public static final Identifier TYPE_ID = MI.id("pipe");

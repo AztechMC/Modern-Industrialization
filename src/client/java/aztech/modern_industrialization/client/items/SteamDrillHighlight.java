@@ -24,18 +24,6 @@
 
 package aztech.modern_industrialization.client.items;
 
-import aztech.modern_industrialization.items.SteamDrillHooks;
-import aztech.modern_industrialization.items.SteamDrillItem;
-import java.util.Objects;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.LevelRenderer;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.phys.shapes.BooleanOp;
-import net.minecraft.world.phys.shapes.CollisionContext;
-import net.minecraft.world.phys.shapes.Shapes;
-import net.minecraft.world.phys.shapes.VoxelShape;
-import org.apache.commons.lang3.mutable.MutableObject;
-
 public class SteamDrillHighlight {
     // TODO 26.1
 //    public static void onBlockHighlight(RenderHighlightEvent.Block event) {

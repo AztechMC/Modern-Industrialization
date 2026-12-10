@@ -24,19 +24,11 @@
 
 package aztech.modern_industrialization.client.blocks.storage.barrel;
 
-import aztech.modern_industrialization.blocks.storage.barrel.BarrelBlockEntity;
-import aztech.modern_industrialization.client.util.RenderHelper;
 import com.mojang.blaze3d.vertex.ByteBufferBuilder;
-import com.mojang.math.Axis;
 import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
-import net.neoforged.neoforge.common.NeoForge;
 
 public class DeferredBarrelTextRenderer {
     private record Entry(BlockPos pos, int sideMask, int itemNameColor) {}
@@ -53,7 +45,7 @@ public class DeferredBarrelTextRenderer {
     }
 
 //    private static void render(RenderLevelStageEvent event) {
-        // TODO 26.1
+    // TODO 26.1
 //        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES) {
 //            return;
 //        }

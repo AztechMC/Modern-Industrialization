@@ -34,7 +34,6 @@ import appeng.parts.PartAdjacentApi;
 import appeng.parts.p2p.P2PTunnelPart;
 import aztech.modern_industrialization.api.energy.*;
 import aztech.modern_industrialization.config.MIServerConfig;
-
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.transfer.TransferPreconditions;

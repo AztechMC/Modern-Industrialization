@@ -1,5 +1,7 @@
 package aztech.modern_industrialization.transfer;
 
+import java.util.Objects;
+import java.util.function.Predicate;
 import net.minecraft.CrashReport;
 import net.minecraft.ReportedException;
 import net.neoforged.neoforge.transfer.ResourceHandler;
@@ -9,9 +11,6 @@ import net.neoforged.neoforge.transfer.resource.Resource;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 import org.jspecify.annotations.Nullable;
-
-import java.util.Objects;
-import java.util.function.Predicate;
 
 public class MITransferUtil {
     /**

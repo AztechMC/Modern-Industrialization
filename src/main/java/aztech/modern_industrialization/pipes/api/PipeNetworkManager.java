@@ -25,28 +25,18 @@
 package aztech.modern_industrialization.pipes.api;
 
 import aztech.modern_industrialization.pipes.MIPipes;
-import aztech.modern_industrialization.util.NbtHelper;
 import aztech.modern_industrialization.util.WorldHelper;
 import com.google.common.base.Preconditions;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.longs.*;
-
-import java.io.Serial;
 import java.util.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
-import net.neoforged.fml.loading.FMLConfig;
-import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.fml.loading.FMLLoader;
 import org.jspecify.annotations.Nullable;
 
@@ -442,8 +432,7 @@ public class PipeNetworkManager {
         private static Codec<SerializedNetwork> codec(MapCodec<PipeNetworkData> dataCodec) {
             return RecordCodecBuilder.create(i -> i.group(
                     Codec.INT.fieldOf("id").forGetter(SerializedNetwork::id),
-                    dataCodec.forGetter(SerializedNetwork::data)
-            ).apply(i, SerializedNetwork::new));
+                    dataCodec.forGetter(SerializedNetwork::data)).apply(i, SerializedNetwork::new));
         }
     }
 
@@ -452,8 +441,8 @@ public class PipeNetworkManager {
                 BlockPos.CODEC.fieldOf("pos").forGetter(SerializedNode::pos),
                 Codec.INT.fieldOf("networkId").forGetter(SerializedNode::networkId),
                 Direction.CODEC.listOf(0, Direction.values().length).xmap(Set::copyOf, List::copyOf)
-                        .fieldOf("directions").forGetter(SerializedNode::directions)
-        ).apply(i, SerializedNode::new));
+                        .fieldOf("directions").forGetter(SerializedNode::directions))
+                .apply(i, SerializedNode::new));
     }
 
     private record SerializedManager(
@@ -464,8 +453,7 @@ public class PipeNetworkManager {
             return RecordCodecBuilder.create(i -> i.group(
                     SerializedNetwork.codec(dataCodec).listOf().fieldOf("networks").forGetter(SerializedManager::networks),
                     SerializedNode.CODEC.listOf().fieldOf("nodes").forGetter(SerializedManager::nodes),
-                    Codec.INT.fieldOf("nextNetworkId").forGetter(SerializedManager::nextNetworkId)
-            ).apply(i, SerializedManager::new));
+                    Codec.INT.fieldOf("nextNetworkId").forGetter(SerializedManager::nextNetworkId)).apply(i, SerializedManager::new));
         }
     }
 }

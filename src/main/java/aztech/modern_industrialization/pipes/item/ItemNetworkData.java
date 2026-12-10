@@ -25,10 +25,7 @@
 package aztech.modern_industrialization.pipes.item;
 
 import aztech.modern_industrialization.pipes.api.PipeNetworkData;
-import aztech.modern_industrialization.pipes.electricity.ElectricityNetworkData;
 import com.mojang.serialization.MapCodec;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
 
 // There is no data for item networks, two pipes of the same type can always connect.
 public record ItemNetworkData() implements PipeNetworkData {

@@ -25,7 +25,6 @@
 package aztech.modern_industrialization.client.compat.viewer.impl.jei;
 
 import aztech.modern_industrialization.client.compat.viewer.abstraction.ViewerCategory;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
 import mezz.jei.api.gui.drawable.IDrawable;
 import mezz.jei.api.helpers.IGuiHelper;
 import net.minecraft.client.gui.GuiGraphicsExtractor;

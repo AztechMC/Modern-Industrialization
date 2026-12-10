@@ -35,7 +35,6 @@ import aztech.modern_industrialization.inventory.SlotPositions;
 import aztech.modern_industrialization.machines.guicomponents.MachineProblemsDisplay;
 import java.util.List;
 import java.util.Optional;
-
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -65,7 +64,7 @@ public class MachineProblemsDisplayClient extends GuiComponentClient<Unit, Machi
 
     public class Renderer implements ClientComponentRenderer {
         private static void renderSlotProblems(GuiGraphicsExtractor guiGraphics, int x, int y, List<? extends AbstractConfigurableStack> stacks,
-                                               SlotPositions positions) {
+                SlotPositions positions) {
             for (int index = 0; index < positions.size(); index++) {
                 // Only display the border on output slots
                 if (!stacks.get(index).canPlayerInsert()) {

@@ -41,7 +41,7 @@ public class ItemDefinition<T extends Item> extends Definition implements ItemLi
     private Consumer<? super T> onItemRegistrationEvent;
 
     public ItemDefinition(String englishName, DeferredItem<T> item,
-                          GeneratedItemModel generatedItemModel, SortOrder sortOrder) {
+            GeneratedItemModel generatedItemModel, SortOrder sortOrder) {
         super(englishName, item.getId().getPath());
         this.item = item;
         this.generatedItemModel = generatedItemModel;

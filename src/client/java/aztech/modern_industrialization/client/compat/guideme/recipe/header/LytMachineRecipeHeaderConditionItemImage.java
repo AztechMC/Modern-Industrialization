@@ -31,7 +31,6 @@ import guideme.render.RenderContext;
 import guideme.siteexport.ExportableResourceProvider;
 import guideme.siteexport.ResourceExporter;
 import java.util.List;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.world.item.ItemStack;
 
 public class LytMachineRecipeHeaderConditionItemImage extends LytBlock implements ExportableResourceProvider {

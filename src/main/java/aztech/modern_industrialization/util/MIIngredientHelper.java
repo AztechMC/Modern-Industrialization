@@ -12,11 +12,9 @@ import org.jspecify.annotations.Nullable;
 
 public class MIIngredientHelper {
     public static ItemStack[] getItemStacks(@Nullable Level level, Ingredient ingredient, int count) {
-        var context = level == null ?
-                new ContextMap.Builder()
-                        .withParameter(SlotDisplayContext.REGISTRIES, RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY))
-                        .create(SlotDisplayContext.CONTEXT) :
-                SlotDisplayContext.fromLevel(level);
+        var context = level == null ? new ContextMap.Builder()
+                .withParameter(SlotDisplayContext.REGISTRIES, RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY))
+                .create(SlotDisplayContext.CONTEXT) : SlotDisplayContext.fromLevel(level);
         var stacks = ingredient.display()
                 .resolve(context, SlotDisplay.ItemStackContentsFactory.INSTANCE)
                 .toArray(ItemStack[]::new);

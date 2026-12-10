@@ -27,23 +27,21 @@ package aztech.modern_industrialization.stats;
 import aztech.modern_industrialization.util.TickHelper;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.nbt.CompoundTag;
 
 public class StatisticValue {
-    public static final Codec<StatisticValue> CODEC = RecordCodecBuilder.create(instance ->
-            instance
-                    .group(
-                            Codec.LONG.fieldOf("at").forGetter(sv -> sv.allTime),
-                            Codec.LONG.fieldOf("p0").forGetter(sv -> sv.pastRates[0]),
-                            Codec.LONG.fieldOf("c0").forGetter(sv -> sv.currentRates[0]),
-                            Codec.INT.fieldOf("r0").forGetter(sv -> sv.remainingTicks[0]),
-                            Codec.LONG.fieldOf("p1").forGetter(sv -> sv.pastRates[1]),
-                            Codec.LONG.fieldOf("c1").forGetter(sv -> sv.currentRates[1]),
-                            Codec.INT.fieldOf("r1").forGetter(sv -> sv.remainingTicks[1]),
-                            Codec.LONG.fieldOf("p2").forGetter(sv -> sv.pastRates[2]),
-                            Codec.LONG.fieldOf("c2").forGetter(sv -> sv.currentRates[2]),
-                            Codec.INT.fieldOf("r2").forGetter(sv -> sv.remainingTicks[2]))
-                    .apply(instance, StatisticValue::new));
+    public static final Codec<StatisticValue> CODEC = RecordCodecBuilder.create(instance -> instance
+            .group(
+                    Codec.LONG.fieldOf("at").forGetter(sv -> sv.allTime),
+                    Codec.LONG.fieldOf("p0").forGetter(sv -> sv.pastRates[0]),
+                    Codec.LONG.fieldOf("c0").forGetter(sv -> sv.currentRates[0]),
+                    Codec.INT.fieldOf("r0").forGetter(sv -> sv.remainingTicks[0]),
+                    Codec.LONG.fieldOf("p1").forGetter(sv -> sv.pastRates[1]),
+                    Codec.LONG.fieldOf("c1").forGetter(sv -> sv.currentRates[1]),
+                    Codec.INT.fieldOf("r1").forGetter(sv -> sv.remainingTicks[1]),
+                    Codec.LONG.fieldOf("p2").forGetter(sv -> sv.pastRates[2]),
+                    Codec.LONG.fieldOf("c2").forGetter(sv -> sv.currentRates[2]),
+                    Codec.INT.fieldOf("r2").forGetter(sv -> sv.remainingTicks[2]))
+            .apply(instance, StatisticValue::new));
 
     private long allTime = 0;
     private final long[] pastRates = new long[StatisticsRate.COUNT];

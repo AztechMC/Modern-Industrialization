@@ -41,14 +41,9 @@ import aztech.modern_industrialization.definition.BlockDefinition;
 import aztech.modern_industrialization.definition.GeneratedBlockModel;
 import aztech.modern_industrialization.definition.GeneratedItemModel;
 import aztech.modern_industrialization.items.SortOrder;
-import aztech.modern_industrialization.materials.part.TankPart;
-
-import java.lang.reflect.InvocationTargetException;
 import java.util.*;
-import java.util.function.BiConsumer;
 import java.util.function.BiFunction;
 import java.util.function.Function;
-
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;

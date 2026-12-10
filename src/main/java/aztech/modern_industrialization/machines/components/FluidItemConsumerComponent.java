@@ -288,7 +288,7 @@ public class FluidItemConsumerComponent implements MachineComponent.ServerOnly {
 
     public static class EuProductionMapBuilder<T> {
         private final Map<Identifier, Long> map = new HashMap<>(); // Must Stores as string, because KubeJS could add not loader yet resource
-                                                                        // location
+                                                                  // location
         private final DefaultedRegistry<T> registryAccess;
 
         public EuProductionMapBuilder(DefaultedRegistry<T> registryAccess) {

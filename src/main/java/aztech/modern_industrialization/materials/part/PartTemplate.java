@@ -32,14 +32,11 @@ import aztech.modern_industrialization.definition.ItemDefinition;
 import aztech.modern_industrialization.items.SortOrder;
 import aztech.modern_industrialization.materials.MaterialBuilder;
 import aztech.modern_industrialization.util.TagHelper;
-import com.mojang.datafixers.types.Func;
-import net.minecraft.tags.ItemTags;
+import java.util.function.Function;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.ItemLike;
 import org.jspecify.annotations.Nullable;
-
-import java.util.function.Function;
 
 public class PartTemplate implements PartKeyProvider {
     private final PartEnglishNameFormatter englishNameFormatter;

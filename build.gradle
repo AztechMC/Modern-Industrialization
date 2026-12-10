@@ -4,7 +4,7 @@ plugins {
     id 'idea'
     id 'maven-publish'
     id 'net.neoforged.moddev'
-    id 'dev.lukebemish.immaculate' version '0.1.13'
+    id 'dev.lukebemish.immaculate' version '0.2.5'
     id 'net.neoforged.licenser' version '0.7.5'
     id 'me.modmuss50.mod-publish-plugin' version '2.1.0'
 }
@@ -255,7 +255,10 @@ immaculate {
     }
     workflows.register('java') {
         java()
-        googleFixImports()
+        google {
+            version = '1.28.0'
+            fixImports()
+        }
         eclipse() {
             version '3.42.0'
             config = file('eclipse-format.xml')

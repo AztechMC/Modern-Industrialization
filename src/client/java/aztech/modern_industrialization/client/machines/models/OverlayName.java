@@ -1,11 +1,7 @@
 package aztech.modern_industrialization.client.machines.models;
 
-import com.mojang.serialization.Codec;
-import net.minecraft.resources.Identifier;
-import net.minecraft.util.StringRepresentable;
-import org.jspecify.annotations.Nullable;
-
 import java.util.Locale;
+import net.minecraft.util.StringRepresentable;
 
 public enum OverlayName implements StringRepresentable {
     TOP,

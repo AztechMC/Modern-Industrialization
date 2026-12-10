@@ -25,21 +25,14 @@
 package aztech.modern_industrialization.machines.components;
 
 import aztech.modern_industrialization.machines.MachineComponent;
-
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
-
 import aztech.modern_industrialization.util.NbtHelper;
 import com.mojang.serialization.Codec;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.Set;
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.NbtUtils;
-import net.minecraft.nbt.Tag;
 
 /**
  * Syncing whether the multiblock shape is currently valid with the clients, to

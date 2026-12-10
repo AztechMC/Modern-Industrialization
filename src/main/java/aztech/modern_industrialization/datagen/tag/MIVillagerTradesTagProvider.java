@@ -3,13 +3,12 @@ package aztech.modern_industrialization.datagen.tag;
 import aztech.modern_industrialization.MI;
 import aztech.modern_industrialization.trading.MITradeTags;
 import aztech.modern_industrialization.trading.MITrades;
+import java.util.concurrent.CompletableFuture;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.tags.KeyTagProvider;
 import net.minecraft.world.item.trading.VillagerTrade;
-
-import java.util.concurrent.CompletableFuture;
 
 public class MIVillagerTradesTagProvider extends KeyTagProvider<VillagerTrade> {
     public MIVillagerTradesTagProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider) {

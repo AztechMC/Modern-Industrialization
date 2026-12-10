@@ -28,7 +28,6 @@ import aztech.modern_industrialization.MIFluids;
 import aztech.modern_industrialization.MITags;
 import aztech.modern_industrialization.compat.ae2.AECompatCondition;
 import aztech.modern_industrialization.machines.init.MIMachineRecipeTypes;
-import aztech.modern_industrialization.machines.recipe.MachineRecipeBuilder;
 import aztech.modern_industrialization.machines.recipe.MachineRecipeType;
 import aztech.modern_industrialization.materials.MIMaterials;
 import aztech.modern_industrialization.materials.part.MIParts;
@@ -36,7 +35,6 @@ import aztech.modern_industrialization.recipe.json.MIRecipeBuilder;
 import aztech.modern_industrialization.recipe.json.ShapedRecipeJson;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
-
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;

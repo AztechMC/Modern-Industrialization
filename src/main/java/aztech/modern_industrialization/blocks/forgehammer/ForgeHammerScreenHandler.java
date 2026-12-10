@@ -50,8 +50,8 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.Level;
-import org.jspecify.annotations.Nullable;
 import net.neoforged.neoforge.transfer.item.ItemResource;
+import org.jspecify.annotations.Nullable;
 
 public class ForgeHammerScreenHandler extends AbstractContainerMenu implements MoveRecipeHandler {
     private final DataSlot selectedRecipe;

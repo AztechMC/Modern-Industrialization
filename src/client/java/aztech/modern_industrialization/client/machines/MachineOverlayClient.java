@@ -24,15 +24,8 @@
 
 package aztech.modern_industrialization.client.machines;
 
-import aztech.modern_industrialization.MITags;
-import aztech.modern_industrialization.client.MIRenderTypes;
-import aztech.modern_industrialization.client.util.RenderHelper;
-import aztech.modern_industrialization.machines.MachineBlockEntity;
-import aztech.modern_industrialization.machines.MachineOverlay;
 import aztech.modern_industrialization.util.GeometryHelper;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.Minecraft;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
@@ -95,7 +88,6 @@ public class MachineOverlayClient {
 //            poseStack.popPose();
 //        }
 //    }
-
     private static void vertex(Matrix4f model, VertexConsumer lines, Direction face, double faceX, double faceY) {
         Vec3 coord = GeometryHelper.toWorldCoords(new Vec3(faceX, faceY, 0), face);
         // assume normal is not useful, it was added in 1.17 but the shader doesn't seem

@@ -26,7 +26,6 @@ package aztech.modern_industrialization.client.pipes.gui;
 
 import aztech.modern_industrialization.client.DynamicTooltip;
 import aztech.modern_industrialization.pipes.gui.PipeGuiHelper;
-import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.List;
 import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;

@@ -25,9 +25,6 @@
 package aztech.modern_industrialization.compat.ae2;
 
 import appeng.core.AppEng;
-import aztech.modern_industrialization.MI;
-import java.util.ArrayList;
-import java.util.List;
 import net.minecraft.resources.Identifier;
 
 public class P2PModels {

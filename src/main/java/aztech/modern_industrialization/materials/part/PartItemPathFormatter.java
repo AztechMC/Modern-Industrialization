@@ -25,11 +25,10 @@
 package aztech.modern_industrialization.materials.part;
 
 import aztech.modern_industrialization.MITags;
+import java.util.function.Function;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import org.jspecify.annotations.Nullable;
-
-import java.util.function.Function;
 
 public sealed interface PartItemPathFormatter {
     static String idFromPath(String path) {

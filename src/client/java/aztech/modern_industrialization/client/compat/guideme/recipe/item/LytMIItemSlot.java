@@ -36,11 +36,6 @@ import guideme.layout.LayoutContext;
 import guideme.render.RenderContext;
 import java.util.Optional;
 import java.util.concurrent.TimeUnit;
-
-import net.minecraft.core.Holder;
-import net.minecraft.core.RegistryAccess;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.util.context.ContextMap;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.neoforged.neoforge.transfer.item.ItemResource;

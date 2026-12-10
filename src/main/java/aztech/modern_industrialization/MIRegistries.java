@@ -36,11 +36,10 @@ import aztech.modern_industrialization.machines.gui.MachineMenuCommon;
 import aztech.modern_industrialization.trading.MITradeSets;
 import com.google.common.collect.ImmutableSet;
 import com.mojang.serialization.MapCodec;
+import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import java.util.Comparator;
 import java.util.Set;
 import java.util.function.Supplier;
-
-import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -145,8 +144,7 @@ public class MIRegistries {
                         Int2ObjectMap.entry(2, MITradeSets.INDUSTRIALIST_LEVEL_2),
                         Int2ObjectMap.entry(3, MITradeSets.INDUSTRIALIST_LEVEL_3),
                         Int2ObjectMap.entry(4, MITradeSets.INDUSTRIALIST_LEVEL_4),
-                        Int2ObjectMap.entry(5, MITradeSets.INDUSTRIALIST_LEVEL_5)
-                ));
+                        Int2ObjectMap.entry(5, MITradeSets.INDUSTRIALIST_LEVEL_5)));
     });
 
     // Attributes

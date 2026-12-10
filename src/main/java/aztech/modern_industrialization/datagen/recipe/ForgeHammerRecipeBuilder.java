@@ -27,7 +27,6 @@ package aztech.modern_industrialization.datagen.recipe;
 import aztech.modern_industrialization.blocks.forgehammer.ForgeHammerRecipe;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;

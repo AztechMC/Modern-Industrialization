@@ -27,12 +27,11 @@ package aztech.modern_industrialization.datagen.recipe;
 import aztech.modern_industrialization.machines.init.MIMachineRecipeTypes;
 import aztech.modern_industrialization.machines.recipe.MachineRecipeBuilder;
 import aztech.modern_industrialization.recipe.json.ShapedRecipeJson;
+import java.util.concurrent.CompletableFuture;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.data.recipes.RecipeProvider;
-
-import java.util.concurrent.CompletableFuture;
 
 public class HatchRecipeProvider extends BaseRecipeProvider {
     private static final String pathPrefix = "hatches/";

@@ -25,9 +25,8 @@
 package aztech.modern_industrialization.machines.recipe;
 
 import aztech.modern_industrialization.MI;
-import java.util.*;
-
 import aztech.modern_industrialization.MICommonProxy;
+import java.util.*;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeType;

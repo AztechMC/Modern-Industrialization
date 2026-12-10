@@ -28,7 +28,6 @@ import aztech.modern_industrialization.machines.MachineComponent;
 import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.Map;
-
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 

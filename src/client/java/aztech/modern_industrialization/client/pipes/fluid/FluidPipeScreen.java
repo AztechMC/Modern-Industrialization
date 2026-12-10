@@ -35,11 +35,9 @@ import aztech.modern_industrialization.network.pipes.SetNetworkFluidPacket;
 import aztech.modern_industrialization.pipes.fluid.FluidPipeInterface;
 import aztech.modern_industrialization.pipes.fluid.FluidPipeScreenHandler;
 import aztech.modern_industrialization.util.*;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
-
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;

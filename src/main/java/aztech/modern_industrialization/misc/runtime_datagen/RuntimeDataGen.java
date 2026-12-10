@@ -25,23 +25,20 @@
 package aztech.modern_industrialization.misc.runtime_datagen;
 
 import aztech.modern_industrialization.MI;
-
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStreamReader;
-import java.io.Reader;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
-import java.util.function.Supplier;
 import java.util.stream.Stream;
 import net.minecraft.DetectedVersion;
-import net.minecraft.util.Util;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.DataGenerator;
 import net.minecraft.data.registries.VanillaRegistries;
+import net.minecraft.util.Util;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.loading.FMLPaths;
 

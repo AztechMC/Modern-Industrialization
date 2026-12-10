@@ -26,7 +26,6 @@ package aztech.modern_industrialization.materials.part;
 
 import static aztech.modern_industrialization.materials.property.MaterialProperty.MEAN_RGB;
 
-import aztech.modern_industrialization.MI;
 import aztech.modern_industrialization.MIBlock;
 import aztech.modern_industrialization.MICapabilities;
 import aztech.modern_industrialization.MICommonProxy;
@@ -38,10 +37,6 @@ import aztech.modern_industrialization.datagen.tag.TagsToGenerate;
 import aztech.modern_industrialization.definition.BlockDefinition;
 import aztech.modern_industrialization.definition.GeneratedBlockModel;
 import aztech.modern_industrialization.items.SortOrder;
-
-import java.util.Optional;
-import java.util.function.BiConsumer;
-
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.neoforge.capabilities.Capabilities;

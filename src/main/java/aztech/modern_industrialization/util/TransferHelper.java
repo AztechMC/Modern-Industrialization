@@ -26,7 +26,6 @@ package aztech.modern_industrialization.util;
 
 import aztech.modern_industrialization.MI;
 import java.util.function.Predicate;
-
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.capabilities.Capabilities;

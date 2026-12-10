@@ -32,7 +32,6 @@ import guideme.document.LytRect;
 import guideme.document.block.LytBlock;
 import guideme.layout.LayoutContext;
 import guideme.render.RenderContext;
-import net.minecraft.client.renderer.MultiBufferSource;
 
 public class LytMachineRecipeHeaderEuCostImage extends LytBlock {
     private final SteamMode steamMode;

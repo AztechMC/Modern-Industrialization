@@ -31,7 +31,6 @@ import aztech.modern_industrialization.client.util.RenderHelper;
 import aztech.modern_industrialization.machines.blockentities.multiblocks.LargeTankMultiblockBlockEntity;
 import aztech.modern_industrialization.machines.guicomponents.LargeTankFluidDisplay;
 import aztech.modern_industrialization.util.FluidHelper;
-
 import java.util.Objects;
 import java.util.Optional;
 import net.minecraft.client.Minecraft;

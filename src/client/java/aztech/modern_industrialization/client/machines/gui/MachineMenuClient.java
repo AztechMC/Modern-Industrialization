@@ -33,18 +33,12 @@ import aztech.modern_industrialization.machines.ComponentStorage;
 import aztech.modern_industrialization.machines.gui.GuiComponentServer;
 import aztech.modern_industrialization.machines.gui.MachineGuiParameters;
 import aztech.modern_industrialization.machines.gui.MachineMenuCommon;
-import aztech.modern_industrialization.util.NbtHelper;
+import com.mojang.logging.LogUtils;
 import java.util.ArrayList;
 import java.util.List;
-
-import com.mojang.logging.LogUtils;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.storage.TagValueInput;
-import net.minecraft.world.level.storage.TagValueOutput;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 

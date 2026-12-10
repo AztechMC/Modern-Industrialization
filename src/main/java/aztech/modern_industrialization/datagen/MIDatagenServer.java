@@ -25,9 +25,6 @@
 package aztech.modern_industrialization.datagen;
 
 import aztech.modern_industrialization.MI;
-import aztech.modern_industrialization.datagen.recipe.MIRecipeProvider;
-import aztech.modern_industrialization.datagen.tag.MIVillagerTradesTagProvider;
-import aztech.modern_industrialization.trading.MITradeSets;
 import aztech.modern_industrialization.datagen.advancement.MIAdvancementsProvider;
 import aztech.modern_industrialization.datagen.datamap.MIDataMapProvider;
 import aztech.modern_industrialization.datagen.dynreg.DynamicRegistryDatagen;
@@ -38,6 +35,7 @@ import aztech.modern_industrialization.datagen.recipe.CompatRecipeProvider;
 import aztech.modern_industrialization.datagen.recipe.DyeRecipeProvider;
 import aztech.modern_industrialization.datagen.recipe.HatchRecipeProvider;
 import aztech.modern_industrialization.datagen.recipe.HeatExchangerRecipeProvider;
+import aztech.modern_industrialization.datagen.recipe.MIRecipeProvider;
 import aztech.modern_industrialization.datagen.recipe.MaterialRecipeProvider;
 import aztech.modern_industrialization.datagen.recipe.PetrochemRecipeProvider;
 import aztech.modern_industrialization.datagen.recipe.PlankRecipeProvider;
@@ -48,12 +46,13 @@ import aztech.modern_industrialization.datagen.tag.MIBlockTagProvider;
 import aztech.modern_industrialization.datagen.tag.MIFluidTagProvider;
 import aztech.modern_industrialization.datagen.tag.MIItemTagProvider;
 import aztech.modern_industrialization.datagen.tag.MIPoiTypeTagProvider;
+import aztech.modern_industrialization.datagen.tag.MIVillagerTradesTagProvider;
 import aztech.modern_industrialization.datagen.translation.TranslationProvider;
+import aztech.modern_industrialization.trading.MITradeSets;
+import aztech.modern_industrialization.trading.MITrades;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
-
-import aztech.modern_industrialization.trading.MITrades;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.RegistrySetBuilder;
 import net.minecraft.core.registries.Registries;

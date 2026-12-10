@@ -29,7 +29,6 @@ import aztech.modern_industrialization.client.DynamicTooltip;
 import aztech.modern_industrialization.pipes.gui.iface.ConnectionTypeInterface;
 import java.util.List;
 import java.util.function.Supplier;
-import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.Component;

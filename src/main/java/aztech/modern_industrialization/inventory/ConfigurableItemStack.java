@@ -27,15 +27,14 @@ package aztech.modern_industrialization.inventory;
 import aztech.modern_industrialization.api.machine.component.ItemAccess;
 import aztech.modern_industrialization.compat.viewer.ReiDraggable;
 import aztech.modern_industrialization.util.Simulation;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import io.netty.buffer.ByteBuf;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Predicate;
-
-import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
-import io.netty.buffer.ByteBuf;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -57,17 +56,17 @@ public class ConfigurableItemStack extends AbstractConfigurableStack<Item, ItemR
     // TODO: more efficient encoding?
     public static final Codec<ConfigurableItemStack> CODEC = RecordCodecBuilder.create(
             i -> i.group(
-                            ItemResource.OPTIONAL_CODEC.fieldOf("key").forGetter(s -> s.key),
-                            ExtraCodecs.NON_NEGATIVE_INT.fieldOf("amount").forGetter(s -> s.amount),
-                            BuiltInRegistries.ITEM.byNameCodec().optionalFieldOf("locked").forGetter(s -> Optional.ofNullable(s.lockedInstance)),
-                            Codec.BOOL.fieldOf("machineLocked").forGetter(s -> s.machineLocked),
-                            Codec.BOOL.fieldOf("playerLocked").forGetter(s -> s.playerLocked),
-                            Codec.BOOL.fieldOf("playerLockable").forGetter(s -> s.playerLockable),
-                            Codec.BOOL.fieldOf("playerInsert").forGetter(s -> s.playerInsert),
-                            Codec.BOOL.fieldOf("playerExtract").forGetter(s -> s.playerExtract),
-                            Codec.BOOL.fieldOf("pipesInsert").forGetter(s -> s.pipesInsert),
-                            Codec.BOOL.fieldOf("pipesExtract").forGetter(s -> s.pipesExtract),
-                            ExtraCodecs.NON_NEGATIVE_INT.fieldOf("adjCap").forGetter(s -> s.adjustedCapacity))
+                    ItemResource.OPTIONAL_CODEC.fieldOf("key").forGetter(s -> s.key),
+                    ExtraCodecs.NON_NEGATIVE_INT.fieldOf("amount").forGetter(s -> s.amount),
+                    BuiltInRegistries.ITEM.byNameCodec().optionalFieldOf("locked").forGetter(s -> Optional.ofNullable(s.lockedInstance)),
+                    Codec.BOOL.fieldOf("machineLocked").forGetter(s -> s.machineLocked),
+                    Codec.BOOL.fieldOf("playerLocked").forGetter(s -> s.playerLocked),
+                    Codec.BOOL.fieldOf("playerLockable").forGetter(s -> s.playerLockable),
+                    Codec.BOOL.fieldOf("playerInsert").forGetter(s -> s.playerInsert),
+                    Codec.BOOL.fieldOf("playerExtract").forGetter(s -> s.playerExtract),
+                    Codec.BOOL.fieldOf("pipesInsert").forGetter(s -> s.pipesInsert),
+                    Codec.BOOL.fieldOf("pipesExtract").forGetter(s -> s.pipesExtract),
+                    ExtraCodecs.NON_NEGATIVE_INT.fieldOf("adjCap").forGetter(s -> s.adjustedCapacity))
                     .apply(i, ConfigurableItemStack::new));
     public static final StreamCodec<ByteBuf, ConfigurableItemStack> STREAM_CODEC = ByteBufCodecs.fromCodecTrusted(CODEC);
     public static final StreamCodec<ByteBuf, List<ConfigurableItemStack>> LIST_STREAM_CODEC = STREAM_CODEC.apply(ByteBufCodecs.list());

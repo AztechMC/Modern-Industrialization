@@ -24,18 +24,7 @@
 
 package aztech.modern_industrialization.client.machines.multiblocks;
 
-import aztech.modern_industrialization.client.util.RenderHelper;
-import aztech.modern_industrialization.machines.blockentities.multiblocks.LargeTankMultiblockBlockEntity;
-import aztech.modern_industrialization.machines.multiblocks.MultiblockMachineBlockEntity;
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
-import net.minecraft.core.Vec3i;
 
 public class MultiblockTankBER extends MultiblockMachineBER {
     public MultiblockTankBER(BlockEntityRendererProvider.Context context) {

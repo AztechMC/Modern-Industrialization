@@ -3,6 +3,8 @@ package aztech.modern_industrialization.client.util;
 import aztech.modern_industrialization.MI;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.serialization.MapCodec;
+import java.util.Objects;
+import java.util.function.Consumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.special.SpecialModelRenderer;
@@ -10,16 +12,12 @@ import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.BlockItem;
-import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import org.joml.Vector3fc;
 import org.jspecify.annotations.Nullable;
-
-import java.util.Objects;
-import java.util.function.Consumer;
 
 public record UseBlockEntityRenderer() implements SpecialModelRenderer<ItemResource> {
     @Override

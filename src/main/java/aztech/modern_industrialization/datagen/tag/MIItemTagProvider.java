@@ -100,6 +100,8 @@ public class MIItemTagProvider extends ItemTagsProvider {
 
         tag(ItemTags.COALS).add(BuiltInRegistries.ITEM.getValue(MI.id("lignite_coal")));
 
+        tag(MITags.REPAIRS_RUBBER_ARMOR).add(MIItem.RUBBER_SHEET.asItem());
+
         if (ModList.get().isLoaded("ae2") && !runtimeDatagen) {
             // TODO 26.1
 //            tag(P2PTunnelAttunement.getAttunementTag(MIAEAddon.ENERGY_P2P_TUNNEL))

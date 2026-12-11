@@ -34,7 +34,6 @@ import net.minecraft.world.level.block.Block;
 public class MITags {
     public static final TagKey<Item> WRENCHES = item("tools/wrench");
 
-    // TODO 26.1 - add MI.id("rubber_sheet") to it
     public static final TagKey<Item> REPAIRS_RUBBER_ARMOR = miItem("repairs_rubber_armor");
 
     public static final TagKey<Item> BARRELS = miItem("barrels");

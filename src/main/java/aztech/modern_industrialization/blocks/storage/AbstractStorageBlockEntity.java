@@ -41,6 +41,7 @@ import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.world.Clearable;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
@@ -102,8 +103,7 @@ public abstract class AbstractStorageBlockEntity<T extends Resource> extends Fas
     public boolean useWrench(Player player, InteractionHand hand, BlockHitResult hit) {
         if (player.isShiftKeyDown()) {
             var block = (AbstractStorageBlock) getBlockState().getBlock();
-            // TODO 26.1
-//            level.addFreshEntity(new ItemEntity(level, hit.getLocation().x, hit.getLocation().y, hit.getLocation().z, block.getStack(this)));
+            level.addFreshEntity(new ItemEntity(level, hit.getLocation().x, hit.getLocation().y, hit.getLocation().z, block.getStack(this)));
             level.setBlockAndUpdate(worldPosition, Blocks.AIR.defaultBlockState());
         } else {
             if (this.behaviour.isLockable()) {

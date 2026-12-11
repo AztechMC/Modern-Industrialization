@@ -43,6 +43,7 @@ import aztech.modern_industrialization.client.items.armor.ClientKeyHandler;
 import aztech.modern_industrialization.client.items.armor.HudRenderer;
 import aztech.modern_industrialization.client.items.armor.JetpackParticleAdder;
 import aztech.modern_industrialization.client.machines.MachineBlockEntityRenderer;
+import aztech.modern_industrialization.client.machines.MachineOverlayClient;
 import aztech.modern_industrialization.client.machines.gui.MachineMenuClient;
 import aztech.modern_industrialization.client.machines.gui.MachineScreen;
 import aztech.modern_industrialization.client.machines.models.CasingModels;
@@ -135,7 +136,7 @@ public class MIClient {
         MIShaders.init(modBus);
 
         NeoForge.EVENT_BUS.addListener(SteamDrillHighlight::onBlockHighlight);
-//        NeoForge.EVENT_BUS.addListener(MachineOverlayClient::onBlockOutline);
+        NeoForge.EVENT_BUS.addListener(MachineOverlayClient::onBlockOutline);
         MultiblockHighlight.init(modBus);
         MIPipesClient.setupClient(modBus);
         VersionEvents.init(ModLoadingContext.get().getActiveContainer());

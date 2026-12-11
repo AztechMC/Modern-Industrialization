@@ -30,6 +30,7 @@ import aztech.modern_industrialization.MIText;
 import aztech.modern_industrialization.client.pipes.api.PipeRenderer;
 import aztech.modern_industrialization.client.pipes.impl.PipeColorProvider;
 import aztech.modern_industrialization.client.pipes.impl.PipeMeshCache;
+import aztech.modern_industrialization.client.util.RenderHelper;
 import aztech.modern_industrialization.config.MIStartupConfig;
 import aztech.modern_industrialization.pipes.MIPipes;
 import aztech.modern_industrialization.pipes.api.PipeNetworkType;
@@ -43,8 +44,6 @@ import java.util.Objects;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.resources.model.sprite.Material;
-import net.minecraft.gizmos.Gizmos;
-import net.minecraft.util.ARGB;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
@@ -85,11 +84,7 @@ public class MIPipesClient {
 
             if (shape != null) {
                 Vec3 camPos = event.getCamera().position();
-                int color = ARGB.colorFromFloat(0.4f, 0, 0, 0);
-                shape.shape.forAllEdges((x1, y1, z1, x2, y2, z2) -> Gizmos.line(
-                        new Vec3(pos.getX() + x1, pos.getY() + y1, pos.getZ() + z1),
-                        new Vec3(pos.getX() + x2, pos.getY() + y2, pos.getZ() + z2),
-                        color));
+                RenderHelper.renderHighlightBlock(shape.shape, pos);
                 event.setCanceled(true);
             }
         }

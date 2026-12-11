@@ -24,13 +24,11 @@
 
 package aztech.modern_industrialization.client.items;
 
+import aztech.modern_industrialization.client.util.RenderHelper;
 import aztech.modern_industrialization.items.SteamDrillHooks;
 import aztech.modern_industrialization.items.SteamDrillItem;
 import java.util.Objects;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.ShapeRenderer;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.util.ARGB;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -74,20 +72,8 @@ public class SteamDrillHighlight {
             return;
         }
 
-        event.addCustomRenderer((renderState, bufferSource, poseStack, translucentPass, levelRenderState) -> {
-            if (translucentPass == renderState.isTranslucent()) {
-                var camPos = levelRenderState.cameraRenderState.pos;
-                ShapeRenderer.renderShape(
-                        poseStack,
-                        bufferSource.getBuffer(RenderTypes.lines()),
-                        shape,
-                        origin.getX() - camPos.x(),
-                        origin.getY() - camPos.y(),
-                        origin.getZ() - camPos.z(),
-                        ARGB.colorFromFloat(0.4F, 0.0F, 0.0F, 0.0F),
-                        Minecraft.getInstance().getWindow().getAppropriateLineWidth());
-            }
-            return true;
-        });
+        RenderHelper.renderHighlightBlock(shape, origin);
+
+        event.setCanceled(true);
     }
 }

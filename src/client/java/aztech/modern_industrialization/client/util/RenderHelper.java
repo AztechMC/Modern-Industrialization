@@ -53,6 +53,8 @@ import net.minecraft.client.resources.model.sprite.SpriteId;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.data.AtlasIds;
+import net.minecraft.gizmos.GizmoStyle;
+import net.minecraft.gizmos.Gizmos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
@@ -60,6 +62,7 @@ import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.client.model.quad.BakedColors;
@@ -283,5 +286,14 @@ public class RenderHelper {
 
     public static VertexSorting reverseVertexSorting(VertexSorting sorting) {
         return (vertices) -> IntArrays.reverse(sorting.sort(vertices));
+    }
+
+    public static final GizmoStyle HIGHLIGHT_BLOCK_STYLE = GizmoStyle.stroke(ARGB.colorFromFloat(0.4f, 0, 0, 0));
+
+    public static void renderHighlightBlock(VoxelShape shape, BlockPos pos) {
+        shape.forAllEdges((x1, y1, z1, x2, y2, z2) -> Gizmos.line(
+                new Vec3(pos.getX() + x1, pos.getY() + y1, pos.getZ() + z1),
+                new Vec3(pos.getX() + x2, pos.getY() + y2, pos.getZ() + z2),
+                HIGHLIGHT_BLOCK_STYLE.stroke()));
     }
 }

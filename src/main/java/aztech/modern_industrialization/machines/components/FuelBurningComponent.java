@@ -24,6 +24,7 @@
 
 package aztech.modern_industrialization.machines.components;
 
+import aztech.modern_industrialization.MICommonProxy;
 import aztech.modern_industrialization.MIFluids;
 import aztech.modern_industrialization.MIText;
 import aztech.modern_industrialization.MITooltips;
@@ -128,11 +129,9 @@ public class FuelBurningComponent implements MachineComponent {
         while (burningEuBuffer < maxEuProduction) {
             // Find first item fuel
             for (ConfigurableItemStack stack : itemInputs) {
-                var fuel = stack.getResource().toStack((int) stack.getAmount());
+                var fuel = stack.getResource().toStack(stack.getAmount());
                 if (ItemStackHelper.consumeFuel(stack, true)) {
-                    // TODO 26.1
-//                    int fuelTime = fuel.getBurnTime(null);
-                    int fuelTime = 0;
+                    int fuelTime = fuel.getBurnTime(null, MICommonProxy.INSTANCE.getFuelValues());
                     if (fuelTime > 0) {
                         long fuelTotalEu = (long) (fuelTime * EU_PER_BURN_TICK * burningItemEuMultiplier);
                         burningEuBuffer += fuelTotalEu;

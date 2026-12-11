@@ -65,36 +65,58 @@ public class BarrelRenderer implements BlockEntityRenderer<BarrelBlockEntity, Ba
     @Override
     public void extractRenderState(BarrelBlockEntity barrel, BarrelRenderState state, float partialTicks, Vec3 cameraPosition, ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress) {
         BlockEntityRenderer.super.extractRenderState(barrel, state, partialTicks, cameraPosition, breakProgress);
-        state.locked = barrel.isLocked();
-        this.itemModelResolver.updateForTopItem(
-                state.stackRenderState, barrel.getResource(0).toStack(), ItemDisplayContext.GUI, barrel.getLevel(), null, 0);
 
+        state.locked = barrel.isLocked();
         state.sideMask = 0;
         state.itemNameText = null;
         state.amountText = null;
-        if (!state.stackRenderState.isEmpty() && MIClientConfig.INSTANCE.barrelContentRendering.getAsBoolean()) {
-            var level = barrel.getLevel();
-            var pos = barrel.getBlockPos();
-            var blockState = barrel.getBlockState();
+        state.stackRenderState.clear();
 
-            for (int i = 0; i != 4; i++) {
-                var direction = Direction.from2DDataValue(i);
-                if (level != null && !Block.shouldRenderFace(level, pos, blockState, level.getBlockState(pos.relative(direction)), direction)) {
-                    continue;
+        if (!MIClientConfig.INSTANCE.barrelContentRendering.getAsBoolean()) {
+            return;
+        }
+        int nesting = barrelNesting.get();
+        if (nesting >= 4) {
+            return;
+        }
+
+        barrelNesting.set(nesting + 1);
+
+        try {
+            var itemStack = barrel.getResource(0).toStack();
+
+            this.itemModelResolver.updateForTopItem(
+                    state.stackRenderState, itemStack, ItemDisplayContext.GUI, barrel.getLevel(), null, 0);
+
+            state.sideMask = 0;
+            state.itemNameText = null;
+            state.amountText = null;
+            if (!state.stackRenderState.isEmpty()) {
+                var level = barrel.getLevel();
+                var pos = barrel.getBlockPos();
+                var blockState = barrel.getBlockState();
+
+                for (int i = 0; i != 4; i++) {
+                    var direction = Direction.from2DDataValue(i);
+                    if (level != null && !Block.shouldRenderFace(level, pos, blockState, level.getBlockState(pos.relative(direction)), direction)) {
+                        continue;
+                    }
+                    state.sideMask |= Integer.rotateLeft(1, i);
                 }
-                state.sideMask |= Integer.rotateLeft(1, i);
-            }
 
-            var font = Minecraft.getInstance().font;
-            String rawName = barrel.getResource(0).toStack().getHoverName().getString();
-            final int maxWidth = 100;
-            if (font.width(rawName) > maxWidth) {
-                rawName = font.plainSubstrByWidth(rawName, maxWidth - font.width("...")) + "...";
-            }
-            state.itemNameText = Component.literal(rawName).getVisualOrderText();
+                var font = Minecraft.getInstance().font;
+                String rawName = itemStack.getHoverName().getString();
+                final int maxWidth = 100;
+                if (font.width(rawName) > maxWidth) {
+                    rawName = font.plainSubstrByWidth(rawName, maxWidth - font.width("...")) + "...";
+                }
+                state.itemNameText = Component.literal(rawName).getVisualOrderText();
 
-            String amount = barrel.behaviour.isCreative() ? "∞" : String.valueOf(barrel.getAmountAsLong(0));
-            state.amountText = Component.literal(amount).getVisualOrderText();
+                String amount = barrel.behaviour.isCreative() ? "∞" : String.valueOf(barrel.getAmountAsLong(0));
+                state.amountText = Component.literal(amount).getVisualOrderText();
+            }
+        } finally {
+            barrelNesting.set(nesting);
         }
     }
 
@@ -104,73 +126,58 @@ public class BarrelRenderer implements BlockEntityRenderer<BarrelBlockEntity, Ba
             RenderHelper.drawLockedTexture(poseStack, submitNodeCollector, itemNameColor);
         }
 
-        if (!MIClientConfig.INSTANCE.barrelContentRendering.getAsBoolean()) {
-            return;
-        }
-        // TODO: this check is likely misplaced
-        int nesting = barrelNesting.get();
-        if (nesting >= 4) {
-            return;
-        }
+        if (!state.stackRenderState.isEmpty()) {
+            for (int i = 0; i < 4; i++) {
+                if ((state.sideMask & Integer.rotateLeft(1, i)) == 0) {
+                    continue;
+                }
 
-        barrelNesting.set(nesting + 1);
+                poseStack.pushPose();
+                poseStack.translate(0.5, 0, 0.5);
+                poseStack.mulPose(Axis.YP.rotationDegrees(-i * 90F));
+                poseStack.scale(0.5F, 0.5F, 0.5F);
+                poseStack.translate(0, 1.125, 1.01);
 
-        try {
-            if (!state.stackRenderState.isEmpty()) {
-                for (int i = 0; i < 4; i++) {
-                    if ((state.sideMask & Integer.rotateLeft(1, i)) == 0) {
-                        continue;
-                    }
+                poseStack.last().pose().scale(1, 1, 0.01f);
+                poseStack.last().normal().rotate(Mth.HALF_PI / 2, -1, 0, 0);
 
+                state.stackRenderState.submit(
+                        poseStack, submitNodeCollector, LightCoordsUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 0);
+
+                poseStack.popPose();
+
+                var font = Minecraft.getInstance().font;
+
+                if (state.itemNameText != null) {
                     poseStack.pushPose();
-                    poseStack.translate(0.5, 0, 0.5);
-                    poseStack.mulPose(Axis.YP.rotationDegrees(-i * 90F));
-                    poseStack.scale(0.5F, 0.5F, 0.5F);
-                    poseStack.translate(0, 1.125, 1.01);
+                    poseStack.translate(0.5, 1.14, 0.5);
+                    poseStack.mulPose(Axis.YP.rotationDegrees((2 - i) * 90F));
+                    poseStack.translate(0, 0.15, -0.505);
+                    poseStack.scale(-0.01f, -0.01F, -0.01f);
 
-                    poseStack.last().pose().scale(1, 1, 0.01f);
-                    poseStack.last().normal().rotate(Mth.HALF_PI / 2, -1, 0, 0);
-
-                    state.stackRenderState.submit(
-                            poseStack, submitNodeCollector, LightCoordsUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 0);
+                    float xPosition = (float) (-font.width(state.itemNameText) / 2);
+                    submitNodeCollector.submitText(
+                            poseStack, xPosition, 36f, state.itemNameText, false, Font.DisplayMode.NORMAL,
+                            LightCoordsUtil.FULL_BRIGHT, itemNameColor | 0xFF000000, 0, 0);
 
                     poseStack.popPose();
+                }
 
-                    var font = Minecraft.getInstance().font;
+                if (state.amountText != null) {
+                    poseStack.pushPose();
+                    poseStack.translate(0.5, 0.5, 0.5);
+                    poseStack.mulPose(Axis.YP.rotationDegrees((2 - i) * 90F));
+                    poseStack.translate(0, 0.0875, -0.505);
+                    poseStack.scale(-0.01f, -0.01F, -0.01f);
 
-                    if (state.itemNameText != null) {
-                        poseStack.pushPose();
-                        poseStack.translate(0.5, 1.14, 0.5);
-                        poseStack.mulPose(Axis.YP.rotationDegrees((2 - i) * 90F));
-                        poseStack.translate(0, 0.15, -0.505);
-                        poseStack.scale(-0.01f, -0.01F, -0.01f);
+                    float xPosition = (float) (-font.width(state.amountText) / 2);
+                    submitNodeCollector.submitText(
+                            poseStack, xPosition, 36f, state.amountText, false, Font.DisplayMode.NORMAL,
+                            LightCoordsUtil.FULL_BRIGHT, 0xFF000000, 0, 0);
 
-                        float xPosition = (float) (-font.width(state.itemNameText) / 2);
-                        submitNodeCollector.submitText(
-                                poseStack, xPosition, 36f, state.itemNameText, false, Font.DisplayMode.NORMAL,
-                                LightCoordsUtil.FULL_BRIGHT, itemNameColor | 0xFF000000, 0, 0);
-
-                        poseStack.popPose();
-                    }
-
-                    if (state.amountText != null) {
-                        poseStack.pushPose();
-                        poseStack.translate(0.5, 0.5, 0.5);
-                        poseStack.mulPose(Axis.YP.rotationDegrees((2 - i) * 90F));
-                        poseStack.translate(0, 0.0875, -0.505);
-                        poseStack.scale(-0.01f, -0.01F, -0.01f);
-
-                        float xPosition = (float) (-font.width(state.amountText) / 2);
-                        submitNodeCollector.submitText(
-                                poseStack, xPosition, 36f, state.amountText, false, Font.DisplayMode.NORMAL,
-                                LightCoordsUtil.FULL_BRIGHT, 0xFF000000, 0, 0);
-
-                        poseStack.popPose();
-                    }
+                    poseStack.popPose();
                 }
             }
-        } finally {
-            barrelNesting.set(nesting);
         }
     }
 }

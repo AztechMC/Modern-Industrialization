@@ -52,12 +52,4 @@ public abstract class AbstractStorageBlockItem<T extends Resource> extends Block
     public StorageBehaviour<T> getBehaviour() {
         return behaviour;
     }
-
-    // TODO 1.21.11
-//    // A bit stupid but I don't want to have client-only code in the main sourceset
-//    @Override
-//    @SuppressWarnings("rawtype")
-//    public void initializeClient(Consumer stupidClientProperties) {
-//        MICommonProxy.INSTANCE.withStandardItemRenderer(stupidClientProperties);
-//    }
 }

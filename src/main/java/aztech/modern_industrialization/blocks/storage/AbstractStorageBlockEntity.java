@@ -220,7 +220,6 @@ public abstract class AbstractStorageBlockEntity<T extends Resource> extends Fas
     @Override
     public long getCapacityAsLong(int index, T resource) {
         Objects.checkIndex(index, size());
-        // TODO 26.1: check handling of the empty resource
         return behaviour.getCapacityForResource(resource);
     }
 

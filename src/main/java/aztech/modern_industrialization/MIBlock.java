@@ -230,36 +230,6 @@ public class MIBlock {
 
         public BlockDefinitionParams<T> withBlockEntityRendererItemModel() {
             return withItemModel(new GeneratedItemModel.BlockEntityRenderer());
-            // TODO 26.1: what about this stuff?
-//            return withItemModel((item, gen) -> {
-//                var builder = gen.getBuilder(BuiltInRegistries.ITEM.getKey(item).toString())
-//                        .parent(new ModelFile.UncheckedModelFile("builtin/entity"));
-//                var transforms = builder.transforms();
-//                transforms.transform(ItemDisplayContext.GUI)
-//                        .rotation(30, 225, 0)
-//                        .translation(0, 0, 0)
-//                        .scale(0.625f, 0.625f, 0.625f);
-//                transforms.transform(ItemDisplayContext.GROUND)
-//                        .rotation(0, 0, 0)
-//                        .translation(0, 3, 0)
-//                        .scale(0.25f, 0.25f, 0.25f);
-//                transforms.transform(ItemDisplayContext.FIXED)
-//                        .rotation(0, 0, 0)
-//                        .translation(0, 0, 0)
-//                        .scale(0.5f, 0.5f, 0.5f);
-//                transforms.transform(ItemDisplayContext.THIRD_PERSON_RIGHT_HAND)
-//                        .rotation(75, 45, 0)
-//                        .translation(0, 2.5f, 0)
-//                        .scale(0.375f, 0.375f, 0.375f);
-//                transforms.transform(ItemDisplayContext.FIRST_PERSON_RIGHT_HAND)
-//                        .rotation(0, 45, 0)
-//                        .translation(0, 0, 0)
-//                        .scale(0.4f, 0.4f, 0.4f);
-//                transforms.transform(ItemDisplayContext.FIRST_PERSON_LEFT_HAND)
-//                        .rotation(0, 225, 0)
-//                        .translation(0, 0, 0)
-//                        .scale(0.4f, 0.4f, 0.4f);
-//            });
         }
 
         public BlockDefinitionParams<T> withLoot(MIBlockLoot blockLoot) {

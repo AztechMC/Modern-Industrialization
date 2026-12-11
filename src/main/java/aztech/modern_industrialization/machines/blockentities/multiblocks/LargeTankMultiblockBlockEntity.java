@@ -195,9 +195,7 @@ public class LargeTankMultiblockBlockEntity extends MultiblockMachineBlockEntity
     }
 
     public LargeTankFluidDisplay.Data getFluidData() {
-        // TODO 26.1
-        var resource = FluidResource.of(fluidStorage.getFluid().toStack(1));
-        return new LargeTankFluidDisplay.Data(resource, fluidStorage.getAmount(), fluidStorage.getCapacity());
+        return new LargeTankFluidDisplay.Data(fluidStorage.getFluid(), fluidStorage.getAmount(), fluidStorage.getCapacity());
     }
 
     public MIInventory getInventory() {

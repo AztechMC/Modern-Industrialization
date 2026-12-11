@@ -224,7 +224,7 @@ public class ConfigurableFluidStack extends AbstractConfigurableStack<Fluid, Flu
 
     @Override
     public FluidResource getVariant() {
-        return FluidResource.of(getResource().toStack(1));
+        return getResource();
     }
 
     public class ConfigurableFluidSlot extends Slot implements ReiDraggable, BackgroundRenderedSlot {

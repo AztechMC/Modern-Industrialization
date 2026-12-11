@@ -29,7 +29,6 @@ import aztech.modern_industrialization.blocks.storage.tank.AbstractTankBlockEnti
 import aztech.modern_industrialization.machines.gui.MachineMenuCommon;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.Consumer;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -115,8 +114,6 @@ public class MICommonProxy {
         list.add(variant.toStack(1).getHoverName());
         return list;
     }
-
-    public void withStandardItemRenderer(Consumer<?> stupidClientProperties) {}
 
     public void registerPartTankClient(Supplier<? extends BlockEntityType<? extends AbstractTankBlockEntity>> blockEntityType, int meanRgb) {}
 

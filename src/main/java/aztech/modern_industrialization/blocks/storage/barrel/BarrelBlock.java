@@ -44,6 +44,7 @@ import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.transfer.ResourceHandlerUtil;
+import net.neoforged.neoforge.transfer.access.ItemAccess;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 
@@ -55,7 +56,7 @@ public class BarrelBlock extends AbstractStorageBlock<ItemResource> implements E
 
     private static boolean transferWithItem(ItemStack stack, BarrelBlockEntity barrelBlockEntity, Direction direction, boolean fromItemToBarrel) {
         if (stack.getItem() instanceof BarrelItem barrelItem && stack.getCount() == 1) {
-            var itemItemHandler = Capabilities.Item.ITEM.getCapability(stack, null);
+            var itemItemHandler = ItemAccess.forStack(stack).getCapability(Capabilities.Item.ITEM);
             var blockItemHandler = Capabilities.Item.BLOCK.getCapability(
                     barrelBlockEntity.getLevel(), barrelBlockEntity.getBlockPos(), barrelBlockEntity.getBlockState(),
                     barrelBlockEntity, direction);

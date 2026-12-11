@@ -24,7 +24,7 @@
 
 package aztech.modern_industrialization.inventory;
 
-import aztech.modern_industrialization.api.machine.component.ItemAccess;
+import aztech.modern_industrialization.api.machine.component.MachineItemAccess;
 import aztech.modern_industrialization.compat.viewer.ReiDraggable;
 import aztech.modern_industrialization.util.Simulation;
 import com.mojang.serialization.Codec;
@@ -52,7 +52,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * An item stack that can be configured.
  */
-public class ConfigurableItemStack extends AbstractConfigurableStack<Item, ItemResource> implements ItemAccess {
+public class ConfigurableItemStack extends AbstractConfigurableStack<Item, ItemResource> implements MachineItemAccess {
     // TODO: more efficient encoding?
     public static final Codec<ConfigurableItemStack> CODEC = RecordCodecBuilder.create(
             i -> i.group(
@@ -228,7 +228,7 @@ public class ConfigurableItemStack extends AbstractConfigurableStack<Item, ItemR
     @Override
     public ItemStack toStack() {
         if (cachedItemStack == null) {
-            cachedItemStack = ItemAccess.super.toStack();
+            cachedItemStack = MachineItemAccess.super.toStack();
         }
         return cachedItemStack;
     }

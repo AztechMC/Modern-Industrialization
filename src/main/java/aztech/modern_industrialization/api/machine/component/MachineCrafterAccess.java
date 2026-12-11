@@ -24,14 +24,20 @@
 
 package aztech.modern_industrialization.api.machine.component;
 
-import java.util.List;
+public interface MachineCrafterAccess {
+    MachineInventoryAccess getInventory();
 
-public interface InventoryAccess {
-    List<? extends FluidAccess> getFluidInputs();
+    boolean hasActiveRecipe();
 
-    List<? extends FluidAccess> getFluidOutputs();
+    boolean matchesMultipleRecipes();
 
-    List<? extends ItemAccess> getItemInputs();
+    float getProgress();
 
-    List<? extends ItemAccess> getItemOutputs();
+    int getEfficiencyTicks();
+
+    int getMaxEfficiencyTicks();
+
+    long getBaseRecipeEu();
+
+    long getCurrentRecipeEu();
 }

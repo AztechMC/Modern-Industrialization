@@ -24,8 +24,8 @@
 
 package aztech.modern_industrialization.api.machine.holder;
 
-import aztech.modern_industrialization.api.machine.component.EnergyAccess;
+import aztech.modern_industrialization.api.machine.component.MachineEnergyAccess;
 
 public interface EnergyComponentHolder {
-    EnergyAccess getEnergyComponent();
+    MachineEnergyAccess getEnergyComponent();
 }

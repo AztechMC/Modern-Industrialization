@@ -24,7 +24,7 @@
 
 package aztech.modern_industrialization.inventory;
 
-import aztech.modern_industrialization.api.machine.component.FluidAccess;
+import aztech.modern_industrialization.api.machine.component.MachineFluidAccess;
 import aztech.modern_industrialization.compat.viewer.ReiDraggable;
 import aztech.modern_industrialization.util.Simulation;
 import aztech.modern_industrialization.util.UnsupportedOperationInventory;
@@ -56,7 +56,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * A fluid stack that can be configured.
  */
-public class ConfigurableFluidStack extends AbstractConfigurableStack<Fluid, FluidResource> implements FluidAccess {
+public class ConfigurableFluidStack extends AbstractConfigurableStack<Fluid, FluidResource> implements MachineFluidAccess {
     // TODO: more efficient encoding?
     public static final Codec<ConfigurableFluidStack> CODEC = RecordCodecBuilder.create(
             i -> i.group(

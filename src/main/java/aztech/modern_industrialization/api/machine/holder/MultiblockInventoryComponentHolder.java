@@ -24,8 +24,8 @@
 
 package aztech.modern_industrialization.api.machine.holder;
 
-import aztech.modern_industrialization.api.machine.component.InventoryAccess;
+import aztech.modern_industrialization.api.machine.component.MachineInventoryAccess;
 
 public interface MultiblockInventoryComponentHolder {
-    InventoryAccess getMultiblockInventoryComponent();
+    MachineInventoryAccess getMultiblockInventoryComponent();
 }

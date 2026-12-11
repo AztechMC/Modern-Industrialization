@@ -24,7 +24,7 @@
 
 package aztech.modern_industrialization.compat.jade.server;
 
-import aztech.modern_industrialization.api.machine.component.ItemAccess;
+import aztech.modern_industrialization.api.machine.component.MachineItemAccess;
 import aztech.modern_industrialization.api.machine.holder.MultiblockInventoryComponentHolder;
 import aztech.modern_industrialization.machines.MachineBlockEntity;
 import java.util.ArrayList;
@@ -51,8 +51,8 @@ public class MachineItemIterator extends ItemIterator<MachineBlockEntity> {
         return stacks.isEmpty() ? Stream.empty() : stacks.stream().limit(amount);
     }
 
-    private static void addStacks(List<ItemStack> stacks, List<? extends ItemAccess> itemAccesses) {
-        for (ItemAccess access : itemAccesses) {
+    private static void addStacks(List<ItemStack> stacks, List<? extends MachineItemAccess> itemAccesses) {
+        for (MachineItemAccess access : itemAccesses) {
             var stack = access.toStack();
             if (!stack.isEmpty()) {
                 stacks.add(stack);

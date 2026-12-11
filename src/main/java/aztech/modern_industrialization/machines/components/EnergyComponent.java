@@ -26,7 +26,7 @@ package aztech.modern_industrialization.machines.components;
 
 import aztech.modern_industrialization.api.energy.CableTier;
 import aztech.modern_industrialization.api.energy.MIEnergyStorage;
-import aztech.modern_industrialization.api.machine.component.EnergyAccess;
+import aztech.modern_industrialization.api.machine.component.MachineEnergyAccess;
 import aztech.modern_industrialization.machines.MachineComponent;
 import aztech.modern_industrialization.util.Simulation;
 import com.google.common.base.Preconditions;
@@ -38,7 +38,7 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.transfer.transaction.SnapshotJournal;
 import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
-public class EnergyComponent implements MachineComponent.ServerOnly, EnergyAccess {
+public class EnergyComponent implements MachineComponent.ServerOnly, MachineEnergyAccess {
     private long storedEu;
     private final Supplier<Long> capacity;
     private final BlockEntity blockEntity; // used to call setChanged()

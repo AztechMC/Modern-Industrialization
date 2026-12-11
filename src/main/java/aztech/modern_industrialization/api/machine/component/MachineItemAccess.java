@@ -24,20 +24,18 @@
 
 package aztech.modern_industrialization.api.machine.component;
 
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import com.google.common.primitives.Ints;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.transfer.item.ItemResource;
 import org.jetbrains.annotations.ApiStatus;
 
-public interface FluidAccess {
-    // TODO 26.1: rename
+public interface MachineItemAccess {
     @ApiStatus.Internal // Don't rely on these types existing forever!
-    FluidResource getVariant();
+    ItemResource getVariant();
 
     int getAmount();
 
-    int getCapacity();
-
-    default FluidStack toStack() {
-        return getVariant().toStack(getAmount());
+    default ItemStack toStack() {
+        return getVariant().toStack(Ints.saturatedCast(getAmount()));
     }
 }

@@ -25,7 +25,7 @@
 package aztech.modern_industrialization.compat.jade.server;
 
 import aztech.modern_industrialization.MI;
-import aztech.modern_industrialization.api.machine.component.FluidAccess;
+import aztech.modern_industrialization.api.machine.component.MachineFluidAccess;
 import aztech.modern_industrialization.api.machine.holder.CrafterComponentHolder;
 import aztech.modern_industrialization.api.machine.holder.EnergyComponentHolder;
 import aztech.modern_industrialization.api.machine.holder.EnergyListComponentHolder;
@@ -133,7 +133,7 @@ public abstract sealed class MachineComponentProvider<S, C>
             private long capacity;
         }
 
-        private void addFluids(Map<FluidResource, FluidContents> fluidContents, List<? extends FluidAccess> stacks) {
+        private void addFluids(Map<FluidResource, FluidContents> fluidContents, List<? extends MachineFluidAccess> stacks) {
             for (var stack : stacks) {
                 fluidContents.compute(stack.getVariant(), (key, contents) -> {
                     if (contents == null) {

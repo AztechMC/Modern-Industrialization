@@ -24,9 +24,9 @@
 
 package aztech.modern_industrialization.api.machine.holder;
 
-import aztech.modern_industrialization.api.machine.component.EnergyAccess;
+import aztech.modern_industrialization.api.machine.component.MachineEnergyAccess;
 import java.util.List;
 
 public interface EnergyListComponentHolder {
-    List<? extends EnergyAccess> getEnergyComponents();
+    List<? extends MachineEnergyAccess> getEnergyComponents();
 }

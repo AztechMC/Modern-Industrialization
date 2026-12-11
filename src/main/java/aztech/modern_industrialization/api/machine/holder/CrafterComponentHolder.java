@@ -24,8 +24,8 @@
 
 package aztech.modern_industrialization.api.machine.holder;
 
-import aztech.modern_industrialization.api.machine.component.CrafterAccess;
+import aztech.modern_industrialization.api.machine.component.MachineCrafterAccess;
 
 public interface CrafterComponentHolder {
-    CrafterAccess getCrafterComponent();
+    MachineCrafterAccess getCrafterComponent();
 }

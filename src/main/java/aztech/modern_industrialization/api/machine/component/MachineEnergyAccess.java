@@ -24,7 +24,7 @@
 
 package aztech.modern_industrialization.api.machine.component;
 
-public interface EnergyAccess {
+public interface MachineEnergyAccess {
     long getEu();
 
     long getCapacity();

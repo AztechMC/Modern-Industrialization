@@ -24,7 +24,7 @@
 
 package aztech.modern_industrialization.machines.components;
 
-import aztech.modern_industrialization.api.machine.component.FluidAccess;
+import aztech.modern_industrialization.api.machine.component.MachineFluidAccess;
 import aztech.modern_industrialization.machines.MachineComponent;
 import aztech.modern_industrialization.pipes.fluid.FluidNetworkExtensionTank;
 import com.google.common.base.Preconditions;
@@ -35,7 +35,7 @@ import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.fluid.FluidStacksResourceHandler;
 
-public class FluidStorageComponent implements MachineComponent, FluidAccess {
+public class FluidStorageComponent implements MachineComponent, MachineFluidAccess {
     private final Runnable changeCallback;
     private int capacity;
 

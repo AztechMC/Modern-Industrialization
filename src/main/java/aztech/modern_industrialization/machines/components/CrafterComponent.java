@@ -29,8 +29,8 @@ import static aztech.modern_industrialization.util.Simulation.SIMULATE;
 
 import aztech.modern_industrialization.MI;
 import aztech.modern_industrialization.MIAdvancementTriggers;
-import aztech.modern_industrialization.api.machine.component.CrafterAccess;
-import aztech.modern_industrialization.api.machine.component.InventoryAccess;
+import aztech.modern_industrialization.api.machine.component.MachineCrafterAccess;
+import aztech.modern_industrialization.api.machine.component.MachineInventoryAccess;
 import aztech.modern_industrialization.compat.almostunified.AlmostUnifiedFacade;
 import aztech.modern_industrialization.inventory.AbstractConfigurableStack;
 import aztech.modern_industrialization.inventory.ConfigurableFluidStack;
@@ -74,7 +74,7 @@ import net.neoforged.neoforge.transfer.fluid.FluidUtil;
 import net.neoforged.neoforge.transfer.resource.DataComponentHolderResource;
 import org.jspecify.annotations.Nullable;
 
-public class CrafterComponent implements MachineComponent.ServerOnly, CrafterAccess {
+public class CrafterComponent implements MachineComponent.ServerOnly, MachineCrafterAccess {
     private final MachineProcessCondition.Context conditionContext;
 
     public CrafterComponent(MachineBlockEntity blockEntity, Inventory inventory, Behavior behavior) {
@@ -83,7 +83,7 @@ public class CrafterComponent implements MachineComponent.ServerOnly, CrafterAcc
         this.conditionContext = () -> blockEntity;
     }
 
-    public interface Inventory extends InventoryAccess {
+    public interface Inventory extends MachineInventoryAccess {
         List<ConfigurableItemStack> getItemInputs();
 
         List<ConfigurableItemStack> getItemOutputs();

@@ -24,10 +24,10 @@
 
 package aztech.modern_industrialization.api.machine.holder;
 
-import aztech.modern_industrialization.api.machine.component.FluidAccess;
+import aztech.modern_industrialization.api.machine.component.MachineFluidAccess;
 import org.jspecify.annotations.Nullable;
 
 public interface FluidStorageComponentHolder {
     @Nullable
-    FluidAccess getFluidStorageComponent();
+    MachineFluidAccess getFluidStorageComponent();
 }

@@ -83,7 +83,11 @@ public class MachineBlockStateModel implements DynamicBlockStateModel {
                 var facingDirection = Objects.requireNonNullElse(data.frontDirection, Direction.NORTH);
                 var material = getSprite(sprites, side, facingDirection, false);
                 if (material != null) {
-                    quads.addCulledFace(side, ModelHelper.bakeSprite(side, material.sprite(), -Z_OFFSET));
+                    int uvRotation = side.getAxis().isVertical() ? facingDirection.get2DDataValue() : 0;
+                    if (side == Direction.DOWN) {
+                        uvRotation = (4 - uvRotation) % 4;
+                    }
+                    quads.addCulledFace(side, ModelHelper.bakeSprite(side, material.sprite(), -Z_OFFSET, uvRotation));
                 }
             }
         }

@@ -61,27 +61,23 @@ public class ModelHelper {
     private static final float CULL_FACE_EPSILON = 0.00001f;
 
     public static BakedQuad bakeSprite(Direction d, TextureAtlasSprite sprite, float depth) {
+        return bakeSprite(d, sprite, depth, 0);
+    }
+
+    public static BakedQuad bakeSprite(Direction d, TextureAtlasSprite sprite, float depth, int uvRotation) {
         Vector3f[] pos = new Vector3f[] { new Vector3f(), new Vector3f(), new Vector3f(), new Vector3f() };
         ModelHelper.square(pos, d, 0, 0, 1, 1, depth);
 
         long[] uv = ModelHelper.bakeUvs(pos, sprite, d);
 
-        // TODO 26.1
-//        for (int i = 0; i < 4; ++i) {
-//            vc.addVertex(pos[i].x, pos[i].y, pos[i].z);
-//            vc.setColor(255, 255, 255, 255);
-//            var rotatedUv = uv[(i + uvRotation) % 4];
-//            vc.setUv(rotatedUv.x, rotatedUv.y);
-//            vc.setLight(0);
-//            var normal = d.getNormal();
-//            vc.setNormal(normal.getX(), normal.getY(), normal.getZ());
-//        }
-
         var material = new Material.Baked(sprite, false);
         var materialInfo = BakedQuad.MaterialInfo.of(material, sprite.transparency(), -1, true, 0, true);
         return new BakedQuad(
                 pos[0], pos[1], pos[2], pos[3],
-                uv[0], uv[1], uv[2], uv[3],
+                uv[(uvRotation) & 3],
+                uv[(1 + uvRotation) & 3],
+                uv[(2 + uvRotation) & 3],
+                uv[(3 + uvRotation) & 3],
                 d, materialInfo,
                 BakedNormals.of(BakedNormals.pack(d.getUnitVec3f())), BakedColors.DEFAULT);
     }

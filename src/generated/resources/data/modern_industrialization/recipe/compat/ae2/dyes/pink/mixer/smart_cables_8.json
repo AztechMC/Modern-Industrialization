@@ -10,17 +10,17 @@
   "item_inputs": [
     {
       "amount": 8,
-      "tag": "ae2:smart_cable"
+      "ingredient": "#ae2:smart_cable"
     },
     {
       "amount": 1,
-      "tag": "c:dyes/pink"
+      "ingredient": "#c:dyes/pink"
     }
   ],
   "item_outputs": [
     {
       "amount": 8,
-      "item": "ae2:pink_smart_cable"
+      "id": "ae2:pink_smart_cable"
     }
   ]
 }

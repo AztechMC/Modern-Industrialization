@@ -10,17 +10,17 @@
   "item_inputs": [
     {
       "amount": 8,
-      "tag": "ae2:covered_dense_cable"
+      "ingredient": "#ae2:covered_dense_cable"
     },
     {
       "amount": 1,
-      "tag": "c:dyes/orange"
+      "ingredient": "#c:dyes/orange"
     }
   ],
   "item_outputs": [
     {
       "amount": 8,
-      "item": "ae2:orange_covered_dense_cable"
+      "id": "ae2:orange_covered_dense_cable"
     }
   ]
 }

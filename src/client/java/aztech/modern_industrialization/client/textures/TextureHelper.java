@@ -271,7 +271,7 @@ public class TextureHelper {
     }
 
     public static int getR(int color) {
-        return color & 0xff;
+        return (color >> 16) & 0xff;
     }
 
     public static int getG(int color) {
@@ -279,7 +279,7 @@ public class TextureHelper {
     }
 
     public static int getB(int color) {
-        return (color >> 16) & 0xff;
+        return color & 0xff;
     }
 
     // double values are from 0 to 255!!!!!
@@ -288,7 +288,7 @@ public class TextureHelper {
     }
 
     public static int fromArgb(int a, int r, int g, int b) {
-        return (a << 24) | (b << 16) | (g << 8) | r;
+        return (a << 24) | (r << 16) | (g << 8) | b;
     }
 
     public static void flip(NativeImage image) {

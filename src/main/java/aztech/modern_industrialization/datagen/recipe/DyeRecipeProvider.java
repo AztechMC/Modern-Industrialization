@@ -50,38 +50,38 @@ public class DyeRecipeProvider extends BaseRecipeProvider {
             String pathPrefix = "dyes/" + color.getName() + "/";
             var dyeTag = tag(color.getTag());
             // 16 item pipes with dye in the center
-            var itemPipesDirect = new ShapedRecipeJson("modern_industrialization:" + color.getName() + "_item_pipe", 16, "CCC", "GdG", "CCC")
+            var itemPipesDirect = new ShapedRecipeJson(items, "modern_industrialization:" + color.getName() + "_item_pipe", 16, "CCC", "GdG", "CCC")
                     .addInput('C', "modern_industrialization:bronze_curved_plate")
                     .addInput('G', partIngredient(MIMaterials.STEEL, MIParts.GEAR))
                     .addInput('d', dyeTag);
             itemPipesDirect.offerTo(output, pathPrefix + "craft/item_pipe_direct");
             itemPipesDirect.exportToAssembler().offerTo(output, pathPrefix + "assembler/item_pipe_direct");
             // 8 item pipes
-            var eightItemPipes = new ShapedRecipeJson("modern_industrialization:" + color.getName() + "_item_pipe", 8, "ppp", "pdp", "ppp")
+            var eightItemPipes = new ShapedRecipeJson(items, "modern_industrialization:" + color.getName() + "_item_pipe", 8, "ppp", "pdp", "ppp")
                     .addInput('d', dyeTag)
                     .addInput('p', tag(MITags.ITEM_PIPES));
             eightItemPipes.offerTo(output, pathPrefix + "craft/item_pipe_8");
             eightItemPipes.exportToMachine(MIMachineRecipeTypes.MIXER, 2, 100, 1).offerTo(output, pathPrefix + "mixer/item_pipe_8");
             // 1 item pipe
-            new ShapedRecipeJson("modern_industrialization:" + color.getName() + "_item_pipe", 1, "pd")
+            new ShapedRecipeJson(items, "modern_industrialization:" + color.getName() + "_item_pipe", 1, "pd")
                     .addInput('d', dyeTag)
                     .addInput('p', tag(MITags.ITEM_PIPES))
                     .offerTo(output, pathPrefix + "craft/item_pipe_1");
             // 16 fluid pipes with stained glass
-            var fluidPipesStainedGlass = new ShapedRecipeJson("modern_industrialization:" + color.getName() + "_fluid_pipe", 16, "CCC", "rPr", "CCC")
+            var fluidPipesStainedGlass = new ShapedRecipeJson(items, "modern_industrialization:" + color.getName() + "_fluid_pipe", 16, "CCC", "rPr", "CCC")
                     .addInput('C', "modern_industrialization:bronze_curved_plate")
                     .addInput('r', "modern_industrialization:copper_rotor")
                     .addInput('P', color.getName() + "_stained_glass_pane");
             fluidPipesStainedGlass.offerTo(output, pathPrefix + "craft/fluid_pipe_stained_glass");
             fluidPipesStainedGlass.exportToAssembler().offerTo(output, pathPrefix + "assembler/fluid_pipe_stained_glass");
             // 8 fluid pipes
-            var eightFluidPipes = new ShapedRecipeJson("modern_industrialization:" + color.getName() + "_fluid_pipe", 8, "ppp", "pdp", "ppp")
+            var eightFluidPipes = new ShapedRecipeJson(items, "modern_industrialization:" + color.getName() + "_fluid_pipe", 8, "ppp", "pdp", "ppp")
                     .addInput('d', dyeTag)
                     .addInput('p', tag(MITags.FLUID_PIPES));
             eightFluidPipes.offerTo(output, pathPrefix + "craft/fluid_pipe_8");
             eightFluidPipes.exportToMachine(MIMachineRecipeTypes.MIXER, 2, 100, 1).offerTo(output, pathPrefix + "mixer/fluid_pipe_8");
             // 1 fluid pipe
-            new ShapedRecipeJson("modern_industrialization:" + color.getName() + "_fluid_pipe", 1, "pd")
+            new ShapedRecipeJson(items, "modern_industrialization:" + color.getName() + "_fluid_pipe", 1, "pd")
                     .addInput('d', dyeTag)
                     .addInput('p', tag(MITags.FLUID_PIPES))
                     .offerTo(output, pathPrefix + "craft/fluid_pipe_1");

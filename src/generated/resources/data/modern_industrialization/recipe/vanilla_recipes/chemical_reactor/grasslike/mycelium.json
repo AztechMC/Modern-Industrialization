@@ -5,24 +5,24 @@
   "fluid_inputs": [
     {
       "amount": 1000,
-      "fluid": "minecraft:water"
+      "ingredient": "minecraft:water"
     }
   ],
   "item_inputs": [
     {
       "amount": 1,
-      "item": "minecraft:dirt"
+      "ingredient": "minecraft:dirt"
     },
     {
       "amount": 1,
-      "probability": 0.0,
-      "tag": "c:mushrooms"
+      "ingredient": "#c:mushrooms",
+      "probability": 0.0
     }
   ],
   "item_outputs": [
     {
       "amount": 1,
-      "item": "minecraft:mycelium"
+      "id": "minecraft:mycelium"
     }
   ]
 }

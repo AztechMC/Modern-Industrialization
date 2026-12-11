@@ -31,7 +31,6 @@ import aztech.modern_industrialization.datagen.dynreg.DynamicRegistryDatagen;
 import aztech.modern_industrialization.datagen.loot.BlockLootTableProvider;
 import aztech.modern_industrialization.datagen.loot.MIGiftLoot;
 import aztech.modern_industrialization.datagen.recipe.AlloyRecipeProvider;
-import aztech.modern_industrialization.datagen.recipe.CompatRecipeProvider;
 import aztech.modern_industrialization.datagen.recipe.DyeRecipeProvider;
 import aztech.modern_industrialization.datagen.recipe.HatchRecipeProvider;
 import aztech.modern_industrialization.datagen.recipe.HeatExchangerRecipeProvider;
@@ -41,6 +40,8 @@ import aztech.modern_industrialization.datagen.recipe.PetrochemRecipeProvider;
 import aztech.modern_industrialization.datagen.recipe.PlankRecipeProvider;
 import aztech.modern_industrialization.datagen.recipe.UpgradeRecipeProvider;
 import aztech.modern_industrialization.datagen.recipe.VanillaCompatRecipeProvider;
+import aztech.modern_industrialization.datagen.recipe.compat.AE2CompatRecipes;
+import aztech.modern_industrialization.datagen.recipe.compat.CreateCompatRecipes;
 import aztech.modern_industrialization.datagen.structure.EmptyTestStructureGenerator;
 import aztech.modern_industrialization.datagen.tag.MIBlockTagProvider;
 import aztech.modern_industrialization.datagen.tag.MIFluidTagProvider;
@@ -80,7 +81,8 @@ public class MIDatagenServer {
         aggregate.addProvider(MaterialRecipeProvider.Runner::new);
         aggregate.addProvider(DyeRecipeProvider.Runner::new);
         if (!runtimeDatagen) {
-            aggregate.addProvider(CompatRecipeProvider.Runner::new);
+            aggregate.addProvider(AE2CompatRecipes.Runner::new);
+            aggregate.addProvider(CreateCompatRecipes.Runner::new);
         }
         aggregate.addProvider(UpgradeRecipeProvider.Runner::new);
         aggregate.addProvider(VanillaCompatRecipeProvider.Runner::new);

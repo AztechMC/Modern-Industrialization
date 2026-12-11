@@ -31,11 +31,15 @@ import aztech.modern_industrialization.machines.recipe.MachineRecipeType;
 import aztech.modern_industrialization.util.EmptyHolderGetter;
 import java.util.HashMap;
 import java.util.Map;
+
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.CraftingBookCategory;
 import net.minecraft.world.item.crafting.CraftingRecipe;
@@ -47,18 +51,23 @@ import net.minecraft.world.item.crafting.ShapedRecipePattern;
 // TODO: remove in favor of vanilla's
 @SuppressWarnings({ "FieldCanBeLocal", "MismatchedQueryAndUpdateOfCollection", "UnusedDeclaration" })
 public class ShapedRecipeJson implements MIRecipeBuilder {
+    private final HolderGetter<Item> items;
     public final String type = "minecraft:crafting_shaped";
     public final String[] pattern;
     public final Map<Character, Ingredient> key = new HashMap<>();
     public final ItemStackTemplate result;
 
-    public ShapedRecipeJson(String resultItem, int count, String... pattern) {
+    public ShapedRecipeJson(HolderGetter<Item> items, String resultItem, int count, String... pattern) {
+        this.items = items;
         this.pattern = pattern;
         this.result = new ItemStackTemplate(BuiltInRegistries.ITEM.getValueOrThrow(ResourceKey.create(Registries.ITEM, Identifier.parse(resultItem))), count);
     }
 
     public ShapedRecipeJson addInput(char key, String id) {
-        return addInput(key, Ingredient.of(BuiltInRegistries.ITEM.getValueOrThrow(ResourceKey.create(Registries.ITEM, Identifier.parse(id)))));
+        if (id.startsWith("#")) {
+            return addInput(key, Ingredient.of(items.getOrThrow(TagKey.create(Registries.ITEM, Identifier.parse(id.substring(1))))));
+        }
+        return addInput(key, Ingredient.of(items.getOrThrow(ResourceKey.create(Registries.ITEM, Identifier.parse(id))).value()));
     }
 
     public ShapedRecipeJson addInput(char key, Ingredient input) {

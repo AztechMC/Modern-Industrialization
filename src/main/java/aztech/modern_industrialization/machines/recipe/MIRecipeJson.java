@@ -71,6 +71,9 @@ public class MIRecipeJson<T extends MIRecipeJson<?>> {
 
     @Deprecated(forRemoval = true)
     public T itemIn(String id, int amount, float probability) {
+        if (id.startsWith("#")) {
+            return itemIn(TagKey.create(Registries.ITEM, Identifier.parse(id.substring(1))), amount, probability);
+        }
         return itemIn(Ingredient.of(BuiltInRegistries.ITEM.getValueOrThrow(ResourceKey.create(Registries.ITEM, Identifier.parse(id)))), amount, probability);
     }
 

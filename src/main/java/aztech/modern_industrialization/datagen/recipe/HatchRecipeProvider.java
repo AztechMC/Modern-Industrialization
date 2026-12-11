@@ -76,7 +76,7 @@ public class HatchRecipeProvider extends BaseRecipeProvider {
                     String other = others[j];
 
                     for (int k = 0; k < 2; k++) {
-                        ShapedRecipeJson craft = new ShapedRecipeJson(AB[k], 1, "U", "V").addInput('U', k == 0 ? other : casing).addInput('V',
+                        ShapedRecipeJson craft = new ShapedRecipeJson(items, AB[k], 1, "U", "V").addInput('U', k == 0 ? other : casing).addInput('V',
                                 k == 1 ? other : casing);
 
                         MachineRecipeBuilder craftAsbl = craft.exportToMachine(MIMachineRecipeTypes.ASSEMBLER, 8, 200, 1);
@@ -84,7 +84,7 @@ public class HatchRecipeProvider extends BaseRecipeProvider {
                         MachineRecipeBuilder unpacker = machine(MIMachineRecipeTypes.UNPACKER, 2, 200).itemOut(casing, 1)
                                 .itemOut(other, 1).itemIn(AB[k], 1);
 
-                        ShapedRecipeJson craftFromOther = new ShapedRecipeJson(AB[k], 1, "U").addInput('U', AB[(k + 1) % 2]);
+                        ShapedRecipeJson craftFromOther = new ShapedRecipeJson(items, AB[k], 1, "U").addInput('U', AB[(k + 1) % 2]);
 
                         craft.offerTo(output, pathPrefix + casings[i] + "/" + prefixes[j][k] + "_hatch");
                         craftFromOther.offerTo(output, pathPrefix + casings[i] + "/" + prefixes[j][k] + "_from_" + (k == 0 ? "output" : "input"));

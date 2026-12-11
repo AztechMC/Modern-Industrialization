@@ -5,13 +5,13 @@
   "item_inputs": [
     {
       "amount": 4,
-      "item": "minecraft:string"
+      "ingredient": "minecraft:string"
     }
   ],
   "item_outputs": [
     {
       "amount": 1,
-      "item": "minecraft:white_wool"
+      "id": "minecraft:white_wool"
     }
   ]
 }

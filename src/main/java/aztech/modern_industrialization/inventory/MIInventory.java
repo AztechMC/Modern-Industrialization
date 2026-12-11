@@ -25,7 +25,6 @@
 package aztech.modern_industrialization.inventory;
 
 import aztech.modern_industrialization.machines.MachineComponent;
-import aztech.modern_industrialization.transfer.MITransferUtil;
 import aztech.modern_industrialization.util.NbtHelper;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -39,8 +38,8 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.capabilities.BlockCapabilityCache;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.ResourceHandlerUtil;
 import net.neoforged.neoforge.transfer.item.ItemResource;
-import net.neoforged.neoforge.transfer.transaction.Transaction;
 import org.jspecify.annotations.Nullable;
 
 public final class MIInventory implements MachineComponent {
@@ -98,40 +97,28 @@ public final class MIInventory implements MachineComponent {
 
         var target = outputCache.getCapability();
         if (target != null && !FilledItemStorage.isFull(target)) {
-            try (var transaction = Transaction.openRoot()) {
-                MITransferUtil.move(itemStorage, target::insert, fluid -> true, Integer.MAX_VALUE, transaction);
-                transaction.commit();
-            }
+            ResourceHandlerUtil.move(itemStorage, target, item -> true, Integer.MAX_VALUE, null);
         }
     }
 
     public void autoExtractFluids(Level world, BlockPos pos, Direction direction) {
         var target = world.getCapability(Capabilities.Fluid.BLOCK, pos.relative(direction), direction.getOpposite());
         if (target != null) {
-            try (var transaction = Transaction.openRoot()) {
-                MITransferUtil.move(fluidStorage, target::insert, fluid -> true, Integer.MAX_VALUE, transaction);
-                transaction.commit();
-            }
+            ResourceHandlerUtil.move(fluidStorage, target, fluid -> true, Integer.MAX_VALUE, null);
         }
     }
 
     public void autoInsertItems(Level world, BlockPos pos, Direction direction) {
         var target = world.getCapability(Capabilities.Item.BLOCK, pos.relative(direction), direction.getOpposite());
         if (target != null) {
-            try (var transaction = Transaction.openRoot()) {
-                MITransferUtil.move(target, itemStorage::insert, item -> true, Integer.MAX_VALUE, transaction);
-                transaction.commit();
-            }
+            ResourceHandlerUtil.move(target, itemStorage, item -> true, Integer.MAX_VALUE, null);
         }
     }
 
     public void autoInsertFluids(Level world, BlockPos pos, Direction direction) {
         var target = world.getCapability(Capabilities.Fluid.BLOCK, pos.relative(direction), direction.getOpposite());
         if (target != null) {
-            try (var transaction = Transaction.openRoot()) {
-                MITransferUtil.move(target, fluidStorage::insert, item -> true, Integer.MAX_VALUE, transaction);
-                transaction.commit();
-            }
+            ResourceHandlerUtil.move(target, fluidStorage, fluid -> true, Integer.MAX_VALUE, null);
         }
     }
 

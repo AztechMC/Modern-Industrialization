@@ -27,7 +27,6 @@ package aztech.modern_industrialization.blocks.storage.barrel;
 import aztech.modern_industrialization.MICommonProxy;
 import aztech.modern_industrialization.blocks.storage.AbstractStorageBlock;
 import aztech.modern_industrialization.blocks.storage.StorageBehaviour;
-import aztech.modern_industrialization.transfer.MITransferUtil;
 import aztech.modern_industrialization.util.MobSpawning;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -44,6 +43,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.transfer.ResourceHandlerUtil;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 
@@ -62,9 +62,7 @@ public class BarrelBlock extends AbstractStorageBlock<ItemResource> implements E
             var source = fromItemToBarrel ? itemItemHandler : blockItemHandler;
             var target = fromItemToBarrel ? blockItemHandler : itemItemHandler;
             if (source != null && target != null) {
-                try (var transaction = Transaction.open(null)) {
-                    return MITransferUtil.move(source, target::insert, item -> true, Integer.MAX_VALUE, transaction) > 0;
-                }
+                return ResourceHandlerUtil.move(source, target, item -> true, Integer.MAX_VALUE, null) > 0;
             }
         }
         return false;

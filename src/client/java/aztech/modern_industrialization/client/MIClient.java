@@ -132,8 +132,7 @@ public class MIClient {
         modContainer.registerConfig(ModConfig.Type.CLIENT, MIClientConfig.SPEC);
         modContainer.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
 
-        // TODO 26.1
-        //MIShaders.init(modBus);
+        MIShaders.init(modBus);
 
         NeoForge.EVENT_BUS.addListener(SteamDrillHighlight::onBlockHighlight);
 //        NeoForge.EVENT_BUS.addListener(MachineOverlayClient::onBlockOutline);
@@ -182,9 +181,8 @@ public class MIClient {
         });
 
         modBus.addListener(RegisterRenderBuffersEvent.class, event -> {
-            // TODO 26.1
-//            event.registerRenderBuffer(MIRenderTypes.cutoutHighlight());
-            //event.registerRenderBuffer(MIRenderTypes.translucentHighlight());
+            event.registerRenderBuffer(MIRenderTypes.cutoutHighlight());
+            event.registerRenderBuffer(MIRenderTypes.translucentHighlight());
         });
 
         // Warn if neither JEI nor REI is present!

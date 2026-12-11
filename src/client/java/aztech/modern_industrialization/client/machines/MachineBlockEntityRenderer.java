@@ -25,6 +25,7 @@
 package aztech.modern_industrialization.client.machines;
 
 import aztech.modern_industrialization.MI;
+import aztech.modern_industrialization.client.compat.sodium.SodiumCompat;
 import aztech.modern_industrialization.client.machines.models.MachineBlockStateModel;
 import aztech.modern_industrialization.client.util.ModelHelper;
 import aztech.modern_industrialization.machines.MachineBlockEntity;
@@ -132,8 +133,7 @@ public class MachineBlockEntityRenderer<T extends MachineBlockEntity> implements
                 var quadInstance = new QuadInstance();
                 quadInstance.setLightCoords(packedLight);
                 vc.putBakedQuad(pose, quad, quadInstance);
-                // TODO 26.1
-//                SodiumCompat.markSpriteActive(quad.sprite());
+                SodiumCompat.markSpriteActive(quad.materialInfo().sprite());
             });
         }
     }

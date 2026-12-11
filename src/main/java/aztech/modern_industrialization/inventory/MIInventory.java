@@ -25,23 +25,28 @@
 package aztech.modern_industrialization.inventory;
 
 import aztech.modern_industrialization.machines.MachineComponent;
+import aztech.modern_industrialization.transfer.MITransferUtil;
 import aztech.modern_industrialization.util.NbtHelper;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.capabilities.BlockCapabilityCache;
-import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
 import org.jspecify.annotations.Nullable;
 
 public final class MIInventory implements MachineComponent {
     public static final MIInventory EMPTY;
 
-    private @Nullable BlockCapabilityCache<IItemHandler, @Nullable Direction> outputCache;
+    private @Nullable BlockCapabilityCache<ResourceHandler<ItemResource>, @Nullable Direction> outputCache;
 
     public final MIItemStorage itemStorage;
     public final MIFluidStorage fluidStorage;
@@ -83,46 +88,51 @@ public final class MIInventory implements MachineComponent {
     }
 
     public void autoExtractItems(Level world, BlockPos pos, Direction direction) {
-        // TODO 26.1
-//        // The second check is needed in case we change the output side...
-//        boolean updateCache = outputCache == null || outputCache.context() != direction.getOpposite();
-//
-//        if (updateCache) {
-//            outputCache = BlockCapabilityCache.create(Capabilities.ItemHandler.BLOCK, (ServerLevel) world, pos.relative(direction),
-//                    direction.getOpposite());
-//        }
-//
-//        var target = outputCache.getCapability();
-//        if (target != null && !FilledItemStorage.isFull(target)) {
-//            TransferHelper.moveAll(itemStorage.itemHandler, target, true);
-//        }
+        // The second check is needed in case we change the output side...
+        boolean updateCache = outputCache == null || outputCache.context() != direction.getOpposite();
+
+        if (updateCache) {
+            outputCache = BlockCapabilityCache.create(Capabilities.Item.BLOCK, (ServerLevel) world, pos.relative(direction),
+                    direction.getOpposite());
+        }
+
+        var target = outputCache.getCapability();
+        if (target != null && !FilledItemStorage.isFull(target)) {
+            try (var transaction = Transaction.openRoot()) {
+                MITransferUtil.move(itemStorage, target::insert, fluid -> true, Integer.MAX_VALUE, transaction);
+                transaction.commit();
+            }
+        }
     }
 
     public void autoExtractFluids(Level world, BlockPos pos, Direction direction) {
-        // TODO 26.1
-//        IFluidHandler target = world.getCapability(Capabilities.FluidHandler.BLOCK, pos.relative(direction), direction.getOpposite());
-//
-//        if (target != null) {
-//            TransferHelper.tryFluidTransfer(target, fluidStorage.fluidHandler, Integer.MAX_VALUE, true);
-//        }
+        var target = world.getCapability(Capabilities.Fluid.BLOCK, pos.relative(direction), direction.getOpposite());
+        if (target != null) {
+            try (var transaction = Transaction.openRoot()) {
+                MITransferUtil.move(fluidStorage, target::insert, fluid -> true, Integer.MAX_VALUE, transaction);
+                transaction.commit();
+            }
+        }
     }
 
     public void autoInsertItems(Level world, BlockPos pos, Direction direction) {
-        // TODO 26.1
-//        IItemHandler target = world.getCapability(Capabilities.ItemHandler.BLOCK, pos.relative(direction), direction.getOpposite());
-//
-//        if (target != null && !FilledItemStorage.isFull(itemStorage.itemHandler)) {
-//            TransferHelper.moveAll(target, itemStorage.itemHandler, false);
-//        }
+        var target = world.getCapability(Capabilities.Item.BLOCK, pos.relative(direction), direction.getOpposite());
+        if (target != null) {
+            try (var transaction = Transaction.openRoot()) {
+                MITransferUtil.move(target, itemStorage::insert, item -> true, Integer.MAX_VALUE, transaction);
+                transaction.commit();
+            }
+        }
     }
 
     public void autoInsertFluids(Level world, BlockPos pos, Direction direction) {
-        // TODO 26.1
-//        IFluidHandler target = world.getCapability(Capabilities.FluidHandler.BLOCK, pos.relative(direction), direction.getOpposite());
-//
-//        if (target != null) {
-//            TransferHelper.tryFluidTransfer(fluidStorage.fluidHandler, target, Integer.MAX_VALUE, true);
-//        }
+        var target = world.getCapability(Capabilities.Fluid.BLOCK, pos.relative(direction), direction.getOpposite());
+        if (target != null) {
+            try (var transaction = Transaction.openRoot()) {
+                MITransferUtil.move(target, fluidStorage::insert, item -> true, Integer.MAX_VALUE, transaction);
+                transaction.commit();
+            }
+        }
     }
 
     public void writeNbt(ValueOutput output) {

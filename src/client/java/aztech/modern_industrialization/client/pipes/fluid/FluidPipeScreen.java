@@ -143,12 +143,7 @@ public class FluidPipeScreen extends PipeScreen<FluidPipeScreenHandler> {
             }
             // Render the white hover effect
             if (isHoveredOrFocused()) {
-                // TODO 26.1
-//                RenderSystem.disableDepthTest();
-//                RenderSystem.colorMask(true, true, true, false);
                 guiGraphics.fillGradient(getX(), getY(), getX() + 16, getY() + 16, -2130706433, -2130706433);
-//                RenderSystem.colorMask(true, true, true, true);
-//                RenderSystem.enableDepthTest();
             }
         }
 

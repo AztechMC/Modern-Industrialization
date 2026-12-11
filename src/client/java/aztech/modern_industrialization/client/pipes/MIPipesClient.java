@@ -33,6 +33,8 @@ import aztech.modern_industrialization.client.pipes.impl.PipeMeshCache;
 import aztech.modern_industrialization.config.MIStartupConfig;
 import aztech.modern_industrialization.pipes.MIPipes;
 import aztech.modern_industrialization.pipes.api.PipeNetworkType;
+import aztech.modern_industrialization.pipes.impl.PipeBlock;
+import aztech.modern_industrialization.pipes.impl.PipeBlockEntity;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.LinkedHashSet;
@@ -41,8 +43,12 @@ import java.util.Objects;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.resources.model.sprite.Material;
+import net.minecraft.gizmos.Gizmos;
+import net.minecraft.util.ARGB;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.client.event.ExtractBlockOutlineRenderStateEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.neoforged.neoforge.common.NeoForge;
@@ -54,25 +60,7 @@ public class MIPipesClient {
         });
         registerRenderers();
 
-        // TODO 26.1
-//        NeoForge.EVENT_BUS.addListener(RenderHighlightEvent.Block.class, event -> {
-//            var level = Minecraft.getInstance().level;
-//            var pos = event.getTarget().getBlockPos();
-//
-//            if (level.getBlockEntity(pos) instanceof PipeBlockEntity pipe && !pipe.hasCamouflage()) {
-//                var shape = PipeBlock.getHitPart(level, pos, event.getTarget());
-//
-//                if (shape != null) {
-//                    Vec3 camPos = event.getCamera().getPosition();
-//                    RenderHelper.renderVoxelShape(event.getPoseStack(), event.getMultiBufferSource().getBuffer(RenderType.lines()), shape.shape,
-//                            pos.getX() - camPos.x(),
-//                            pos.getY() - camPos.y(),
-//                            pos.getZ() - camPos.z(),
-//                            0, 0, 0, 0.4f);
-//                    event.setCanceled(true);
-//                }
-//            }
-//        });
+        NeoForge.EVENT_BUS.addListener(MIPipesClient::renderPipeOutline);
 
         NeoForge.EVENT_BUS.addListener(InputEvent.MouseScrollingEvent.class, event -> {
             var player = Objects.requireNonNull(Minecraft.getInstance().player);
@@ -86,6 +74,25 @@ public class MIPipesClient {
                 event.setCanceled(true);
             }
         });
+    }
+
+    private static void renderPipeOutline(ExtractBlockOutlineRenderStateEvent event) {
+        var level = event.getLevel();
+        var pos = event.getHitResult().getBlockPos();
+
+        if (level.getBlockEntity(pos) instanceof PipeBlockEntity pipe && !pipe.hasCamouflage()) {
+            var shape = PipeBlock.getHitPart(level, pos, event.getHitResult());
+
+            if (shape != null) {
+                Vec3 camPos = event.getCamera().position();
+                int color = ARGB.colorFromFloat(0.4f, 0, 0, 0);
+                shape.shape.forAllEdges((x1, y1, z1, x2, y2, z2) -> Gizmos.line(
+                        new Vec3(pos.getX() + x1, pos.getY() + y1, pos.getZ() + z1),
+                        new Vec3(pos.getX() + x2, pos.getY() + y2, pos.getZ() + z2),
+                        color));
+                event.setCanceled(true);
+            }
+        }
     }
 
     private static PipeRenderer.Factory makeRenderer(List<String> sprites, boolean innerQuads) {

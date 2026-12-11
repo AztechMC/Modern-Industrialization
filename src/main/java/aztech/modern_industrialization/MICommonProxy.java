@@ -43,6 +43,7 @@ import net.minecraft.world.item.crafting.RecipeMap;
 import net.minecraft.world.level.BlockAndLightGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.entity.FuelValues;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.fml.loading.FMLLoader;
 import net.neoforged.neoforge.common.NeoForge;
@@ -135,5 +136,12 @@ public class MICommonProxy {
         } else {
             return RecipeMap.EMPTY;
         }
+    }
+
+    public FuelValues getFuelValues() {
+        if (currentServer != null) {
+            return currentServer.fuelValues();
+        }
+        throw new IllegalStateException("Cannot get fuel values without a level");
     }
 }

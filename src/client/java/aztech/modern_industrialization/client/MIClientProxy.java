@@ -53,6 +53,7 @@ import net.minecraft.world.item.crafting.RecipeMap;
 import net.minecraft.world.level.BlockAndLightGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.entity.FuelValues;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import org.jspecify.annotations.Nullable;
@@ -160,5 +161,14 @@ public class MIClientProxy extends MICommonProxy {
             return clientSideRecipes;
         }
         return super.getRecipeMap(level);
+    }
+
+    @Override
+    public FuelValues getFuelValues() {
+        var level = Minecraft.getInstance().level;
+        if (level != null) {
+            return level.fuelValues();
+        }
+        throw new IllegalStateException("Cannot get fuel values without a level");
     }
 }

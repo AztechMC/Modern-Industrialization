@@ -32,8 +32,9 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ClickAction;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.transfer.access.ItemAccess;
 import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
 import org.apache.commons.lang3.mutable.Mutable;
 import org.apache.commons.lang3.mutable.MutableObject;
 
@@ -71,32 +72,38 @@ public interface ItemContainingItemHelper extends ContainerItem<ItemResource> {
             return false;
         }
 
-        // TODO 26.1
-        IItemHandler barrelHandler = null;// new ItemHandler(barrelLike, this);
+        var barrelHandler = new ContainerItem.ItemHandler(ItemAccess.forStack(barrelLike), this);
 
         // Try to fill barrel with otherStack
-        int otherCount = otherStack.getValue().getCount();
-        var leftover = barrelHandler.insertItem(0, otherStack.getValue(), false);
-        int insertedCount = otherCount - leftover.getCount();
-        otherStack.setValue(leftover);
-        if (insertedCount != 0) {
-            return true;
+        int otherCount = otherStack.get().getCount();
+        try (var transaction = Transaction.openRoot()) {
+            var insertedCount = barrelHandler.insert(0, ItemResource.of(otherStack.get()), otherCount, transaction);
+            if (insertedCount != 0) {
+                transaction.commit();
+                otherStack.get().shrink(insertedCount);
+                return true;
+            }
         }
 
         // Try to empty barrel into otherStack
-        var heldStack = barrelHandler.getStackInSlot(0);
+        var heldStack = barrelHandler.getResource(0);
+        int heldStackAmount = barrelHandler.getAmountAsInt(0);
         if (!heldStack.isEmpty()) {
-            if (otherStack.getValue().isEmpty() || ItemStack.isSameItemSameComponents(heldStack, otherStack.getValue())) {
-                var extracted = barrelHandler.extractItem(0, heldStack.getMaxStackSize() - otherStack.getValue().getCount(), false);
-                if (extracted.getCount() > 0) {
-                    extracted.grow(otherStack.getValue().getCount()); // Grow by existing items
-                    otherStack.setValue(extracted);
-                    return true;
+            if (otherStack.get().isEmpty() || ItemStack.isSameItemSameComponents(heldStack.toStack(), otherStack.get())) {
+                try (var transaction = Transaction.openRoot()) {
+                    var extractedAmount = barrelHandler.extract(0, heldStack, heldStack.getMaxStackSize() - otherCount, transaction);
+                    if (extractedAmount > 0) {
+                        transaction.commit();
+                        var extracted = heldStack.toStack(extractedAmount);
+                        extracted.grow(otherStack.get().getCount()); // Grow by existing items
+                        otherStack.setValue(extracted);
+                        return true;
+                    }
                 }
             }
         }
 
-        return !isEmpty(barrelLike) || !otherStack.getValue().isEmpty();
+        return !isEmpty(barrelLike) || !otherStack.get().isEmpty();
     }
 
     @Override

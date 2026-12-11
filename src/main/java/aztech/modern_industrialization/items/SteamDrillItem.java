@@ -90,7 +90,9 @@ import net.neoforged.neoforge.event.level.BlockDropsEvent;
 import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.fluids.FluidUtil;
 import net.neoforged.neoforge.items.ItemHandlerHelper;
+import net.neoforged.neoforge.transfer.access.ItemAccess;
 import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
 import org.apache.commons.lang3.mutable.Mutable;
 import org.jspecify.annotations.Nullable;
 
@@ -111,10 +113,8 @@ public class SteamDrillItem
 
         @Override
         public boolean canInsert(ItemResource item) {
-            // TODO 26.1
-//            int burnTicks = item.toStack().getBurnTime(null);
-//            return burnTicks > 0;
-            return false;
+            int burnTicks = item.toStack().getBurnTime(null, MICommonProxy.INSTANCE.getFuelValues());
+            return burnTicks > 0;
         }
     };
 
@@ -455,9 +455,7 @@ public class SteamDrillItem
     }
 
     private int consumeFuel(ItemStack stack, Simulation simulation) {
-        // TODO 26.1
-//        int burnTicks = getResource(stack).toStack().getBurnTime(null);
-        int burnTicks = 0;
+        int burnTicks = getResource(stack).toStack().getBurnTime(null, MICommonProxy.INSTANCE.getFuelValues());
         if (burnTicks > 0) {
             if (simulation.isActing()) {
                 var burnt = getResource(stack).toStack();
@@ -465,9 +463,10 @@ public class SteamDrillItem
 
                 var remainder = burnt.getCraftingRemainder();
                 if (remainder != null) {
-                    // TODO 26.1
-//                    new ItemHandler(stack, this)
-//                            .insertItem(0, remainder.create(), false, true, true);
+                    try (var transaction = Transaction.openRoot()) {
+                        new ItemHandler(ItemAccess.forStack(stack), this)
+                                .insert(0, ItemResource.of(remainder.create()), remainder.count(), transaction, true, true);
+                    }
                 }
             }
             return burnTicks;

@@ -26,9 +26,14 @@ package aztech.modern_industrialization.items;
 
 import aztech.modern_industrialization.blocks.storage.ResourceStorage;
 import aztech.modern_industrialization.blocks.storage.StorageBehaviour;
+import com.google.common.primitives.Ints;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.transfer.ItemAccessResourceHandler;
+import net.neoforged.neoforge.transfer.access.ItemAccess;
+import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.resource.Resource;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
 /**
  * Interface use for Tanks, Barrels, SteamMiningDrill and other items that can contain a resource.
@@ -110,125 +115,127 @@ public interface ContainerItem<T extends Resource> {
 
     ResourceStorage<T> getDefaultComponent();
 
-    class BaseHandler<T extends Resource> {
-        protected final ItemStack stack;
-        protected final ContainerItem<T> containerItem;
+    // TODO 26.1 remove once fluid handler below is done, if we dont need this anymore
+//    class BaseHandler<T extends Resource> {
+//        protected final ItemStack stack;
+//        protected final ContainerItem<T> containerItem;
+//
+//        public BaseHandler(ItemStack stack, ContainerItem<T> containerItem) {
+//            this.stack = stack;
+//            this.containerItem = containerItem;
+//        }
+//
+//        public boolean isResourceBlank() {
+//            return getResource().isEmpty();
+//        }
+//
+//        public T getResource() {
+//            return containerItem.getResource(stack);
+//        }
+//
+//        public long getAmount() {
+//            if (isResourceBlank()) {
+//                return 0;
+//            }
+//            if (!containerItem.getBehaviour().isCreative()) {
+//                return containerItem.getAmount(stack);
+//            } else {
+//                return Long.MAX_VALUE;
+//            }
+//        }
+//
+//        protected void update(T newResource, long newAmount) {
+//            containerItem.setResourceNoClean(stack, newResource);
+//            containerItem.setAmountNoClean(stack, newAmount);
+//
+//            containerItem.clean(stack);
+//        }
+//    }
 
-        public BaseHandler(ItemStack stack, ContainerItem<T> containerItem) {
-            this.stack = stack;
+    class ItemHandler extends ItemAccessResourceHandler<ItemResource> {
+        protected final ContainerItem<ItemResource> containerItem;
+
+        public ItemHandler(ItemAccess itemAccess, ContainerItem<ItemResource> containerItem) {
+            super(itemAccess, 1);
             this.containerItem = containerItem;
+            if (itemAccess.getAmount() != 1) {
+                throw new UnsupportedOperationException("Cannot have item handler for container item stack that is not exactly 1 item");
+            }
         }
 
-        public boolean isResourceBlank() {
-            return getResource().isEmpty();
+        @Override
+        protected ItemResource getResourceFrom(ItemResource accessResource, int index) {
+            return containerItem.getResource(accessResource.toStack());
         }
 
-        public T getResource() {
-            return containerItem.getResource(stack);
-        }
-
-        public long getAmount() {
-            if (isResourceBlank()) {
+        @Override
+        protected int getAmountFrom(ItemResource accessResource, int index) {
+            var stack = accessResource.toStack();
+            if (containerItem.getResource(stack).isEmpty()) {
                 return 0;
             }
-            if (!containerItem.getBehaviour().isCreative()) {
-                return containerItem.getAmount(stack);
-            } else {
-                return Long.MAX_VALUE;
+            if (containerItem.getBehaviour().isCreative()) {
+                return Integer.MAX_VALUE;
             }
+            return Ints.saturatedCast(containerItem.getAmount(stack));
         }
 
-        protected void update(T newResource, long newAmount) {
-            containerItem.setResourceNoClean(stack, newResource);
-            containerItem.setAmountNoClean(stack, newAmount);
+        @Override
+        protected ItemResource update(ItemResource accessResource, int index, ItemResource newResource, int newAmount) {
+            var copy = accessResource.toStack();
+            containerItem.setResourceNoClean(copy, newResource);
+            containerItem.setAmountNoClean(copy, newAmount);
+            containerItem.clean(copy);
+            return ItemResource.of(copy);
+        }
 
-            containerItem.clean(stack);
+        @Override
+        protected int getCapacity(int index, ItemResource resource) {
+            return Ints.saturatedCast(containerItem.getBehaviour().getCapacityForResource(resource));
+        }
+
+        @Override
+        public boolean isValid(int index, ItemResource resource) {
+            return containerItem.getBehaviour().canInsert(resource);
+        }
+
+        @Override
+        public int insert(int index, ItemResource resource, int amount, TransactionContext transaction) {
+            return insert(index, resource, amount, transaction, false, false);
+        }
+
+        public int insert(int index, ItemResource resource, int amount, TransactionContext transaction, boolean ignoreFilter, boolean ignoreLock) {
+            if (resource.isEmpty() || amount <= 0 || index != 0) {
+                return 0;
+            }
+            if (containerItem.getBehaviour().isCreative()) {
+                return 0;
+            }
+            var currentStack = itemAccess.getResource().toStack();
+            var currentResource = containerItem.getResource(currentStack);
+            if (containerItem.getBehaviour().canInsert(resource) || ignoreFilter) {
+                if ((currentResource.isEmpty() && (ignoreLock || containerItem.isUnlocked(currentStack)))
+                        || currentResource.equals(resource)) {
+                    return super.insert(index, resource, amount, transaction);
+                }
+            }
+            return 0;
+        }
+
+        @Override
+        public int extract(int index, ItemResource resource, int amount, TransactionContext transaction) {
+            if (index != 0 || amount <= 0 || !containerItem.getBehaviour().canExtract(resource)) {
+                return 0;
+            }
+            if (containerItem.getBehaviour().isCreative()) {
+                var currentResource = getResourceFrom(itemAccess.getResource(), index);
+                return currentResource.equals(resource) ? amount : 0;
+            }
+            return super.extract(index, resource, amount, transaction);
         }
     }
 
     // TODO 26.1
-//    class ItemHandler extends BaseHandler<ItemVariant> implements IItemHandler {
-//        public ItemHandler(ItemStack stack, ContainerItem<ItemVariant> containerItem) {
-//            super(stack, containerItem);
-//            if (stack.getCount() != 1) {
-//                throw new UnsupportedOperationException("Cannot have item handler for container item stack that is not exactly 1 item");
-//            }
-//        }
-//
-//        @Override
-//        public int getSlots() {
-//            return 1;
-//        }
-//
-//        @Override
-//        public ItemStack getStackInSlot(int slot) {
-//            return getResource().toStack(Ints.saturatedCast(getAmount()));
-//        }
-//
-//        @Override
-//        public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
-//            return insertItem(slot, stack, simulate, false, false);
-//        }
-//
-//        public ItemStack insertItem(int slot, ItemStack stack, boolean simulate, boolean ignoreFilter, boolean ignoreLock) {
-//            if (stack.isEmpty() || slot != 0) {
-//                return stack;
-//            }
-//
-//            if (containerItem.getBehaviour().isCreative()) {
-//                return stack;
-//            }
-//
-//            var resource = ItemVariant.of(stack);
-//            if (containerItem.getBehaviour().canInsert(resource) || ignoreFilter) {
-//
-//                if ((isResourceBlank() && (ignoreLock || containerItem.isUnlocked(this.stack)))
-//                        || getResource().equals(resource)) {
-//                    long amount = getAmount();
-//                    int inserted = (int) Math.min(stack.getCount(), containerItem.getBehaviour().getCapacityForResource(resource) - amount);
-//                    if (inserted > 0 && !simulate) {
-//                        update(resource, amount + inserted);
-//                    }
-//                    return stack.copyWithCount(stack.getCount() - inserted);
-//                }
-//            }
-//            return stack;
-//        }
-//
-//        @Override
-//        public ItemStack extractItem(int slot, int maxAmount, boolean simulate) {
-//            if (slot != 0 || maxAmount <= 0 || isResourceBlank()) {
-//                return ItemStack.EMPTY;
-//            }
-//
-//            var resource = getResource();
-//            if (containerItem.getBehaviour().canExtract(resource)) {
-//                if (containerItem.getBehaviour().isCreative()) {
-//                    return resource.toStack(maxAmount);
-//                } else {
-//                    long amount = getAmount();
-//                    int extracted = (int) Math.min(maxAmount, amount);
-//
-//                    if (extracted > 0 && !simulate) {
-//                        update(resource, amount - extracted);
-//                    }
-//                    return resource.toStack(extracted);
-//                }
-//            }
-//            return ItemStack.EMPTY;
-//        }
-//
-//        @Override
-//        public int getSlotLimit(int slot) {
-//            return Ints.saturatedCast(containerItem.getBehaviour().getCapacityForResource(ItemVariant.blank()));
-//        }
-//
-//        @Override
-//        public boolean isItemValid(int slot, ItemStack stack) {
-//            return containerItem.getBehaviour().canInsert(ItemVariant.of(stack));
-//        }
-//    }
-//
 //    class FluidHandler extends BaseHandler<FluidVariant> implements IFluidHandlerItem {
 //        public FluidHandler(ItemStack stack, ContainerItem<FluidVariant> containerItem) {
 //            super(stack, containerItem);

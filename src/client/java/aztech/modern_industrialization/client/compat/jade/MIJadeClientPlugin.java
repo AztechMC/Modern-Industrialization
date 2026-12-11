@@ -41,8 +41,7 @@ public class MIJadeClientPlugin implements IWailaPlugin {
     public void registerClient(IWailaClientRegistration registration) {
         registration.registerBlockComponent(new OverclockComponentProvider(), MachineBlock.class);
 
-        // TODO 26.1
-//        registration.usePickedResult(MIPipes.BLOCK_PIPE.get());
+        registration.registerBlockIcon(new PipeComponentProvider(), PipeBlock.class);
         registration.registerBlockComponent(new PipeComponentProvider(), PipeBlock.class);
 
         registration.registerEnergyStorageClient(new MachineComponentProvider.Energy());

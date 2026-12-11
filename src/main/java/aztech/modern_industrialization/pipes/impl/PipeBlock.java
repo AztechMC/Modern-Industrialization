@@ -321,22 +321,16 @@ public class PipeBlock extends Block implements EntityBlock, SimpleWaterloggedBl
         return state;
     }
 
-    // TODO 26.1
-//    @Override
-//    public ItemStack getCloneItemStack(BlockState state, HitResult target, LevelReader level, BlockPos pos, Player player) {
-//        if (target instanceof BlockHitResult bhr) {
-//            if (player.level().getBlockEntity(bhr.getBlockPos()) instanceof PipeBlockEntity pipe) {
-//                if (pipe.hasCamouflage()) {
-//                    return pipe.getCamouflageStack();
-//                }
-//
-//                var targetedPart = PipeBlock.getHitPart(player.level(), bhr.getBlockPos(), bhr);
-//                return new ItemStack(targetedPart == null || targetedPart.type == null ? Items.AIR : MIPipes.INSTANCE.getPipeItem(targetedPart.type));
-//            }
-//        }
-//
-//        return ItemStack.EMPTY;
-//    }
+    @Override
+    public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData, Player player) {
+        // Pick block for specific pipes is handled by PickPipeBlockPacket and in MIPipesClient since this does not have hit result anymore
+        if (player.level().getBlockEntity(pos) instanceof PipeBlockEntity pipe) {
+            if (pipe.hasCamouflage()) {
+                return pipe.getCamouflageStack();
+            }
+        }
+        return ItemStack.EMPTY;
+    }
 
     @Override
     public boolean hidesNeighborFace(BlockGetter level, BlockPos pos, BlockState state, BlockState neighborState, Direction dir) {

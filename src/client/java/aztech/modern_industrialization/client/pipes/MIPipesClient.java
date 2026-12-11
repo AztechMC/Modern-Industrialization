@@ -32,6 +32,7 @@ import aztech.modern_industrialization.client.pipes.impl.PipeColorProvider;
 import aztech.modern_industrialization.client.pipes.impl.PipeMeshCache;
 import aztech.modern_industrialization.client.util.RenderHelper;
 import aztech.modern_industrialization.config.MIStartupConfig;
+import aztech.modern_industrialization.network.pipes.PickPipeBlockPacket;
 import aztech.modern_industrialization.pipes.MIPipes;
 import aztech.modern_industrialization.pipes.api.PipeNetworkType;
 import aztech.modern_industrialization.pipes.impl.PipeBlock;
@@ -45,6 +46,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.ExtractBlockOutlineRenderStateEvent;
@@ -60,6 +62,24 @@ public class MIPipesClient {
         registerRenderers();
 
         NeoForge.EVENT_BUS.addListener(MIPipesClient::renderPipeOutline);
+
+        NeoForge.EVENT_BUS.addListener((InputEvent.InteractionKeyMappingTriggered event) -> {
+            if (event.isPickBlock()) {
+                var minecraft = Minecraft.getInstance();
+                var level = minecraft.level;
+                if (minecraft.hitResult instanceof BlockHitResult hit &&
+                        level != null &&
+                        level.getBlockEntity(hit.getBlockPos()) instanceof PipeBlockEntity pipe &&
+                        !pipe.hasCamouflage()) {
+                    var targetedPart = PipeBlock.getHitPart(level, hit.getBlockPos(), hit);
+                    if (targetedPart != null && targetedPart.type != null) {
+                        new PickPipeBlockPacket(hit.getBlockPos(), targetedPart.type).sendToServer();
+                        event.setCanceled(true);
+                        event.setSwingHand(false);
+                    }
+                }
+            }
+        });
 
         NeoForge.EVENT_BUS.addListener(InputEvent.MouseScrollingEvent.class, event -> {
             var player = Objects.requireNonNull(Minecraft.getInstance().player);

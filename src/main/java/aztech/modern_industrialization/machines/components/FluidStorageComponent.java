@@ -43,7 +43,7 @@ public class FluidStorageComponent implements MachineComponent, FluidAccess {
         // Capacity is dynamic, don't pass it through the constructor but rather override the method
         @Override
         protected int getCapacity(int index, FluidResource resource) {
-            return capacity;
+            return FluidStorageComponent.this.capacity;
         }
 
         @Override

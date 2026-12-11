@@ -36,6 +36,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.Unit;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.SlotAccess;
@@ -70,18 +71,6 @@ public class JetpackItem extends Item implements ActivatableItem {
                 .setNoCombineRepair());
     }
 
-    // TODO 1.21.11 - need to be converted into a Glider component; which must probably be added/removed dynamically
-//    @Override
-//    public boolean canElytraFly(ItemStack stack, LivingEntity entity) {
-//        return isActivated(stack) && FluidFuelItemHelper.getAmount(stack) > 0;
-//    }
-//
-//    @Override
-//    public boolean elytraFlightTick(ItemStack stack, LivingEntity entity, int flightTicks) {
-//        // Fluid consumption is handled in the armor tick.
-//        return true;
-//    }
-
     @Override
     public void inventoryTick(ItemStack stack, ServerLevel level, Entity entity, @Nullable EquipmentSlot slot) {
         if (entity instanceof Player player && slot == EquipmentSlot.CHEST) {
@@ -89,14 +78,18 @@ public class JetpackItem extends Item implements ActivatableItem {
         }
     }
 
+    // TODO 26.1: this doesnt run client side anymore so movement is broken
     private void tickArmor(ItemStack stack, Player player) {
         if (isActivated(stack) && !player.onGround()) {
             var fluid = FluidFuelItemHelper.getFluid(stack);
             long amount = FluidFuelItemHelper.getAmount(stack);
             if (amount > 0) {
+                if (!stack.has(DataComponents.GLIDER)) {
+                    stack.set(DataComponents.GLIDER, Unit.INSTANCE);
+                }
                 // Always consume one mb of fuel
                 FluidFuelItemHelper.decrement(stack);
-                if (MIKeyMap.isHoldingUp(player)) {
+                if (amount > 1 && MIKeyMap.isHoldingUp(player)) {
                     // Consume one more mb when pressing space
                     FluidFuelItemHelper.decrement(stack);
                     if (player.isFallFlying()) {
@@ -124,6 +117,8 @@ public class JetpackItem extends Item implements ActivatableItem {
                                 "aboveGroundTickCount");
                     }
                 }
+            } else {
+                stack.remove(DataComponents.GLIDER);
             }
         }
     }

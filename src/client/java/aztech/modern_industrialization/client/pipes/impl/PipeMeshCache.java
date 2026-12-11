@@ -170,23 +170,7 @@ public class PipeMeshCache implements PipeRenderer {
                 for (var pipeQuad : mesh.pipeQuads) {
                     cutoutQuads.accept(setColor(pipeQuad, color));
                 }
-                if (still != null) {
-                    for (var innerQuad : mesh.innerQuads) {
-                        var newUVs = ModelHelper.bakeUvs(new Vector3fc[] {
-                                innerQuad.position0(), innerQuad.position1(), innerQuad.position2(), innerQuad.position3(),
-                        }, still, innerQuad.direction());
-
-                        var innerMat = innerQuad.materialInfo();
-                        var mat = BakedQuad.MaterialInfo.of(
-                                new Material.Baked(still, false), still.transparency(),
-                                innerMat.tintIndex(), innerMat.shade(), 15, innerMat.ambientOcclusion());
-                        translucentQuads.accept(new BakedQuad(
-                                innerQuad.position0(), innerQuad.position1(), innerQuad.position2(), innerQuad.position3(),
-                                newUVs[0], newUVs[1], newUVs[2], newUVs[3],
-                                innerQuad.direction(), mat,
-                                innerQuad.bakedNormals(), BakedColors.of(fluidColor)));
-                    }
-                }
+                includeFluidQuads(still, mesh, translucentQuads, fluidColor);
             }
         }
 
@@ -194,6 +178,27 @@ public class PipeMeshCache implements PipeRenderer {
         var centerMesh = centerMeshes.computeIfAbsent(new CenterMeshKey(logicalSlot, directionsMask), centerMeshBuilder);
         for (var pipeQuad : centerMesh.pipeQuads) {
             cutoutQuads.accept(setColor(pipeQuad, color));
+        }
+        includeFluidQuads(still, centerMesh, translucentQuads, fluidColor);
+    }
+
+    private static void includeFluidQuads(@Nullable TextureAtlasSprite still, Mesh mesh, Consumer<BakedQuad> translucentQuads, int fluidColor) {
+        if (still != null) {
+            for (var innerQuad : mesh.innerQuads) {
+                var newUVs = ModelHelper.bakeUvs(new Vector3fc[] {
+                        innerQuad.position0(), innerQuad.position1(), innerQuad.position2(), innerQuad.position3(),
+                }, still, innerQuad.direction());
+
+                var innerMat = innerQuad.materialInfo();
+                var mat = BakedQuad.MaterialInfo.of(
+                        new Material.Baked(still, false), still.transparency(),
+                        innerMat.tintIndex(), innerMat.shade(), 15, innerMat.ambientOcclusion());
+                translucentQuads.accept(new BakedQuad(
+                        innerQuad.position0(), innerQuad.position1(), innerQuad.position2(), innerQuad.position3(),
+                        newUVs[0], newUVs[1], newUVs[2], newUVs[3],
+                        innerQuad.direction(), mat,
+                        innerQuad.bakedNormals(), BakedColors.of(fluidColor)));
+            }
         }
     }
 

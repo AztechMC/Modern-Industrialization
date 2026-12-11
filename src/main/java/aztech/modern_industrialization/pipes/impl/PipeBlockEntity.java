@@ -397,6 +397,12 @@ public class PipeBlockEntity extends FastBlockEntity implements PipeScreenHandle
     }
 
     @Override
+    public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+        stateReplaced = true;
+        super.preRemoveSideEffects(pos, state);
+    }
+
+    @Override
     public void setRemoved() {
         if (stateReplaced) {
             loadPipes();

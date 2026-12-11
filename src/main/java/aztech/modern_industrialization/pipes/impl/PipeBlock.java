@@ -305,14 +305,6 @@ public class PipeBlock extends Block implements EntityBlock, SimpleWaterloggedBl
         return false;
     }
 
-    // TODO 26.1: audit this
-    @Override
-    protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
-        if (level.getBlockEntity(pos) instanceof PipeBlockEntity pipe) {
-            pipe.stateReplaced = true;
-        }
-    }
-
     @Override
     public BlockState getAppearance(BlockState state, BlockAndLightGetter renderView, BlockPos pos, Direction side, @Nullable BlockState sourceState,
             @Nullable BlockPos sourcePos) {

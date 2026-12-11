@@ -24,26 +24,28 @@
 
 package aztech.modern_industrialization.client;
 
+import aztech.modern_industrialization.MI;
+import com.mojang.blaze3d.pipeline.BlendFunction;
+import com.mojang.blaze3d.pipeline.ColorTargetState;
+import com.mojang.blaze3d.pipeline.DepthStencilState;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.blaze3d.platform.CompareOp;
+import java.util.Optional;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
+
 public class MIShaders {
-    // TODO 26.1
-//    @Nullable
-//    private static ShaderInstance TRANSLUCENT_HIGHLIGHT_INSTANCE;
-//
-//    private static ShaderInstance translucentHighlight() {
-//        return TRANSLUCENT_HIGHLIGHT_INSTANCE;
-//    }
-//
-//    public static final RenderStateShard.ShaderStateShard TRANSLUCENT_HIGHLIGHT = new RenderStateShard.ShaderStateShard(MIShaders::translucentHighlight);
-//
-//    public static void init(IEventBus bus) {
-//        bus.addListener(MIShaders::registerShaders);
-//    }
-//
-//    private static void registerShaders(RegisterShadersEvent event) {
-//        try {
-//            event.registerShader(new ShaderInstance(event.getResourceProvider(), MI.id("translucent_highlight"), DefaultVertexFormat.BLOCK), (shader) -> TRANSLUCENT_HIGHLIGHT_INSTANCE = shader);
-//        } catch (IOException ex) {
-//            throw new RuntimeException(ex);
-//        }
-//    }
+    public static final RenderPipeline TRANSLUCENT_HIGHLIGHT = RenderPipeline.builder(RenderPipelines.BLOCK_SNIPPET)
+            .withLocation(MI.id("pipeline/translucent_highlight"))
+            .withVertexShader(MI.id("core/translucent_highlight"))
+            .withFragmentShader(MI.id("core/translucent_highlight"))
+            .withColorTargetState(new ColorTargetState(Optional.of(BlendFunction.TRANSLUCENT), ColorTargetState.WRITE_ALL))
+            .withCull(true)
+            .withDepthStencilState(new DepthStencilState(CompareOp.LESS_THAN_OR_EQUAL, true))
+            .build();
+
+    public static void init(IEventBus bus) {
+        bus.addListener((RegisterRenderPipelinesEvent event) -> event.registerPipeline(TRANSLUCENT_HIGHLIGHT));
+    }
 }

@@ -25,6 +25,7 @@
 package aztech.modern_industrialization.client.util;
 
 import aztech.modern_industrialization.MI;
+import aztech.modern_industrialization.client.MIRenderTypes;
 import aztech.modern_industrialization.client.compat.sodium.SodiumCompat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.QuadInstance;
@@ -37,6 +38,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.ShapeRenderer;
 import net.minecraft.client.renderer.Sheets;
@@ -55,6 +57,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -68,23 +71,29 @@ import org.jspecify.annotations.Nullable;
 public class RenderHelper {
     private static final QuadCube overlayQuads = new QuadCube(MI.id("block/hatch_placement_overlay"));
 
-    // TODO 26.1
-//    public static void drawOverlay(PoseStack ms, MultiBufferSource vcp, int overlay) {
-//        VertexConsumer vc = vcp.getBuffer(MIRenderTypes.translucentHighlight());
-//        for (BakedQuad overlayQuad : overlayQuads.getQuads()) {
-//            vc.putBulkData(ms.last(), overlayQuad, 1.0f, 1.0f, 1.0f, 1.0f, LightTexture.FULL_BRIGHT, /* not used by shader */ overlay);
-//        }
-//    }
+    public static void drawOverlay(PoseStack ms, MultiBufferSource vcp, int overlay) {
+        VertexConsumer vc = vcp.getBuffer(MIRenderTypes.translucentHighlight());
+        QuadInstance instance = new QuadInstance();
+        instance.setColor(-1);
+        instance.setLightCoords(LightCoordsUtil.FULL_BRIGHT);
+        instance.setOverlayCoords(overlay);
+        for (BakedQuad overlayQuad : overlayQuads.getQuads()) {
+            vc.putBakedQuad(ms.last(), overlayQuad, instance);
+        }
+    }
 
     private static final QuadCube whiteQuads = new QuadCube(Identifier.fromNamespaceAndPath("neoforge", "white"));
 
-    // TODO 26.1
-//    public static void drawCube(PoseStack ms, MultiBufferSource vcp, float r, float g, float b, int light, int overlay) {
-//        VertexConsumer vc = vcp.getBuffer(MIRenderTypes.cutoutHighlight());
-//        for (BakedQuad cubeQuad : whiteQuads.getQuads()) {
-//            vc.putBulkData(ms.last(), cubeQuad, r, g, b, 1.0f, light, overlay);
-//        }
-//    }
+    public static void drawCube(PoseStack ms, MultiBufferSource vcp, float r, float g, float b, int light, int overlay) {
+        VertexConsumer vc = vcp.getBuffer(MIRenderTypes.cutoutHighlight());
+        QuadInstance instance = new QuadInstance();
+        instance.setColor(ARGB.colorFromFloat(1.0f, r, g, b));
+        instance.setLightCoords(light);
+        instance.setOverlayCoords(overlay);
+        for (BakedQuad cubeQuad : whiteQuads.getQuads()) {
+            vc.putBakedQuad(ms.last(), cubeQuad, instance);
+        }
+    }
 
     /**
      * Return the render handler for the passed fluid, if available, or the default instance otherwise.

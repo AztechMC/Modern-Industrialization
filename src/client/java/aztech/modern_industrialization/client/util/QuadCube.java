@@ -25,11 +25,11 @@
 package aztech.modern_industrialization.client.util;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.resources.model.sprite.SpriteId;
 import net.minecraft.core.Direction;
-import net.minecraft.data.AtlasIds;
 import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 
@@ -38,8 +38,7 @@ public class QuadCube {
     private BakedQuad @Nullable [] quads;
 
     public QuadCube(Identifier spriteLocation) {
-        // TODO: is this the right atlas id?
-        this.spriteLocation = new SpriteId(AtlasIds.BLOCKS, spriteLocation);
+        this.spriteLocation = new SpriteId(TextureAtlas.LOCATION_BLOCKS, spriteLocation);
     }
 
     public BakedQuad[] getQuads() {

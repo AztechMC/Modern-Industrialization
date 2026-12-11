@@ -28,7 +28,9 @@ import aztech.modern_industrialization.MI;
 import aztech.modern_industrialization.MIComponents;
 import aztech.modern_industrialization.items.ActivatableItem;
 import aztech.modern_industrialization.items.MIEnergyItem;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.EquipmentSlotGroup;
@@ -38,14 +40,18 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
+import net.minecraft.world.item.equipment.Equippable;
 import net.neoforged.neoforge.common.NeoForgeMod;
 import org.jspecify.annotations.Nullable;
 
 public class GraviChestPlateItem extends Item implements ActivatableItem, MIEnergyItem {
     public GraviChestPlateItem(Properties properties) {
         super(properties
-                // TODO 1.21.11 - do I need to set the assetId?
-                .equippable(EquipmentSlot.CHEST)
+                .component(DataComponents.EQUIPPABLE,
+                        Equippable.builder(EquipmentSlot.CHEST)
+                                .setEquipSound(SoundEvents.ARMOR_EQUIP_NETHERITE)
+                                .setAsset(MIEquipmentAssets.GRAVICHESTPLATE)
+                                .build())
                 .stacksTo(1)
                 .rarity(Rarity.EPIC)
                 .component(MIComponents.ACTIVATED.get(), false)

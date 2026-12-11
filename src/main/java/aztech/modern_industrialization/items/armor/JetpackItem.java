@@ -30,10 +30,12 @@ import aztech.modern_industrialization.fluid.MIFluid;
 import aztech.modern_industrialization.items.ActivatableItem;
 import aztech.modern_industrialization.items.FluidFuelItemHelper;
 import java.util.function.Consumer;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.SlotAccess;
@@ -45,6 +47,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipDisplay;
+import net.minecraft.world.item.equipment.Equippable;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.fml.util.ObfuscationReflectionHelper;
@@ -56,8 +59,11 @@ public class JetpackItem extends Item implements ActivatableItem {
 
     public JetpackItem(Properties properties) {
         super(properties
-                // TODO 1.21.11 - do I need to set the assetId?
-                .equippable(EquipmentSlot.CHEST)
+                .component(DataComponents.EQUIPPABLE,
+                        Equippable.builder(EquipmentSlot.CHEST)
+                                .setEquipSound(SoundEvents.ARMOR_EQUIP_IRON)
+                                .setAsset(MIEquipmentAssets.DIESEL_JETPACK)
+                                .build())
                 .stacksTo(1)
                 .rarity(Rarity.UNCOMMON)
                 .component(MIComponents.ACTIVATED.get(), false)

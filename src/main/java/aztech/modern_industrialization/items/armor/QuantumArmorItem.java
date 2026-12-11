@@ -26,19 +26,25 @@ package aztech.modern_industrialization.items.armor;
 
 import aztech.modern_industrialization.MI;
 import aztech.modern_industrialization.MIRegistries;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.equipment.ArmorType;
+import net.minecraft.world.item.equipment.Equippable;
 import net.neoforged.neoforge.common.NeoForgeMod;
 
 public class QuantumArmorItem extends Item {
     public QuantumArmorItem(ArmorType type, Properties properties) {
         super(properties
-                // TODO 26.1 - do we need to set an asset as well?
-                .equippable(type.getSlot())
+                .component(DataComponents.EQUIPPABLE,
+                        Equippable.builder(type.getSlot())
+                                .setEquipSound(SoundEvents.ARMOR_EQUIP_NETHERITE)
+                                .setAsset(MIEquipmentAssets.QUANTUM)
+                                .build())
                 .stacksTo(1)
                 .rarity(Rarity.EPIC)
                 .attributes(buildModifiers(type))

@@ -1,0 +1,19 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "modern_industrialization:quantum"
+      }
+    ],
+    "humanoid_baby": [
+      {
+        "texture": "modern_industrialization:quantum"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "modern_industrialization:quantum"
+      }
+    ]
+  }
+}

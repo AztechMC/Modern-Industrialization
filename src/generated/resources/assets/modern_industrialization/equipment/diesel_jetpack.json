@@ -1,0 +1,19 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "modern_industrialization:diesel_jetpack"
+      }
+    ],
+    "humanoid_baby": [
+      {
+        "texture": "modern_industrialization:diesel_jetpack"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "modern_industrialization:diesel_jetpack"
+      }
+    ]
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "modern_industrialization:gravichestplate"
+      }
+    ],
+    "humanoid_baby": [
+      {
+        "texture": "modern_industrialization:gravichestplate"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "modern_industrialization:gravichestplate"
+      }
+    ]
+  }
+}

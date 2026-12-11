@@ -24,6 +24,7 @@
 
 package aztech.modern_industrialization.client.datagen;
 
+import aztech.modern_industrialization.client.datagen.model.MIEquipmentAssetProvider;
 import aztech.modern_industrialization.client.datagen.model.MIModelProvider;
 import aztech.modern_industrialization.client.datagen.texture.MISpriteSourceProvider;
 import aztech.modern_industrialization.client.datagen.texture.TexturesProvider;
@@ -42,5 +43,6 @@ public class MIDatagenClient {
         }
         gen.addProvider(true, new TexturesProvider(gen.getPackOutput(), runtimeDatagen));
         gen.addProvider(true, new MIModelProvider(gen.getPackOutput()));
+        gen.addProvider(true, new MIEquipmentAssetProvider(gen.getPackOutput()));
     }
 }

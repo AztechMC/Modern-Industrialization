@@ -24,15 +24,12 @@
 
 package aztech.modern_industrialization.items.armor;
 
-import aztech.modern_industrialization.MI;
 import aztech.modern_industrialization.MITags;
 import java.util.EnumMap;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Util;
 import net.minecraft.world.item.equipment.ArmorMaterial;
 import net.minecraft.world.item.equipment.ArmorType;
-import net.minecraft.world.item.equipment.EquipmentAssets;
 
 public final class MIArmorMaterials {
     public static final ArmorMaterial RUBBER = new ArmorMaterial(
@@ -47,7 +44,7 @@ public final class MIArmorMaterials {
             0,
             0,
             MITags.REPAIRS_RUBBER_ARMOR,
-            ResourceKey.create(EquipmentAssets.ROOT_ID, MI.id("rubber")));
+            MIEquipmentAssets.RUBBER);
 
     private MIArmorMaterials() {}
 }

@@ -53,14 +53,11 @@ public class TankBlock extends AbstractStorageBlock<FluidResource> implements En
         return true;
     }
 
-    // TODO 26.1
-//    @SuppressWarnings("deprecation")
-//    @Override
-//    public int getLightBlock(BlockState state, BlockGetter world, BlockPos pos) {
-//        return 0;
-//    }
+    @Override
+    protected int getLightDampening(BlockState state) {
+        return 0;
+    }
 
-    @SuppressWarnings("deprecation")
     @Override
     public InteractionResult useItemOn(ItemStack stack, BlockState state, Level world, BlockPos pos, Player player, InteractionHand hand,
             BlockHitResult hit) {

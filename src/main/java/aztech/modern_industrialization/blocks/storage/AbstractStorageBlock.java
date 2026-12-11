@@ -24,15 +24,25 @@
 
 package aztech.modern_industrialization.blocks.storage;
 
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.TagValueOutput;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.neoforged.neoforge.transfer.ResourceHandlerUtil;
 import net.neoforged.neoforge.transfer.resource.Resource;
+import org.jspecify.annotations.Nullable;
 
 public class AbstractStorageBlock<T extends Resource> extends Block implements EntityBlock {
     public final EntityBlock factory;
@@ -49,25 +59,28 @@ public class AbstractStorageBlock<T extends Resource> extends Block implements E
         return factory.newBlockEntity(pos, state);
     }
 
-    // TODO 1.21.11
-//    protected ItemStack getStack(@Nullable BlockEntity entity) {
-//        var storageBlockEntity = (AbstractStorageBlockEntity<?>) entity;
-//        ItemStack stack = new ItemStack(asItem());
-//        if (storageBlockEntity != null && (!storageBlockEntity.isEmpty() || storageBlockEntity.isLocked())) {
-//            storageBlockEntity.saveToItem(stack, storageBlockEntity.getLevel().registryAccess());
-//        }
-//        return stack;
-//    }
-//
-//    @Override
-//    public List<ItemStack> getDrops(BlockState state, LootParams.Builder builder) {
-//        return List.of(getStack(builder.getOptionalParameter(LootContextParams.BLOCK_ENTITY)));
-//    }
-//
-//    @Override
-//    public ItemStack getCloneItemStack(LevelReader world, BlockPos pos, BlockState state) {
-//        return getStack(world.getBlockEntity(pos));
-//    }
+    protected ItemStack getStack(@Nullable BlockEntity entity) {
+        var storageBlockEntity = (AbstractStorageBlockEntity<?>) entity;
+        ItemStack stack = new ItemStack(asItem());
+        if (storageBlockEntity != null && (!storageBlockEntity.isEmpty() || storageBlockEntity.isLocked())) {
+            var registries = storageBlockEntity.getLevel().registryAccess();
+            var output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, registries);
+            storageBlockEntity.saveCustomOnly(output);
+            BlockItem.setBlockEntityData(stack, storageBlockEntity.getType(), output);
+            stack.applyComponents(storageBlockEntity.collectComponents());
+        }
+        return stack;
+    }
+
+    @Override
+    public List<ItemStack> getDrops(BlockState state, LootParams.Builder builder) {
+        return List.of(getStack(builder.getOptionalParameter(LootContextParams.BLOCK_ENTITY)));
+    }
+
+    @Override
+    public ItemStack getCloneItemStack(LevelReader world, BlockPos pos, BlockState state, boolean includeData, Player player) {
+        return getStack(world.getBlockEntity(pos));
+    }
 
     @Override
     protected boolean hasAnalogOutputSignal(BlockState state) {

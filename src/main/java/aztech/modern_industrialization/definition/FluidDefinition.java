@@ -31,9 +31,10 @@ import aztech.modern_industrialization.fluid.MIBucketItem;
 import aztech.modern_industrialization.fluid.MIFluid;
 import aztech.modern_industrialization.fluid.MIFluidBlock;
 import aztech.modern_industrialization.items.SortOrder;
-import net.minecraft.util.ARGB;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.level.material.Fluid;
+import net.neoforged.neoforge.common.SoundActions;
 import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -69,7 +70,10 @@ public class FluidDefinition extends Definition implements FluidLike {
         fluidType = MIFluids.FLUID_TYPES.register(id,
                 () -> {
                     var props = FluidType.Properties.create()
-                            .descriptionId(fluidBlock.get().getDescriptionId());
+                            .descriptionId(fluidBlock.get().getDescriptionId())
+                            .sound(SoundActions.BUCKET_FILL, SoundEvents.BUCKET_FILL)
+                            .sound(SoundActions.BUCKET_EMPTY, SoundEvents.BUCKET_EMPTY)
+                            .sound(SoundActions.FLUID_VAPORIZE, SoundEvents.FIRE_EXTINGUISH);
                     if (isGas) {
                         props.density(-1000); // Make it lighter than air!
                     }

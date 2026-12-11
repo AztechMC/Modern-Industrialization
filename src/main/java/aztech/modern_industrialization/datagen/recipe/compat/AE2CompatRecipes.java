@@ -27,10 +27,11 @@ package aztech.modern_industrialization.datagen.recipe.compat;
 import aztech.modern_industrialization.MIFluids;
 import aztech.modern_industrialization.compat.ae2.AECompatCondition;
 import aztech.modern_industrialization.machines.init.MIMachineRecipeTypes;
-import aztech.modern_industrialization.machines.recipe.MachineRecipeBuilder;
 import aztech.modern_industrialization.materials.MIMaterials;
 import aztech.modern_industrialization.materials.part.MIParts;
 import aztech.modern_industrialization.recipe.json.ShapedRecipeJson;
+import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.RecipeOutput;
@@ -40,9 +41,6 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.common.conditions.ICondition;
-
-import java.util.Map;
-import java.util.concurrent.CompletableFuture;
 
 public class AE2CompatRecipes extends CompatRecipesProvider {
     public AE2CompatRecipes(HolderLookup.Provider registries, RecipeOutput recipeOutput) {

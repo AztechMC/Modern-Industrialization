@@ -29,15 +29,20 @@ import aztech.modern_industrialization.client.util.RenderHelper;
 import aztech.modern_industrialization.config.MIClientConfig;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -63,6 +68,34 @@ public class BarrelRenderer implements BlockEntityRenderer<BarrelBlockEntity, Ba
         state.locked = barrel.isLocked();
         this.itemModelResolver.updateForTopItem(
                 state.stackRenderState, barrel.getResource(0).toStack(), ItemDisplayContext.GUI, barrel.getLevel(), null, 0);
+
+        state.sideMask = 0;
+        state.itemNameText = null;
+        state.amountText = null;
+        if (!state.stackRenderState.isEmpty() && MIClientConfig.INSTANCE.barrelContentRendering.getAsBoolean()) {
+            var level = barrel.getLevel();
+            var pos = barrel.getBlockPos();
+            var blockState = barrel.getBlockState();
+
+            for (int i = 0; i != 4; i++) {
+                var direction = Direction.from2DDataValue(i);
+                if (level != null && !Block.shouldRenderFace(level, pos, blockState, level.getBlockState(pos.relative(direction)), direction)) {
+                    continue;
+                }
+                state.sideMask |= Integer.rotateLeft(1, i);
+            }
+
+            var font = Minecraft.getInstance().font;
+            String rawName = barrel.getResource(0).toStack().getHoverName().getString();
+            final int maxWidth = 100;
+            if (font.width(rawName) > maxWidth) {
+                rawName = font.plainSubstrByWidth(rawName, maxWidth - font.width("...")) + "...";
+            }
+            state.itemNameText = Component.literal(rawName).getVisualOrderText();
+
+            String amount = barrel.behaviour.isCreative() ? "∞" : String.valueOf(barrel.getAmountAsLong(0));
+            state.amountText = Component.literal(amount).getVisualOrderText();
+        }
     }
 
     @Override
@@ -83,23 +116,11 @@ public class BarrelRenderer implements BlockEntityRenderer<BarrelBlockEntity, Ba
         barrelNesting.set(nesting + 1);
 
         try {
-//            var state = entity.getBlockState();
-//            var pos = entity.getBlockPos();
-
             if (!state.stackRenderState.isEmpty()) {
-                int sideMask = 0;
-
                 for (int i = 0; i < 4; i++) {
-//                    var direction = Direction.from2DDataValue(i);
-                    // TODO 26.1: it would be nice to restore this?
-//                    // Note: level can be null from builtin item renderer
-//                    if (entity.getLevel() != null
-//                            && !Block.shouldRenderFace(state, entity.getLevel(), pos, direction, pos.relative(direction))) {
-//                        continue;
-//                    }
-
-                    sideMask |= 1 << i;
-                    // Thanks TechReborn for rendering code
+                    if ((state.sideMask & Integer.rotateLeft(1, i)) == 0) {
+                        continue;
+                    }
 
                     poseStack.pushPose();
                     poseStack.translate(0.5, 0, 0.5);
@@ -114,10 +135,39 @@ public class BarrelRenderer implements BlockEntityRenderer<BarrelBlockEntity, Ba
                             poseStack, submitNodeCollector, LightCoordsUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 0);
 
                     poseStack.popPose();
-                }
 
-                // TODO 26.1
-//                DeferredBarrelTextRenderer.enqueueBarrelForRendering(pos, sideMask, itemNameColor);
+                    var font = Minecraft.getInstance().font;
+
+                    if (state.itemNameText != null) {
+                        poseStack.pushPose();
+                        poseStack.translate(0.5, 1.14, 0.5);
+                        poseStack.mulPose(Axis.YP.rotationDegrees((2 - i) * 90F));
+                        poseStack.translate(0, 0.15, -0.505);
+                        poseStack.scale(-0.01f, -0.01F, -0.01f);
+
+                        float xPosition = (float) (-font.width(state.itemNameText) / 2);
+                        submitNodeCollector.submitText(
+                                poseStack, xPosition, 36f, state.itemNameText, false, Font.DisplayMode.NORMAL,
+                                LightCoordsUtil.FULL_BRIGHT, itemNameColor | 0xFF000000, 0, 0);
+
+                        poseStack.popPose();
+                    }
+
+                    if (state.amountText != null) {
+                        poseStack.pushPose();
+                        poseStack.translate(0.5, 0.5, 0.5);
+                        poseStack.mulPose(Axis.YP.rotationDegrees((2 - i) * 90F));
+                        poseStack.translate(0, 0.0875, -0.505);
+                        poseStack.scale(-0.01f, -0.01F, -0.01f);
+
+                        float xPosition = (float) (-font.width(state.amountText) / 2);
+                        submitNodeCollector.submitText(
+                                poseStack, xPosition, 36f, state.amountText, false, Font.DisplayMode.NORMAL,
+                                LightCoordsUtil.FULL_BRIGHT, 0xFF000000, 0, 0);
+
+                        poseStack.popPose();
+                    }
+                }
             }
         } finally {
             barrelNesting.set(nesting);

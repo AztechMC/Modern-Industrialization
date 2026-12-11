@@ -34,7 +34,6 @@ import aztech.modern_industrialization.blocks.storage.barrel.BarrelTooltipData;
 import aztech.modern_industrialization.client.blocks.forgehammer.ForgeHammerScreen;
 import aztech.modern_industrialization.client.blocks.storage.barrel.BarrelRenderer;
 import aztech.modern_industrialization.client.blocks.storage.barrel.BarrelTooltipComponent;
-import aztech.modern_industrialization.client.blocks.storage.barrel.DeferredBarrelTextRenderer;
 import aztech.modern_industrialization.client.blocks.storage.tank.TankRenderer;
 import aztech.modern_industrialization.client.datagen.MIDatagenClient;
 import aztech.modern_industrialization.client.items.ClientConfigCardTooltip;
@@ -137,7 +136,6 @@ public class MIClient {
 
 //        NeoForge.EVENT_BUS.addListener(SteamDrillHighlight::onBlockHighlight);
 //        NeoForge.EVENT_BUS.addListener(MachineOverlayClient::onBlockOutline);
-        DeferredBarrelTextRenderer.init();
         MultiblockHighlight.init(modBus);
         MIPipesClient.setupClient(modBus);
         VersionEvents.init(ModLoadingContext.get().getActiveContainer());

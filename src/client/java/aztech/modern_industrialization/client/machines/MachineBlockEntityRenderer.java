@@ -39,6 +39,7 @@ import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.BlockModelSet;
+import net.minecraft.client.renderer.block.model.BlockStateModelWrapper;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
@@ -173,7 +174,8 @@ public class MachineBlockEntityRenderer<T extends MachineBlockEntity> implements
 //            }
         }
 
-        if (model instanceof MachineBlockStateModel mbm) {
+        if (model instanceof BlockStateModelWrapper wrapped &&
+                wrapped.model instanceof MachineBlockStateModel mbm) {
             return mbm;
         } else {
             MI.LOGGER.warn("Model {} should have been a MachineBlockStateModel, but was {}", state, model.getClass());

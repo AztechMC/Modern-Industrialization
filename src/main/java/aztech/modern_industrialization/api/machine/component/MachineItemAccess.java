@@ -27,15 +27,13 @@ package aztech.modern_industrialization.api.machine.component;
 import com.google.common.primitives.Ints;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.transfer.item.ItemResource;
-import org.jetbrains.annotations.ApiStatus;
 
 public interface MachineItemAccess {
-    @ApiStatus.Internal // Don't rely on these types existing forever!
-    ItemResource getVariant();
+    ItemResource getResource();
 
     int getAmount();
 
     default ItemStack toStack() {
-        return getVariant().toStack(Ints.saturatedCast(getAmount()));
+        return getResource().toStack(Ints.saturatedCast(getAmount()));
     }
 }

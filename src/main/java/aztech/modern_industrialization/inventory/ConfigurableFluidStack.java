@@ -222,11 +222,6 @@ public class ConfigurableFluidStack extends AbstractConfigurableStack<Fluid, Flu
         return capacity - amount;
     }
 
-    @Override
-    public FluidResource getVariant() {
-        return getResource();
-    }
-
     public class ConfigurableFluidSlot extends Slot implements ReiDraggable, BackgroundRenderedSlot {
         private final Runnable markDirty;
 

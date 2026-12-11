@@ -26,18 +26,15 @@ package aztech.modern_industrialization.api.machine.component;
 
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
-import org.jetbrains.annotations.ApiStatus;
 
 public interface MachineFluidAccess {
-    // TODO 26.1: rename
-    @ApiStatus.Internal // Don't rely on these types existing forever!
-    FluidResource getVariant();
+    FluidResource getResource();
 
     int getAmount();
 
     int getCapacity();
 
     default FluidStack toStack() {
-        return getVariant().toStack(getAmount());
+        return getResource().toStack(getAmount());
     }
 }

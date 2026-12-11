@@ -221,11 +221,6 @@ public class ConfigurableItemStack extends AbstractConfigurableStack<Item, ItemR
     }
 
     @Override
-    public ItemResource getVariant() {
-        return getResource();
-    }
-
-    @Override
     public ItemStack toStack() {
         if (cachedItemStack == null) {
             cachedItemStack = MachineItemAccess.super.toStack();

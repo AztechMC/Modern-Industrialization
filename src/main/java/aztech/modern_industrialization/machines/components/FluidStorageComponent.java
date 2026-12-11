@@ -98,7 +98,7 @@ public class FluidStorageComponent implements MachineComponent, MachineFluidAcce
     }
 
     @Override
-    public FluidResource getVariant() {
+    public FluidResource getResource() {
         return getFluid();
     }
 }

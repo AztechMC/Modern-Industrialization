@@ -108,7 +108,7 @@ public abstract sealed class MachineComponentProvider<S, C>
                 var component = holder.getFluidStorageComponent();
 
                 if (component != null) {
-                    var fluid = component.getVariant();
+                    var fluid = component.getResource();
                     var contents = new FluidContents();
                     contents.amount = component.getAmount();
                     contents.capacity = component.getCapacity();
@@ -135,7 +135,7 @@ public abstract sealed class MachineComponentProvider<S, C>
 
         private void addFluids(Map<FluidResource, FluidContents> fluidContents, List<? extends MachineFluidAccess> stacks) {
             for (var stack : stacks) {
-                fluidContents.compute(stack.getVariant(), (key, contents) -> {
+                fluidContents.compute(stack.getResource(), (key, contents) -> {
                     if (contents == null) {
                         contents = new FluidContents();
                     }

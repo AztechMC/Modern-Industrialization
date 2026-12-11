@@ -25,6 +25,7 @@
 package aztech.modern_industrialization.items.armor;
 
 import aztech.modern_industrialization.MIComponents;
+import aztech.modern_industrialization.MIItem;
 import aztech.modern_industrialization.api.datamaps.FluidFuel;
 import aztech.modern_industrialization.fluid.MIFluid;
 import aztech.modern_industrialization.items.ActivatableItem;
@@ -32,12 +33,10 @@ import aztech.modern_industrialization.items.FluidFuelItemHelper;
 import java.util.function.Consumer;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Unit;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.SlotAccess;
 import net.minecraft.world.entity.player.Player;
@@ -52,8 +51,12 @@ import net.minecraft.world.item.equipment.Equippable;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.fml.util.ObfuscationReflectionHelper;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.fluids.FluidType;
-import org.jspecify.annotations.Nullable;
+import net.neoforged.neoforge.transfer.ResourceHandlerUtil;
+import net.neoforged.neoforge.transfer.access.ItemAccess;
 
 public class JetpackItem extends Item implements ActivatableItem {
     public static final int CAPACITY = 8 * FluidType.BUCKET_VOLUME;
@@ -71,14 +74,19 @@ public class JetpackItem extends Item implements ActivatableItem {
                 .setNoCombineRepair());
     }
 
-    @Override
-    public void inventoryTick(ItemStack stack, ServerLevel level, Entity entity, @Nullable EquipmentSlot slot) {
-        if (entity instanceof Player player && slot == EquipmentSlot.CHEST) {
-            tickArmor(stack, player);
+    static {
+        NeoForge.EVENT_BUS.addListener(JetpackItem::onTick);
+    }
+
+    private static void onTick(PlayerTickEvent.Pre event) {
+        var player = event.getEntity();
+        var chestplate = player.getItemBySlot(EquipmentSlot.CHEST);
+        if (chestplate.is(MIItem.DIESEL_JETPACK.asItem())) {
+            var item = (JetpackItem) chestplate.getItem();
+            item.tickArmor(chestplate, player);
         }
     }
 
-    // TODO 26.1: this doesnt run client side anymore so movement is broken
     private void tickArmor(ItemStack stack, Player player) {
         if (isActivated(stack) && !player.onGround()) {
             var fluid = FluidFuelItemHelper.getFluid(stack);
@@ -160,34 +168,11 @@ public class JetpackItem extends Item implements ActivatableItem {
     @Override
     public boolean overrideOtherStackedOnMe(ItemStack stack, ItemStack otherStack, Slot slot, ClickAction clickType, Player player,
             SlotAccess cursorStackReference) {
-        // TODO NEO jetpack filling in inventory
-//        if (clickType == ClickAction.SECONDARY) {
-//            Storage<FluidVariant> jetpackStorage = getStackStorage(stack, player);
-//            Storage<FluidVariant> cursorStorage = ContainerItemContext.ofPlayerCursor(player, player.containerMenu).find(FluidStorage.ITEM);
-//
-//            return StorageUtil.move(cursorStorage, jetpackStorage, fk -> true, Long.MAX_VALUE, null) > 0;
-//        }
+        if (clickType == ClickAction.SECONDARY && slot.allowModification(player)) {
+            var jetpackStorage = ItemAccess.forStack(stack).getCapability(Capabilities.Fluid.ITEM);
+            var cursorStorage = ItemAccess.forPlayerCursor(player, player.containerMenu).getCapability(Capabilities.Fluid.ITEM);
+            return ResourceHandlerUtil.move(cursorStorage, jetpackStorage, fk -> true, Integer.MAX_VALUE, null) > 0;
+        }
         return false;
     }
-
-    // TODO NEO
-//    @Nullable
-//    private static Storage<FluidVariant> getStackStorage(ItemStack stack, Player player) {
-//        Inventory inventory = player.getInventory();
-//        ContainerItemContext context = null;
-//
-//        for (int i = 0; i < inventory.getContainerSize(); ++i) {
-//            if (inventory.getItem(i) == stack) {
-//                InventoryStorage wrapper = PlayerInventoryStorage.of(inventory);
-//                context = ContainerItemContext.ofPlayerSlot(player, wrapper.getSlots().get(i));
-//                break;
-//            }
-//        }
-//
-//        if (context != null) {
-//            return context.find(FluidStorage.ITEM);
-//        } else {
-//            return null;
-//        }
-//    }
 }

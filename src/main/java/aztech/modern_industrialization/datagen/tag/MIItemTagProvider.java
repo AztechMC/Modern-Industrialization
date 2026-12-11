@@ -24,11 +24,14 @@
 
 package aztech.modern_industrialization.datagen.tag;
 
+import appeng.api.features.P2PTunnelAttunement;
 import aztech.modern_industrialization.MI;
 import aztech.modern_industrialization.MIItem;
 import aztech.modern_industrialization.MITags;
+import aztech.modern_industrialization.compat.ae2.MIAEAddon;
 import aztech.modern_industrialization.machines.blockentities.ReplicatorMachineBlockEntity;
 import aztech.modern_industrialization.materials.MIMaterials;
+import aztech.modern_industrialization.materials.part.MIParts;
 import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.core.HolderLookup;
@@ -103,9 +106,8 @@ public class MIItemTagProvider extends ItemTagsProvider {
         tag(MITags.REPAIRS_RUBBER_ARMOR).add(MIItem.RUBBER_SHEET.asItem());
 
         if (ModList.get().isLoaded("ae2") && !runtimeDatagen) {
-            // TODO 26.1
-//            tag(P2PTunnelAttunement.getAttunementTag(MIAEAddon.ENERGY_P2P_TUNNEL))
-//                    .add(MIMaterials.SUPERCONDUCTOR.getPart(MIParts.CABLE).asItem());
+            tag(P2PTunnelAttunement.getAttunementTag(MIAEAddon.ENERGY_P2P_TUNNEL))
+                    .add(MIMaterials.SUPERCONDUCTOR.getPart(MIParts.CABLE).asItem());
         }
     }
 

@@ -465,7 +465,7 @@ public class SteamDrillItem
                 if (remainder != null) {
                     try (var transaction = Transaction.openRoot()) {
                         new ItemHandler(ItemAccess.forStack(stack), this)
-                                .insert(0, ItemResource.of(remainder.create()), remainder.count(), transaction, true, true);
+                                .insert(0, ItemResource.of(remainder.create()), remainder.count(), transaction);
                     }
                 }
             }

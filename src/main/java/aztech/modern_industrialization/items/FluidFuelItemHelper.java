@@ -33,11 +33,11 @@ import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.TextColor;
 import net.minecraft.world.item.ItemInstance;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.SimpleFluidContent;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.fluids.capability.templates.FluidHandlerItemStack;
+import net.neoforged.neoforge.transfer.access.ItemAccess;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.fluid.ItemAccessFluidHandler;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
 
 /**
  * Helper class for fluid items that can only contain FluidFuels
@@ -52,26 +52,22 @@ public interface FluidFuelItemHelper {
     }
 
     static void decrement(ItemStack stack) {
-        new ItemStorage(stack, 0).drain(1, IFluidHandler.FluidAction.EXECUTE);
+        var handler = new ItemStorage(ItemAccess.forStack(stack), 0);
+        var fluid = handler.getResource(0);
+        try (var transaction = Transaction.openRoot()) {
+            handler.extract(fluid, 1, transaction);
+            transaction.commit();
+        }
     }
 
-    class ItemStorage extends FluidHandlerItemStack {
-        public ItemStorage(ItemStack container, int capacity) {
-            super(MIComponents.FLUID_CONTENT, container, capacity);
+    class ItemStorage extends ItemAccessFluidHandler {
+        public ItemStorage(ItemAccess container, int capacity) {
+            super(container, MIComponents.FLUID_CONTENT.get(), capacity);
         }
 
         @Override
-        public boolean canFillFluidType(FluidStack fluid) {
-            return fluid.typeHolder().getData(MIDataMaps.FLUID_FUELS) != null;
-        }
-
-        @Override
-        protected void setFluid(FluidStack fluid) {
-            if (fluid.isEmpty()) {
-                this.setContainerToEmpty();
-            } else {
-                super.setFluid(fluid);
-            }
+        public boolean isValid(int index, FluidResource resource) {
+            return resource.typeHolder().getData(MIDataMaps.FLUID_FUELS) != null;
         }
     }
 

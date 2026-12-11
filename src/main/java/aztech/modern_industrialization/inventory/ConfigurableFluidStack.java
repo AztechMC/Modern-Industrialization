@@ -29,7 +29,6 @@ import aztech.modern_industrialization.compat.viewer.ReiDraggable;
 import aztech.modern_industrialization.util.Simulation;
 import aztech.modern_industrialization.util.UnsupportedOperationInventory;
 import com.google.common.base.Preconditions;
-import com.google.common.primitives.Ints;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.netty.buffer.ByteBuf;
@@ -41,17 +40,17 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.ExtraCodecs;
-import net.minecraft.world.entity.SlotAccess;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
-import net.neoforged.neoforge.fluids.FluidUtil;
-import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
-import net.neoforged.neoforge.items.wrapper.PlayerMainInvWrapper;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.transfer.access.ItemAccess;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -296,48 +295,43 @@ public class ConfigurableFluidStack extends AbstractConfigurableStack<Fluid, Flu
             return isPlayerLocked() ? 90 : isMachineLocked() ? 126 : 18;
         }
 
-        public boolean playerInteract(SlotAccess slot, Player player, boolean allowSlotExtract) {
-            var fluidHandlerItem = FluidUtil.getFluidHandler(slot.get()).orElse(null);
-            if (fluidHandlerItem == null) {
+        public boolean playerInteract(AbstractContainerMenu menu, Player player, boolean allowSlotExtract) {
+            var slotAccess = ItemAccess.forPlayerCursor(player, menu);
+            var tankHandler = slotAccess.getCapability(Capabilities.Fluid.ITEM);
+            if (tankHandler == null) {
                 return false;
             }
 
-            // Copy contents into temporary IFluidHandler
-            var slotTank = new FluidTank(Ints.saturatedCast(getCapacity()), fs -> canInsertFluid(FluidResource.of(fs)));
-            slotTank.setFluid(getVariant().toStack(Ints.saturatedCast(getAmount())));
+            try (var transaction = Transaction.openRoot()) {
+                int size = tankHandler.size();
+                for (int index = 0; index != size; ++index) {
+                    var resource = tankHandler.getResource(index);
+                    if (resource.isEmpty() || !isResourceAllowedByLock(resource)) {
+                        continue;
+                    }
 
-            // Extract first
-            var extractResult = FluidUtil.tryEmptyContainerAndStow(
-                    slot.get(),
-                    slotTank,
-                    new PlayerMainInvWrapper(player.getInventory()),
-                    Integer.MAX_VALUE,
-                    player,
-                    true);
-            if (extractResult.isSuccess()) {
-                slot.set(extractResult.getResult());
-                setKey(FluidResource.of(slotTank.getFluid()));
-                setAmount(slotTank.getFluidAmount());
-                return true;
-            }
+                    int extracted = tankHandler.extract(index, resource, getRemainingSpace(), transaction);
+                    if (extracted != 0) {
+                        if (isEmpty()) {
+                            setKey(resource);
+                        }
+                        increment(extracted);
+                        transaction.commit();
+                        return true;
+                    }
+                }
 
-            // Otherwise insert
-            if (!allowSlotExtract || isEmpty() || !canExtractFluid(getResource())) {
-                return false;
-            }
+                // Otherwise insert
+                if (!allowSlotExtract || isEmpty() || !canExtractFluid(getResource())) {
+                    return false;
+                }
 
-            var insertResult = FluidUtil.tryFillContainerAndStow(
-                    slot.get(),
-                    slotTank,
-                    new PlayerMainInvWrapper(player.getInventory()),
-                    Integer.MAX_VALUE,
-                    player,
-                    true);
-            if (insertResult.isSuccess()) {
-                slot.set(insertResult.getResult());
-                setKey(FluidResource.of(slotTank.getFluid()));
-                setAmount(slotTank.getFluidAmount());
-                return true;
+                int inserted = tankHandler.insert(getResource(), getAmount(), transaction);
+                if (inserted != 0) {
+                    decrement(inserted);
+                    transaction.commit();
+                    return true;
+                }
             }
 
             return false;

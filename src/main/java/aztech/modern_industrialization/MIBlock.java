@@ -40,6 +40,7 @@ import aztech.modern_industrialization.datagen.loot.MIBlockLoot;
 import aztech.modern_industrialization.definition.BlockDefinition;
 import aztech.modern_industrialization.definition.GeneratedBlockModel;
 import aztech.modern_industrialization.definition.GeneratedItemModel;
+import aztech.modern_industrialization.items.ContainerItem;
 import aztech.modern_industrialization.items.SortOrder;
 import java.util.*;
 import java.util.function.BiFunction;
@@ -58,6 +59,7 @@ import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import org.jspecify.annotations.Nullable;
 
@@ -106,8 +108,7 @@ public class MIBlock {
     )
             .withBlockRegistrationEvent((block, item) -> {
                 MICapabilities.onEvent(event -> {
-                    // TODO 26.1
-//                    event.registerItem(Capabilities.FluidHandler.ITEM, (stack, vd) -> new ContainerItem.FluidHandler(stack, (TankItem) item), item);
+                    event.registerItem(Capabilities.Fluid.ITEM, (stack, access) -> new ContainerItem.FluidHandler(access, (TankItem) item), item);
                 });
             });
 

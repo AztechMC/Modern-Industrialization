@@ -117,7 +117,7 @@ public abstract class ConfigurableScreenHandler extends AbstractContainerMenu {
                 if (lockingMode) {
                     fluidStack.togglePlayerLock();
                 } else {
-                    fluidSlot.playerInteract(createCarriedSlotAccess(), player, true);
+                    fluidSlot.playerInteract(this, player, true);
                 }
                 return;
             } else if (slot instanceof ConfigurableItemStack.ConfigurableItemSlot itemSlot) {
@@ -158,7 +158,7 @@ public abstract class ConfigurableScreenHandler extends AbstractContainerMenu {
                 var ctx = player.getInventory().getSlot(slot.getContainerSlot());
                 for (var maybeFluidSlot : slots) {
                     if (maybeFluidSlot instanceof ConfigurableFluidStack.ConfigurableFluidSlot fluidSlot
-                            && fluidSlot.playerInteract(ctx, player, false)) {
+                            && fluidSlot.playerInteract(this, player, false)) {
                         return;
                     }
                 }

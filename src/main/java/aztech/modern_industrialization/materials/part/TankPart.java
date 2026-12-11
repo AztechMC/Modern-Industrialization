@@ -36,6 +36,7 @@ import aztech.modern_industrialization.blocks.storage.tank.*;
 import aztech.modern_industrialization.datagen.tag.TagsToGenerate;
 import aztech.modern_industrialization.definition.BlockDefinition;
 import aztech.modern_industrialization.definition.GeneratedBlockModel;
+import aztech.modern_industrialization.items.ContainerItem;
 import aztech.modern_industrialization.items.SortOrder;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -69,7 +70,7 @@ public class TankPart implements PartKeyProvider {
 
                     StorageBehaviour<FluidResource> tankStorageBehaviour = StorageBehaviour.uniformQuantity(capacity);
 
-                    EntityBlock factory = (pos, state) -> new TankBlockEntity(bet.getValue(), pos, state);
+                    EntityBlock factory = (pos, state) -> new TankBlockEntity(bet.get(), pos, state);
 
                     BlockDefinition<TankBlock> blockDefinition = MIBlock.block(
                             englishName,
@@ -86,20 +87,19 @@ public class TankPart implements PartKeyProvider {
 
                     MIRegistries.BLOCK_ENTITIES.register(itemPath, () -> {
                         var ret = new BlockEntityType<>(factory::newBlockEntity, blockDefinition.asBlock());
-                        // noinspection unchecked,rawtypes
+                        // noinspection rawtypes
                         bet.setValue((BlockEntityType) ret);
                         return ret;
                     });
 
                     MICapabilities.onEvent(event -> {
-                        event.registerBlockEntity(Capabilities.Fluid.BLOCK, bet.getValue(), (be, side) -> be.fluidHandler);
+                        event.registerBlockEntity(Capabilities.Fluid.BLOCK, bet.get(), (be, side) -> be.fluidHandler);
 
-                        // TODO 26.1
-//                        var item = (TankItem) blockDefinition.asItem();
-//                        event.registerItem(Capabilities.FluidHandler.ITEM, (stack, ignored) -> new ContainerItem.FluidHandler(stack, item), item);
+                        var item = (TankItem) blockDefinition.asItem();
+                        event.registerItem(Capabilities.Fluid.ITEM, (stack, access) -> new ContainerItem.FluidHandler(access, item), item);
                     });
 
-                    MICommonProxy.INSTANCE.registerPartTankClient(bet::getValue, partContext.get(MEAN_RGB));
+                    MICommonProxy.INSTANCE.registerPartTankClient(bet, partContext.get(MEAN_RGB));
                 });
 
         if (maybePathOverridden != null) {

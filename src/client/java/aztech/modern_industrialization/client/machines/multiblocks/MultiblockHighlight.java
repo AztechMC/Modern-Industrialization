@@ -145,6 +145,7 @@ public class MultiblockHighlight {
             immediate.endBatch(MIRenderTypes.cutoutHighlight());
             minecraft.gameRenderer.getFeatureRenderDispatcher().renderAllFeatures();
             immediate.endBatch(MIRenderTypes.translucentHighlight());
+            immediate.endBatch(RenderTypes.lines());
             highlightQueue.clear();
         }
     }

@@ -181,12 +181,10 @@ public class PipeComponentProvider implements IBlockComponentProvider {
                 // Voltage tier
                 tooltip.add(
                         List.of(
-                                JadeUI.spacer(0, 0).flexGrow(1),
                                 JadeUI.text(MIText.NetworkTier.text().withStyle(ChatFormatting.WHITE)),
                                 JadeUI.spacer(10, 0),
                                 JadeUI.text(MIPipes.ELECTRICITY_PIPE_TIER.get(MIPipes.INSTANCE.getPipeItem(shape.type).type).longEnglishName()
-                                        .withStyle(MITooltips.NUMBER_TEXT)),
-                                JadeUI.spacer(0, 0).flexGrow(1)));
+                                        .withStyle(MITooltips.NUMBER_TEXT))));
 
                 // EU/t
                 tooltip.add(JadeUI.progress(new ProgressView(
@@ -221,11 +219,9 @@ public class PipeComponentProvider implements IBlockComponentProvider {
                 // Moved items
                 tooltip.add(
                         List.of(
-                                JadeUI.spacer(0, 0).flexGrow(1),
                                 JadeUI.text(MIText.NetworkMovedItems.text().withStyle(ChatFormatting.WHITE)),
                                 JadeUI.spacer(10, 0),
-                                JadeUI.text(Component.literal("" + items).withStyle(MITooltips.NUMBER_TEXT)),
-                                JadeUI.spacer(0, 0).flexGrow(1)));
+                                JadeUI.text(Component.literal("" + items).withStyle(MITooltips.NUMBER_TEXT))));
             }
         }
     }

@@ -51,6 +51,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.transfer.EmptyResourceHandler;
@@ -96,10 +97,9 @@ public class LargeTankMultiblockBlockEntity extends MultiblockMachineBlockEntity
 
     public static void registerFluidAPI(BlockEntityType<?> bet) {
         MICapabilities.onEvent(event -> {
-            // TODO 26.1
-//            event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, bet, (be, direction) -> {
-//                return ((LargeTankMultiblockBlockEntity) be).getExposedFluidHandler();
-//            });
+            event.registerBlockEntity(Capabilities.Fluid.BLOCK, bet, (be, direction) -> {
+                return ((LargeTankMultiblockBlockEntity) be).getExposedFluidHandler();
+            });
         });
     }
 

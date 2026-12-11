@@ -41,6 +41,7 @@ import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.transfer.EmptyResourceHandler;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
@@ -105,8 +106,7 @@ public class LargeTankHatch extends HatchBlockEntity implements FluidStorageComp
 
     public static void registerFluidApi(BlockEntityType<?> bet) {
         MICapabilities.onEvent(event -> {
-            // TODO 26.1
-//            event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, bet, (be, direction) -> ((LargeTankHatch) be).getStorage());
+            event.registerBlockEntity(Capabilities.Fluid.BLOCK, bet, (be, direction) -> ((LargeTankHatch) be).getStorage());
         });
     }
 

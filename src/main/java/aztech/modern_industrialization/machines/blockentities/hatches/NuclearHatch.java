@@ -51,6 +51,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.material.Fluids;
+import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.item.ItemResource;
@@ -363,17 +364,15 @@ public class NuclearHatch extends HatchBlockEntity implements NuclearTile {
 
     public static void registerItemApi(BlockEntityType<?> bet) {
         MICapabilities.onEvent(event -> {
-            // TODO 26.1
-//            event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, bet,
-//                    (be, direction) -> direction == UP ? ((NuclearHatch) be).getInventory().itemStorage.itemHandler : null);
+            event.registerBlockEntity(Capabilities.Item.BLOCK, bet,
+                    (be, direction) -> direction == Direction.UP ? ((NuclearHatch) be).getInventory().itemStorage : null);
         });
     }
 
     public static void registerFluidApi(BlockEntityType<?> bet) {
         MICapabilities.onEvent(event -> {
-            // TODO 26.1
-//            event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, bet,
-//                    (be, direction) -> direction == UP ? ((NuclearHatch) be).getInventory().fluidStorage.fluidHandler : null);
+            event.registerBlockEntity(Capabilities.Fluid.BLOCK, bet,
+                    (be, direction) -> direction == Direction.UP ? ((NuclearHatch) be).getInventory().fluidStorage : null);
         });
     }
 

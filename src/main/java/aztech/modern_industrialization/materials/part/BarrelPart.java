@@ -38,9 +38,11 @@ import aztech.modern_industrialization.blocks.storage.barrel.BarrelItem;
 import aztech.modern_industrialization.datagen.tag.TagsToGenerate;
 import aztech.modern_industrialization.definition.BlockDefinition;
 import aztech.modern_industrialization.definition.GeneratedBlockModel;
+import aztech.modern_industrialization.items.ContainerItem;
 import aztech.modern_industrialization.items.SortOrder;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import org.apache.commons.lang3.mutable.MutableObject;
 import org.jspecify.annotations.Nullable;
@@ -67,7 +69,7 @@ public class BarrelPart implements PartKeyProvider {
 
                     StorageBehaviour<ItemResource> barrelStorageBehaviour = BarrelBlock.withStackCapacity(stackCapacity);
 
-                    EntityBlock factory = (pos, state) -> new BarrelBlockEntity(bet.getValue(), pos, state);
+                    EntityBlock factory = (pos, state) -> new BarrelBlockEntity(bet.get(), pos, state);
 
                     BlockDefinition<BarrelBlock> blockDefinition = MIBlock.block(
                             englishName,
@@ -84,21 +86,19 @@ public class BarrelPart implements PartKeyProvider {
 
                     MIRegistries.BLOCK_ENTITIES.register(itemPath, () -> {
                         var ret = new BlockEntityType<>(factory::newBlockEntity, blockDefinition.asBlock());
-                        // noinspection unchecked,rawtypes
+                        // noinspection rawtypes
                         bet.setValue((BlockEntityType) ret);
                         return ret;
                     });
 
                     MICapabilities.onEvent(event -> {
-                        // TODO 26.1
-//                        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, bet.getValue(), (be, side) -> new SlotItemHandler(be));
+                        event.registerBlockEntity(Capabilities.Item.BLOCK, bet.get(), (be, side) -> be);
 
                         var item = (BarrelItem) blockDefinition.asItem();
-                        // TODO 26.1
-                        //event.registerItem(Capabilities.Item.ITEM, (stack, ignored) -> stack.getCount() == 1 ? new ItemAccessItemHandler(ignored, DataComponents.CONTAINER, stack.getCount()) : null, item);
+                        event.registerItem(Capabilities.Item.ITEM, (stack, access) -> stack.getCount() == 1 ? new ContainerItem.ItemHandler(access, item) : null, item);
                     });
 
-                    MICommonProxy.INSTANCE.registerPartBarrelClient(bet::getValue, partContext.get(MEAN_RGB));
+                    MICommonProxy.INSTANCE.registerPartBarrelClient(bet, partContext.get(MEAN_RGB));
                 });
         if (maybeOverriddenPath != null) {
             template = template.withCustomPath(maybeOverriddenPath);

@@ -70,6 +70,7 @@ import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.BlockHitResult;
+import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.model.data.ModelData;
 import org.jetbrains.annotations.MustBeInvokedByOverriders;
 import org.jspecify.annotations.Nullable;
@@ -267,17 +268,15 @@ public abstract class MachineBlockEntity extends FastBlockEntity
 
     public static void registerItemApi(BlockEntityType<?> bet) {
         MICapabilities.onEvent(event -> {
-            // TODO 26.1
-//            event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, bet,
-//                    (be, direction) -> ((MachineBlockEntity) be).getInventory().itemStorage.itemHandler);
+            event.registerBlockEntity(Capabilities.Item.BLOCK, bet,
+                    (be, direction) -> ((MachineBlockEntity) be).getInventory().itemStorage);
         });
     }
 
     public static void registerFluidApi(BlockEntityType<?> bet) {
         MICapabilities.onEvent(event -> {
-            // TODO 26.1
-//            event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, bet,
-//                    (be, direction) -> ((MachineBlockEntity) be).getInventory().fluidStorage.fluidHandler);
+            event.registerBlockEntity(Capabilities.Fluid.BLOCK, bet,
+                    (be, direction) -> ((MachineBlockEntity) be).getInventory().fluidStorage);
         });
     }
 

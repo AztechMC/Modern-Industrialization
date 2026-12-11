@@ -335,6 +335,11 @@ public abstract class AbstractStorageBlockEntity<T extends Resource> extends Fas
         cachedItemStack = null;
     }
 
+    public void setAmount(int amount) {
+        this.amount = amount;
+        cachedItemStack = null;
+    }
+
     public abstract DataComponentType<ResourceStorage<T>> componentType();
 
     public abstract T loadResource(ValueInput input);

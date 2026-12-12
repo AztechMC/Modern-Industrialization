@@ -69,7 +69,6 @@ public class MIDatagenServer {
             DataGenerator gen,
             CompletableFuture<HolderLookup.Provider> registries,
             boolean runtimeDatagen) {
-        // TODO 26.1 - run all of them in parallel?
         var aggregate = gen.addProvider(true, new AggregateDataProvider(gen.getPackOutput(), registries, "Server Data"));
 
         aggregate.addProvider(MIRecipeProvider.Runner::new);
@@ -89,32 +88,32 @@ public class MIDatagenServer {
 
         aggregate.addProvider(EmptyTestStructureGenerator::new);
 
-        gen.addProvider(true, new LootTableProvider(gen.getPackOutput(), Set.of(), List.of(
+        aggregate.addProvider((output, future) -> new LootTableProvider(output, Set.of(), List.of(
                 new LootTableProvider.SubProviderEntry(BlockLootTableProvider::new, LootContextParamSets.BLOCK),
                 new LootTableProvider.SubProviderEntry(MIGiftLoot::new, LootContextParamSets.GIFT)),
-                registries));
+                future));
 
         var registrySetBuilder = DynamicRegistryDatagen.getBuilder();
         registrySetBuilder.add(Registries.TRADE_SET, MITradeSets::bootstrap);
         registrySetBuilder.add(Registries.VILLAGER_TRADE, MITrades::bootstrap);
         var registriesWithMiPatch = RegistryPatchGenerator.createLookup(registries, registrySetBuilder);
-        gen.addProvider(true,
-                new DatapackBuiltinEntriesProvider(gen.getPackOutput(), registriesWithMiPatch, Set.of(MI.ID)));
-        var registriesWithMi = registriesWithMiPatch.thenApply(RegistrySetBuilder.PatchedRegistries::full);
+        aggregate.addProvider((output, future) -> new DatapackBuiltinEntriesProvider(output, registriesWithMiPatch, Set.of(MI.ID)));
 
-        gen.addProvider(true, new MIBlockTagProvider(gen.getPackOutput(), registries));
-        gen.addProvider(true, new MIFluidTagProvider(gen.getPackOutput(), registries));
-        gen.addProvider(true, new MIItemTagProvider(gen.getPackOutput(), registries, runtimeDatagen));
-        gen.addProvider(true, new MIPoiTypeTagProvider(gen.getPackOutput(), registries));
-        gen.addProvider(true, new MIVillagerTradesTagProvider(gen.getPackOutput(), registriesWithMi));
+        aggregate.addProvider(MIBlockTagProvider::new);
+        aggregate.addProvider(MIFluidTagProvider::new);
+        aggregate.addProvider((output, future) ->
+                new MIItemTagProvider(output, future, runtimeDatagen));
+        aggregate.addProvider(MIPoiTypeTagProvider::new);
+        aggregate.addProvider((output, future) ->
+                new MIVillagerTradesTagProvider(output, registriesWithMiPatch.thenApply(RegistrySetBuilder.PatchedRegistries::full)));
 
-        gen.addProvider(true, new MIDataMapProvider(gen.getPackOutput(), registries));
+        aggregate.addProvider(MIDataMapProvider::new);
 
         var translationProvider = new TranslationProvider(gen.getPackOutput());
-        gen.addProvider(true, new AdvancementProvider(gen.getPackOutput(), registries, List.of(
+        aggregate.addProvider((output, future) -> new AdvancementProvider(output, future, List.of(
                 new MIAdvancementsProvider(translationProvider))));
 
         // Must either remain separate or be made to use futures to wait for dependencies!
-        gen.addProvider(true, translationProvider);
+        aggregate.addProvider((output, future) -> translationProvider);
     }
 }

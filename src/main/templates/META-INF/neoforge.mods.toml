@@ -9,6 +9,7 @@ version="${mod_version}"
 displayName="Modern Industrialization"
 displayURL="https://github.com/AztechMC/Modern-Industrialization"
 logoFile="assets/modern_industrialization/milogo.png"
+iconFile="assets/modern_industrialization/milogo.png"
 authors="Azerococo,Technici4n"
 description='''A modern industrial mod for Minecraft.'''
 

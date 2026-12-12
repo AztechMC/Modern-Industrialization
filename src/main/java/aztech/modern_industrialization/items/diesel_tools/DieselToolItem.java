@@ -32,7 +32,6 @@ import aztech.modern_industrialization.items.DynamicToolItem;
 import aztech.modern_industrialization.items.FluidFuelItemHelper;
 import aztech.modern_industrialization.items.ItemHelper;
 import aztech.modern_industrialization.util.TextHelper;
-import java.util.Map;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -40,22 +39,15 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.tags.ItemTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Shearable;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemInstance;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
-import net.minecraft.world.item.ShovelItem;
-import net.minecraft.world.item.ToolMaterial;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.component.TooltipDisplay;
@@ -64,13 +56,14 @@ import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.Fluid;
+import net.neoforged.neoforge.common.IShearable;
+import net.neoforged.neoforge.common.ItemAbility;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.fluids.FluidType;
+import org.jspecify.annotations.Nullable;
 
 public class DieselToolItem extends Item implements DynamicToolItem {
     public static final int CAPACITY = 4 * FluidType.BUCKET_VOLUME;
@@ -84,14 +77,14 @@ public class DieselToolItem extends Item implements DynamicToolItem {
     @Override
     public boolean mineBlock(ItemStack stack, Level world, BlockState state, BlockPos pos, LivingEntity miner) {
         if (state.getDestroySpeed(world, pos) != 0.0f) {
-            FluidFuelItemHelper.decrement(stack);
+            this.consumeFuel(stack, miner);
         }
         return true;
     }
 
     @Override
     public void hurtEnemy(ItemStack stack, LivingEntity target, LivingEntity attacker) {
-        FluidFuelItemHelper.decrement(stack);
+        this.consumeFuel(stack, attacker);
     }
 
     @Override
@@ -191,58 +184,21 @@ public class DieselToolItem extends Item implements DynamicToolItem {
         return super.use(world, user, hand);
     }
 
-    // TODO NEO override canPerformAction
+    @Override
+    public void consumeFuel(ItemStack stack, @Nullable LivingEntity entity) {
+        FluidFuelItemHelper.decrement(stack);
+    }
+
+    @Override
+    public boolean canPerformAction(ItemInstance stack, ItemAbility ability) {
+        return this.dynamicCanPerformAction(stack, ability);
+    }
 
     @Override
     public InteractionResult useOn(UseOnContext context) {
-        ItemStack stack = context.getItemInHand();
-        Level w = context.getLevel();
-        BlockPos pos = context.getClickedPos();
-        BlockState state = w.getBlockState(pos);
-        Player player = context.getPlayer();
-        if (FluidFuelItemHelper.getAmount(stack) > 0) {
-            if (stack.is(ItemTags.AXES)) {
-                Block newBlock = StrippingAccess.getStrippedBlocks().get(state.getBlock());
-                if (newBlock != null) {
-                    w.playSound(player, pos, SoundEvents.AXE_STRIP, SoundSource.BLOCKS, 1, 1);
-                    if (!w.isClientSide()) {
-                        w.setBlock(pos, newBlock.defaultBlockState().setValue(RotatedPillarBlock.AXIS, state.getValue(RotatedPillarBlock.AXIS)), 11);
-                        FluidFuelItemHelper.decrement(stack);
-                    }
-                    return InteractionResult.SUCCESS;
-                }
-            }
-            if (stack.is(ItemTags.SHOVELS)) {
-                BlockState newState = PathingAccess.getPathStates().get(state.getBlock());
-                if (newState != null) {
-                    w.playSound(player, pos, SoundEvents.SHOVEL_FLATTEN, SoundSource.BLOCKS, 1, 1);
-                    if (!w.isClientSide()) {
-                        w.setBlock(pos, newState, 11);
-                        FluidFuelItemHelper.decrement(stack);
-                    }
-                    return InteractionResult.SUCCESS;
-                }
-            }
-            if (stack.is(ItemTags.HOES)) {
-                // TODO NEO: restore tilling
-//                Pair<Predicate<UseOnContext>, Consumer<UseOnContext>> pair = HoeItem.TILLABLES.get(state.getBlock());
-//                if (pair != null) {
-//                    Predicate<UseOnContext> predicate = pair.getFirst();
-//                    Consumer<UseOnContext> consumer = pair.getSecond();
-//                    if (predicate.test(context)) {
-//                        w.playSound(player, pos, SoundEvents.HOE_TILL, SoundSource.BLOCKS, 1.0F, 1.0F);
-//                        if (!w.isClientSide()) {
-//                            consumer.accept(context);
-//                            if (player != null) {
-//                                FluidFuelItemHelper.decrement(stack);
-//                            }
-//                        }
-//
-//                        return InteractionResult.sidedSuccess(w.isClientSide());
-//                    }
-//                }
-            }
-
+        if (FluidFuelItemHelper.getAmount(context.getItemInHand()) > 0
+                && this.dynamicUseOn(context)) {
+            return InteractionResult.SUCCESS;
         }
         return super.useOn(context);
     }
@@ -279,38 +235,23 @@ public class DieselToolItem extends Item implements DynamicToolItem {
         return true;
     }
 
-    // TODO: use data map instead
-    private static class StrippingAccess extends AxeItem {
-        private StrippingAccess(ToolMaterial material, float attackDamageBaseline, float attackSpeedBaseline, Item.Properties properties) {
-            super(material, attackDamageBaseline, attackSpeedBaseline, properties);
-        }
-
-        public static Map<Block, Block> getStrippedBlocks() {
-            return STRIPPABLES;
-        }
-    }
-
-    private static class PathingAccess extends ShovelItem {
-        private PathingAccess(ToolMaterial material, float attackDamageBaseline, float attackSpeedBaseline, Item.Properties properties) {
-            super(material, attackDamageBaseline, attackSpeedBaseline, properties);
-        }
-
-        public static Map<Block, BlockState> getPathStates() {
-            return FLATTENABLES;
-        }
-    }
-
+    @Override
     public InteractionResult interactLivingEntity(ItemStack stack, Player player, LivingEntity interactionTarget, InteractionHand usedHand) {
         final int defaultMb = 100;
         float speedMultiplier = this.getMiningSpeedMultiplier(stack);
         int costMb = (int) (defaultMb / speedMultiplier);
 
+        var level = interactionTarget.level();
+        var blockPos = interactionTarget.blockPosition();
+
         if (FluidFuelItemHelper.getAmount(stack) >= costMb) {
-            // TODO: use IShearable instead
-            if (stack.is(Tags.Items.TOOLS_SHEAR) && interactionTarget instanceof Shearable shearable) {
-                if (interactionTarget.level() instanceof ServerLevel serverLevel && shearable.readyForShearing()) {
-                    shearable.shear(serverLevel, SoundSource.PLAYERS, stack);
-                    interactionTarget.gameEvent(GameEvent.SHEAR, player);
+            if (stack.is(Tags.Items.TOOLS_SHEAR) && interactionTarget instanceof IShearable shearable) {
+                if (shearable.isShearable(player, stack, level, blockPos)) {
+                    if (level instanceof ServerLevel serverLevel) {
+                        shearable.onSheared(player, stack, level, blockPos)
+                                .forEach((drop) -> shearable.spawnShearedDrop(serverLevel, blockPos, drop));
+                        interactionTarget.gameEvent(GameEvent.SHEAR, player);
+                    }
                     return InteractionResult.SUCCESS;
                 } else {
                     return InteractionResult.CONSUME;

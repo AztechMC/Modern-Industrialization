@@ -101,11 +101,9 @@ public class MIDatagenServer {
 
         aggregate.addProvider(MIBlockTagProvider::new);
         aggregate.addProvider(MIFluidTagProvider::new);
-        aggregate.addProvider((output, future) ->
-                new MIItemTagProvider(output, future, runtimeDatagen));
+        aggregate.addProvider((output, future) -> new MIItemTagProvider(output, future, runtimeDatagen));
         aggregate.addProvider(MIPoiTypeTagProvider::new);
-        aggregate.addProvider((output, future) ->
-                new MIVillagerTradesTagProvider(output, registriesWithMiPatch.thenApply(RegistrySetBuilder.PatchedRegistries::full)));
+        aggregate.addProvider((output, future) -> new MIVillagerTradesTagProvider(output, registriesWithMiPatch.thenApply(RegistrySetBuilder.PatchedRegistries::full)));
 
         aggregate.addProvider(MIDataMapProvider::new);
 

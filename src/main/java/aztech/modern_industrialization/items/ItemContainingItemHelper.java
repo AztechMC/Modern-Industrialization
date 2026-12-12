@@ -43,7 +43,7 @@ public interface ItemContainingItemHelper extends ContainerItem<ItemResource> {
         if (clickType == ClickAction.SECONDARY && slot.allowModification(player)) {
             Mutable<ItemStack> ref = new MutableObject<>(slot.getItem());
             boolean result = handleClick(player, stackBarrel, ref);
-            slot.set(ref.getValue());
+            slot.set(ref.get());
             return result;
         } else {
             return false;
@@ -55,7 +55,7 @@ public interface ItemContainingItemHelper extends ContainerItem<ItemResource> {
         if (clickType == ClickAction.SECONDARY && slot.allowModification(player)) {
             Mutable<ItemStack> ref = new MutableObject<>(itemStack);
             boolean result = handleClick(player, stackBarrel, ref);
-            cursorStackReference.set(ref.getValue());
+            cursorStackReference.set(ref.get());
             slot.set(stackBarrel);
             return result;
         } else {

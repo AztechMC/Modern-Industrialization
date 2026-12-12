@@ -69,6 +69,7 @@ import net.minecraft.world.item.ToolMaterial;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.component.TooltipDisplay;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
@@ -83,13 +84,13 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.common.ItemAbility;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.ItemEntityPickupEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.level.BlockDropsEvent;
 import net.neoforged.neoforge.fluids.FluidType;
-import net.neoforged.neoforge.fluids.FluidUtil;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
 import net.neoforged.neoforge.transfer.access.ItemAccess;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
@@ -191,6 +192,20 @@ public class SteamDrillItem
             return ItemHelper.getToolModifiers(5);
         }
         return ItemAttributeModifiers.EMPTY;
+    }
+
+    @Override
+    public boolean canPerformAction(ItemInstance stack, ItemAbility ability) {
+        return this.dynamicCanPerformAction(stack, ability);
+    }
+
+    @Override
+    public InteractionResult useOn(UseOnContext context) {
+        if (canUse(context.getItemInHand())
+                && this.dynamicUseOn(context)) {
+            return InteractionResult.SUCCESS;
+        }
+        return super.useOn(context);
     }
 
     public record Area(BlockPos center, BlockPos corner1, BlockPos corner2) {}
@@ -320,7 +335,7 @@ public class SteamDrillItem
 
     @Override
     public boolean mineBlock(ItemStack stack, Level world, BlockState state, BlockPos pos, LivingEntity miner) {
-        useFuel(stack, miner);
+        consumeFuel(stack, miner);
 
         if (!(miner instanceof ServerPlayer p)) {
             return false;
@@ -340,9 +355,7 @@ public class SteamDrillItem
         totalDrops = new ArrayList<>();
         recursiveMineBlock.set(true);
         try {
-            forEachMineableBlock(world, area, miner, (blockPos, tempState) -> {
-                p.gameMode.destroyBlock(blockPos);
-            });
+            forEachMineableBlock(world, area, miner, (blockPos, tempState) -> p.gameMode.destroyBlock(blockPos));
         } finally {
             recursiveMineBlock.set(false);
         }
@@ -359,7 +372,7 @@ public class SteamDrillItem
             // Ignore canPickup and assume that mods correctly updated the item entity.
             // Let's at least check isRemoved() just in case, but I am not sure if it's needed.
             if (!itemEntity.isRemoved()) {
-                ItemHandlerHelper.giveItemToPlayer(p, itemEntity.getItem());
+                p.getInventory().placeItemBackInInventory(itemEntity.getItem());
             }
         });
         totalDrops = null;
@@ -373,10 +386,11 @@ public class SteamDrillItem
 
     @Override
     public void hurtEnemy(ItemStack stack, LivingEntity target, LivingEntity attacker) {
-        useFuel(stack, attacker);
+        consumeFuel(stack, attacker);
     }
 
-    private void useFuel(ItemStack stack, @Nullable LivingEntity entity) {
+    @Override
+    public void consumeFuel(ItemStack stack, @Nullable LivingEntity entity) {
         if (stack.getOrDefault(MIComponents.WATER, 0) > 0) {
             if (stack.getOrDefault(MIComponents.STEAM_DRILL_FUEL, SteamDrillFuel.EMPTY).burnTicks() == 0) {
                 int burnTicks = consumeFuel(stack, Simulation.ACT);
@@ -522,7 +536,7 @@ public class SteamDrillItem
     @Override
     public boolean handleClick(Player player, ItemStack barrelLike, Mutable<ItemStack> otherStack) {
         // Try to refill water first if it's contained in the other stack
-        if (tryFillWater(player, barrelLike, otherStack.getValue())) {
+        if (tryFillWater(player, barrelLike, otherStack.get())) {
             return true;
         }
 
@@ -530,13 +544,16 @@ public class SteamDrillItem
     }
 
     private boolean tryFillWater(Player player, ItemStack barrelLike, ItemStack fillSource) {
-        var otherStorage = FluidUtil.getFluidHandler(fillSource).orElse(null);
+        if (fillSource.isEmpty()) {
+            return false;
+        }
+        var otherStorage = ItemAccess.forStack(fillSource).getCapability(Capabilities.Fluid.ITEM);
 
         if (otherStorage != null) {
             long totalWater = 0;
-            for (int tank = 0; tank < otherStorage.getTanks(); ++tank) {
-                if (otherStorage.getFluidInTank(tank).getFluid() == Fluids.WATER) {
-                    totalWater += otherStorage.getFluidInTank(tank).getAmount();
+            for (int tank = 0; tank < otherStorage.size(); ++tank) {
+                if (otherStorage.getResource(tank).is(Fluids.WATER)) {
+                    totalWater += otherStorage.getAmountAsLong(tank);
                 }
             }
 
@@ -556,7 +573,7 @@ public class SteamDrillItem
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay tooltipDisplay, Consumer<Component> tooltip, TooltipFlag flag) {
-        var data = (SteamDrillTooltipData) getTooltipImage(stack).get();
+        var data = (SteamDrillTooltipData) getTooltipImage(stack).orElseThrow();
 
         // Water %
         tooltip.accept(MIText.WaterPercent.text(data.waterLevel).setStyle(TextHelper.WATER_TEXT));

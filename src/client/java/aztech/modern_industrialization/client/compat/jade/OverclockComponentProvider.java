@@ -32,7 +32,9 @@ import snownee.jade.api.BlockAccessor;
 import snownee.jade.api.IBlockComponentProvider;
 import snownee.jade.api.ITooltip;
 import snownee.jade.api.config.IPluginConfig;
+import snownee.jade.api.ui.BoxStyle;
 import snownee.jade.api.ui.JadeUI;
+import snownee.jade.api.view.ProgressView;
 
 public class OverclockComponentProvider implements IBlockComponentProvider {
     @Override
@@ -53,16 +55,14 @@ public class OverclockComponentProvider implements IBlockComponentProvider {
 
             double mult = (double) currentEu / baseRecipeEu;
 
-            // TODO 26.1
-//            tooltip.add(JadeUI.progress(
-//                    MIJadeClientPlugin.ratio(efficiencyTicks, maxEfficiencyTicks),
-//                    MIJadeClientPlugin.textAndRatio(
-//                            MIText.Efficiency.text(),
-//                            String.valueOf(efficiencyTicks),
-//                            String.valueOf(maxEfficiencyTicks)),
-//                    JadeUI.progressStyle().color(0xFF61C928, 0xFF438C1C).textColor(-1),
-//                    BoxStyle.nestedBox(),
-//                    true));
+            tooltip.add(JadeUI.progress(new ProgressView(
+                    ProgressView.Part.of(MIJadeClientPlugin.ratio(efficiencyTicks, maxEfficiencyTicks), 0xFF61C928),
+                    MIJadeClientPlugin.textAndRatio(
+                            MIText.Efficiency.text(),
+                            String.valueOf(efficiencyTicks),
+                            String.valueOf(maxEfficiencyTicks)),
+                    JadeUI.progressStyle(),
+                    BoxStyle.nestedBox())));
 
             tooltip.add(JadeUI.text(MIText.EuTOverclocked.text(
                     String.format("%.1f", mult), String.format("%d", currentEu))));

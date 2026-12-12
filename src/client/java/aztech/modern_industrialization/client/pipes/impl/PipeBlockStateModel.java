@@ -24,6 +24,7 @@
 
 package aztech.modern_industrialization.client.pipes.impl;
 
+import aztech.modern_industrialization.MITags;
 import aztech.modern_industrialization.client.pipes.api.PipeRenderer;
 import aztech.modern_industrialization.client.util.ModelHelper;
 import aztech.modern_industrialization.pipes.MIPipes;
@@ -75,7 +76,7 @@ public class PipeBlockStateModel implements DynamicBlockStateModel {
 
         var camouflage = attachment.camouflage();
 
-        if (camouflage == null || MIPipes.transparentCamouflage) {
+        if (camouflage == null || camouflage.is(MITags.TRANSPARENT_PIPE_CAMOUFLAGE) || MIPipes.transparentCamouflage) {
             var cutoutQuads = new QuadCollection.Builder();
             var translucentQuads = new QuadCollection.Builder();
 
@@ -121,17 +122,28 @@ public class PipeBlockStateModel implements DynamicBlockStateModel {
 
         if (camouflage != null) {
             var adjacentCamouflages = EnumSet.noneOf(Direction.class);
-            for (var direction : Direction.values()) {
-                var adjacentModelData = level.getModelData(pos.relative(direction))
-                        .get(PipeBlockEntity.RenderAttachment.KEY);
-                if (adjacentModelData != null && adjacentModelData.camouflage() != null) {
-                    adjacentCamouflages.add(direction);
+            if (camouflage.is(MITags.TRANSPARENT_PIPE_CAMOUFLAGE) || MIPipes.transparentCamouflage) {
+                for (var direction : Direction.values()) {
+                    var adjacentPos = pos.relative(direction);
+                    boolean skip = false;
+                    if (MIPipes.transparentCamouflage) {
+                        var adjacentModelData = level.getModelData(adjacentPos)
+                                .get(PipeBlockEntity.RenderAttachment.KEY);
+                        skip = adjacentModelData != null && adjacentModelData.camouflage() != null;
+                    }
+                    if (!skip) {
+                        var adjacentBlockState = level.getBlockState(adjacentPos);
+                        skip = adjacentBlockState.skipRendering(camouflage, direction.getOpposite());
+                    }
+                    if (skip) {
+                        adjacentCamouflages.add(direction);
+                    }
                 }
             }
 
             var camouflageModel = Minecraft.getInstance().getModelManager().getBlockStateModelSet().get(camouflage);
             var camouflageParts = new ArrayList<BlockStateModelPart>();
-            camouflageModel.collectParts(level, pos, state, random, camouflageParts);
+            camouflageModel.collectParts(level, pos, camouflage, random, camouflageParts);
             for (var basePart : camouflageParts) {
                 var newQuads = new QuadCollection.Builder();
                 for (var direction : aztech.modern_industrialization.client.util.ModelHelper.DIRECTIONS_WITH_NULL) {
@@ -160,7 +172,7 @@ public class PipeBlockStateModel implements DynamicBlockStateModel {
                             var baseInfo = baseQuad.materialInfo();
                             var newMaterialInfo = BakedQuad.MaterialInfo.of(
                                     new Material.Baked(baseInfo.sprite(), false),
-                                    MIPipes.transparentCamouflage ? baseInfo.sprite().transparency() : baseInfo.sprite().transparency().or(Transparency.TRANSLUCENT),
+                                    MIPipes.transparentCamouflage ? baseInfo.sprite().transparency().or(Transparency.TRANSLUCENT) : baseInfo.sprite().transparency(),
                                     -1, baseInfo.shade(), baseInfo.lightEmission(), baseInfo.ambientOcclusion());
                             newQuad = new BakedQuad(
                                     baseQuad.position0(), baseQuad.position1(), baseQuad.position2(), baseQuad.position3(),

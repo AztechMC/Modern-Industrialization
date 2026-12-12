@@ -260,6 +260,9 @@ public class DieselToolItem extends Item implements DynamicToolItem {
 
     @Override
     public ItemEnchantments getAllEnchantments(ItemStack stack, HolderLookup.RegistryLookup<Enchantment> lookup) {
+        if (lookup == null) {
+            return ItemEnchantments.EMPTY;
+        }
         var map = new ItemEnchantments.Mutable(ItemEnchantments.EMPTY);
         if (FluidFuelItemHelper.getAmount(stack) > 0) {
             if (!isFortune(stack)) {

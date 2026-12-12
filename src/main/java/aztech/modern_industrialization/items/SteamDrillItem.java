@@ -471,6 +471,9 @@ public class SteamDrillItem
 
     @Override
     public ItemEnchantments getAllEnchantments(ItemStack stack, HolderLookup.RegistryLookup<Enchantment> lookup) {
+        if (lookup == null) {
+            return ItemEnchantments.EMPTY;
+        }
         var map = new ItemEnchantments.Mutable(ItemEnchantments.EMPTY);
         if (!isNotSilkTouch(stack)) {
             lookup.get(Enchantments.SILK_TOUCH).ifPresent(h -> map.set(h, 1));

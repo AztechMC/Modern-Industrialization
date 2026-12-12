@@ -24,6 +24,7 @@
 
 package aztech.modern_industrialization.machines.components;
 
+import aztech.modern_industrialization.MICommonProxy;
 import aztech.modern_industrialization.MIText;
 import aztech.modern_industrialization.MITooltips;
 import aztech.modern_industrialization.api.datamaps.FluidFuel;
@@ -321,8 +322,7 @@ public class FluidItemConsumerComponent implements MachineComponent.ServerOnly {
             @Override
             public long getEuProduction(Item variant) {
                 // TODO NEO NBT-aware fuels
-                // TODO 21.6
-                int burnTime = 0; //variant.getDefaultInstance().getBurnTime(null);
+                int burnTime = variant.getDefaultInstance().getBurnTime(null, MICommonProxy.INSTANCE.getFuelValues());
                 return burnTime <= 0 ? 0 : burnTime * FuelBurningComponent.EU_PER_BURN_TICK;
             }
 

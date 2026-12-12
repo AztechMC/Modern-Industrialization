@@ -44,7 +44,7 @@ public @interface MIGameTest {
 
     boolean manualOnly() default false;
 
-    long setupTicks() default 0L;
+    int setupTicks() default 0;
 
     int attempts() default 1;
 

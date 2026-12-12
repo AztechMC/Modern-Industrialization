@@ -87,6 +87,7 @@ public class MultiblockTests {
                 .thenExecute(() -> {
                     try (var tx = Transaction.openRoot()) {
                         largeTank.getExposedFluidHandler().insert(FluidResource.of(Fluids.WATER), Integer.MAX_VALUE, tx);
+                        tx.commit();
                     }
                 })
                 .thenIdle(3) // redstone update time

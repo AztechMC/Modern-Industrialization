@@ -55,6 +55,7 @@ import aztech.modern_industrialization.nuclear.FluidNuclearComponent;
 import aztech.modern_industrialization.pipes.MIPipes;
 import aztech.modern_industrialization.resource.GeneratedPathPackResources;
 import aztech.modern_industrialization.stats.PlayerStatisticsData;
+import aztech.modern_industrialization.test.framework.MIGameTests;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -89,7 +90,6 @@ import net.neoforged.neoforge.event.AddPackFindersEvent;
 import net.neoforged.neoforge.event.AnvilUpdateEvent;
 import net.neoforged.neoforge.event.GatherSkippedAttributeTooltipsEvent;
 import net.neoforged.neoforge.event.OnDatapackSyncEvent;
-import net.neoforged.neoforge.event.RegisterGameTestsEvent;
 import net.neoforged.neoforge.event.entity.EntityAttributeModificationEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
@@ -268,10 +268,7 @@ public class MI {
             }
         });
 
-        modBus.addListener(RegisterGameTestsEvent.class, event -> {
-            // TODO 26.1
-//            event.register(MIGameTests.class);
-        });
+        MIGameTests.init(modBus);
 
         FTBQuestsFacade.INSTANCE.init();
 

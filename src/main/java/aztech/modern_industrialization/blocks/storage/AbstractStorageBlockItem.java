@@ -42,6 +42,7 @@ public abstract class AbstractStorageBlockItem<T extends Resource> extends Block
         this.behaviour = block.behavior;
     }
 
+    @SuppressWarnings("deprecation")
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay tooltipDisplay, Consumer<Component> tooltip, TooltipFlag flag) {
         if (!isUnlocked(stack)) {

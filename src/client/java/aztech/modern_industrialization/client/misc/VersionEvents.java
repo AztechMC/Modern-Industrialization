@@ -32,7 +32,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
-import java.net.URL;
+import java.net.URI;
 import java.net.URLConnection;
 import java.text.SimpleDateFormat;
 import java.util.*;
@@ -64,9 +64,9 @@ public class VersionEvents {
 
     @Nullable
     private static Version fetchLatestVersion(boolean isIncludeAlphaVersion) throws Exception {
-        String mcVersion = ModList.get().getModContainerById("minecraft").get().getModInfo().getVersion().toString();
+        String mcVersion = ModList.get().getModContainerById("minecraft").orElseThrow().getModInfo().getVersion().toString();
 
-        URLConnection connection = new URL(url).openConnection();
+        URLConnection connection = new URI(url).toURL().openConnection();
         try (var reader = new BufferedReader(new InputStreamReader(connection.getInputStream()))) {
             JsonObject jo = (JsonObject) JsonParser.parseReader(reader);
 

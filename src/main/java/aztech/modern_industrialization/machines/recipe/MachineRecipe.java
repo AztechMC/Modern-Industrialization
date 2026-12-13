@@ -214,6 +214,7 @@ public class MachineRecipe implements Recipe<RecipeInput> {
             return ingredient.test(otherStack);
         }
 
+        @SuppressWarnings("deprecation")
         public List<Item> getInputItems() {
             return ingredient.items().map(Holder::value).distinct().collect(Collectors.toList());
         }
@@ -242,6 +243,7 @@ public class MachineRecipe implements Recipe<RecipeInput> {
     }
 
     public record ItemOutput(ItemStackTemplate template, float probability) {
+        @SuppressWarnings("deprecation")
         private static final Codec<Holder<Item>> ITEM_NON_AIR_CODEC = BuiltInRegistries.ITEM
                 .holderByNameCodec()
                 .validate(item -> item.is(Items.AIR.builtInRegistryHolder()) ? DataResult.error(() -> "Item must not be minecraft:air") : DataResult.success(item));

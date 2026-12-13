@@ -32,6 +32,7 @@ import io.netty.buffer.Unpooled;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+import net.neoforged.neoforge.network.connection.ConnectionType;
 
 public record MachineComponentSyncPacket(int syncId, int componentIndex, byte[] data) implements BasePacket {
     public static final StreamCodec<ByteBuf, MachineComponentSyncPacket> STREAM_CODEC = StreamCodec.composite(
@@ -49,7 +50,7 @@ public record MachineComponentSyncPacket(int syncId, int componentIndex, byte[] 
 
         if (ctx.getPlayer().containerMenu.containerId == syncId) {
             var screenHandler = (MachineMenuCommon) ctx.getPlayer().containerMenu;
-            var buf = new RegistryFriendlyByteBuf(Unpooled.wrappedBuffer(data), ctx.getPlayer().registryAccess());
+            var buf = new RegistryFriendlyByteBuf(Unpooled.wrappedBuffer(data), ctx.getPlayer().registryAccess(), ConnectionType.OTHER);
             try {
                 screenHandler.readClientComponentSyncData(componentIndex, buf);
             } finally {

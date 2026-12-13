@@ -43,6 +43,7 @@ import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.network.connection.ConnectionType;
 import net.neoforged.neoforge.transfer.access.ItemAccess;
 import net.neoforged.neoforge.transfer.item.PlayerInventoryWrapper;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
@@ -66,7 +67,7 @@ public class MachineMenuServer extends MachineMenuCommon implements MoveRecipeHa
         blockEntity.guiComponents.forEachIndexed((i, component) -> {
             var newData = component.extractData();
             if (!Objects.equals(trackedData.get(i), newData)) {
-                var buf = new RegistryFriendlyByteBuf(Unpooled.buffer(), blockEntity.getLevel().registryAccess());
+                var buf = new RegistryFriendlyByteBuf(Unpooled.buffer(), blockEntity.getLevel().registryAccess(), ConnectionType.OTHER);
                 ((GuiComponentServer.Type<?, Object>) component.getType()).dataCodec().encode(buf, newData);
                 byte[] bytes = new byte[buf.writerIndex()];
                 buf.readBytes(bytes);

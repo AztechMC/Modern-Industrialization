@@ -146,6 +146,7 @@ public class MachineBlockStateModel implements DynamicBlockStateModel {
         parts.add(new SimpleModelWrapper(overlayQuads, true, particleMaterial()));
     }
 
+    @SuppressWarnings("deprecation")
     @Override
     public Material.Baked particleMaterial() {
         return CasingModels.getCasingModel(baseCasing).model().particleMaterial();

@@ -133,6 +133,7 @@ public class ConfigCardItem extends Item {
         }
     }
 
+    @SuppressWarnings("deprecation")
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay tooltipDisplay, Consumer<Component> tooltip, TooltipFlag flag) {
         var savedConfig = stack.get(MIComponents.SAVED_CONFIG);

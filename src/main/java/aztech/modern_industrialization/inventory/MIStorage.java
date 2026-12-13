@@ -101,7 +101,6 @@ public class MIStorage<T, K extends DataComponentHolderResource<T>, S extends Ab
         boolean containsResourceAlready = false;
         int totalInserted = 0;
 
-        outer:
         for (int iter = 0; iter < 2; ++iter) {
             for (S stack : stacks) {
                 if (!filter.test(stack))

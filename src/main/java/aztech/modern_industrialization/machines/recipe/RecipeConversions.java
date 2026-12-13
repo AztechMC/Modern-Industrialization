@@ -41,9 +41,9 @@ import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.SmeltingRecipe;
 import net.minecraft.world.item.crafting.StonecutterRecipe;
 import net.minecraft.world.level.ItemLike;
-import net.minecraft.world.level.block.ComposterBlock;
 import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.fluids.crafting.FluidIngredient;
+import net.neoforged.neoforge.registries.datamaps.builtin.Compostable;
 import org.jspecify.annotations.Nullable;
 
 public class RecipeConversions {
@@ -89,24 +89,24 @@ public class RecipeConversions {
     }
 
     @Nullable
-    public static RecipeHolder<MachineRecipe> ofCompostable(ItemLike compostable) {
+    public static RecipeHolder<MachineRecipe> ofCompostable(ItemLike item, Compostable compostable) {
         if (!MIServerConfig.INSTANCE.compostableToPlantOil.getAsBoolean()) {
             return null;
         }
 
-        if (compostable == null || compostable.asItem() == null) {
+        if (item == null || item.asItem() == null) {
             return null; // apparently bad mods do this
         }
 
-        float probability = ComposterBlock.COMPOSTABLES.getOrDefault(compostable.asItem(), 0.0F);
+        float probability = compostable.chance();
         if (probability > 0.0F) {
-            Identifier id = MI.id("/" + BuiltInRegistries.ITEM.getKey(compostable.asItem()).getPath() + "_to_plant_oil");
+            Identifier id = MI.id("/" + BuiltInRegistries.ITEM.getKey(item.asItem()).getPath() + "_to_plant_oil");
             MachineRecipe plantOil = new MachineRecipe(MIMachineRecipeTypes.CENTRIFUGE);
             plantOil.eu = 8;
             plantOil.duration = 200;
 
             plantOil.itemInputs = List.of(new MachineRecipe.ItemInput(
-                    Ingredient.of(compostable),
+                    Ingredient.of(item),
                     1,
                     1.0f));
 

@@ -51,6 +51,7 @@ public class GuideBookItem extends Item {
         return InteractionResult.CONSUME;
     }
 
+    @SuppressWarnings("deprecation")
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay tooltipDisplay, Consumer<Component> tooltip, TooltipFlag flag) {
         tooltip.accept(MIText.BookSubtitle.text().setStyle(TextHelper.GRAY_TEXT));

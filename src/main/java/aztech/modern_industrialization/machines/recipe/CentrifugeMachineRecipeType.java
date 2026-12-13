@@ -25,10 +25,11 @@
 package aztech.modern_industrialization.machines.recipe;
 
 import java.util.List;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.ComposterBlock;
+import net.neoforged.neoforge.registries.datamaps.builtin.NeoForgeDataMaps;
 
 public class CentrifugeMachineRecipeType extends ProxyableMachineRecipeType {
     public CentrifugeMachineRecipeType(Identifier id) {
@@ -39,8 +40,10 @@ public class CentrifugeMachineRecipeType extends ProxyableMachineRecipeType {
     protected void fillRecipeList(Level world, List<RecipeHolder<MachineRecipe>> recipeList) {
         recipeList.addAll(getManagerRecipes(world));
 
-        for (var itemCompostable : ComposterBlock.COMPOSTABLES.keySet()) {
-            var recipe = RecipeConversions.ofCompostable(itemCompostable);
+        for (var entry : BuiltInRegistries.ITEM.getDataMap(NeoForgeDataMaps.COMPOSTABLES).entrySet()) {
+            var item = BuiltInRegistries.ITEM.getValue(entry.getKey());
+            var compostable = entry.getValue();
+            var recipe = RecipeConversions.ofCompostable(item, compostable);
             if (recipe != null) {
                 recipeList.add(recipe);
             }

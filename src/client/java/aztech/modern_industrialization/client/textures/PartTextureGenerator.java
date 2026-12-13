@@ -26,6 +26,7 @@ package aztech.modern_industrialization.client.textures;
 
 import static aztech.modern_industrialization.materials.property.MaterialProperty.SET;
 
+import aztech.modern_industrialization.MI;
 import aztech.modern_industrialization.client.textures.coloramp.Coloramp;
 import aztech.modern_industrialization.client.textures.coloramp.DepletedColoramp;
 import aztech.modern_industrialization.client.textures.coloramp.HotIngotColoramp;
@@ -49,7 +50,7 @@ class PartTextureGenerator {
         try {
             gen.build(part);
         } catch (IOException e) {
-            e.printStackTrace();
+            MI.LOGGER.error("Failed to build part {} {}", material.name, part.key().key, e);
         }
     }
 

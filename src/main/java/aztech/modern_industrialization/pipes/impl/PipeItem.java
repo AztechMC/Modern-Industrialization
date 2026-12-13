@@ -83,7 +83,7 @@ public class PipeItem extends Item {
             }
             // play placing sound
             BlockState newState = world.getBlockState(placingPos);
-            SoundType group = newState.getSoundType();
+            SoundType group = newState.getSoundType(context.getLevel(), context.getClickedPos(), context.getPlayer());
             world.playSound(player, placingPos, group.getPlaceSound(), SoundSource.BLOCKS, (group.getVolume() + 1.0F) / 2.0F,
                     group.getPitch() * 0.8F);
 
@@ -102,7 +102,7 @@ public class PipeItem extends Item {
                     world.updateNeighborsAt(placingPos, Blocks.AIR);
                     // play placing sound
                     BlockState newState = world.getBlockState(placingPos);
-                    SoundType group = newState.getSoundType();
+                    SoundType group = newState.getSoundType(context.getLevel(), context.getClickedPos(), context.getPlayer());
                     world.playSound(context.getPlayer(), placingPos, group.getPlaceSound(), SoundSource.BLOCKS, (group.getVolume() + 1.0F) / 2.0F,
                             group.getPitch() * 0.8F);
                     return InteractionResult.SUCCESS;

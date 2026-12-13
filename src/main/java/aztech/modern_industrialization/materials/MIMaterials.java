@@ -276,10 +276,10 @@ public class MIMaterials {
                         .addParts(ORE.of(UniformInt.of(2, 5), MaterialOreSet.QUARTZ))
                         .addMaterialItemParts(MaterialItemPart.external(GEM, "minecraft:quartz")).addRecipes(StandardRecipes::apply)
                         .cancelRecipes("macerator/ore_to_crushed")
-                        .addRecipes(context -> {
-                            new MIRecipeBuilder(context, MIMachineRecipeTypes.COMPRESSOR, "quartz")
-                                    .addTaggedPartInput(DUST, 1).itemOut(Items.QUARTZ, 1);
-                        })
+                        .addRecipes(context ->
+                                new MIRecipeBuilder(context, MIMachineRecipeTypes.COMPRESSOR, "quartz")
+                                        .addTaggedPartInput(DUST, 1)
+                                        .itemOut(Items.QUARTZ, 1))
                 );
 
         BRICK = MaterialRegistry.addMaterial(new MaterialBuilder("Brick", "brick")
@@ -308,9 +308,10 @@ public class MIMaterials {
                         .addParts(DUST)
                         .addMaterialItemParts(MaterialItemPart.simpleItem(GEM, "Coke", "coke"))
                         .addParts(BLOCK.of(MaterialBlockSet.COAL))
-                        .addRecipes(context -> {
-                            new MIRecipeBuilder(context, MIMachineRecipeTypes.COMPRESSOR, "dust").addTaggedPartInput(DUST, 1).addPartOutput(GEM, 1);
-                        })
+                        .addRecipes(context ->
+                                new MIRecipeBuilder(context, MIMachineRecipeTypes.COMPRESSOR, "dust")
+                                        .addTaggedPartInput(DUST, 1)
+                                        .addPartOutput(GEM, 1))
                         .addRecipes(StandardRecipes::apply));
 
         BRONZE = MaterialRegistry.addMaterial(

@@ -36,6 +36,7 @@ public record FluidFuel(int euPerMb) {
                             ExtraCodecs.POSITIVE_INT.fieldOf("eu_per_mb").forGetter(FluidFuel::euPerMb))
                     .apply(instance, FluidFuel::new));
 
+    @SuppressWarnings("deprecation")
     public static int getEu(Fluid fluid) {
         var data = fluid.builtInRegistryHolder().getData(MIDataMaps.FLUID_FUELS);
         return data == null ? 0 : data.euPerMb();

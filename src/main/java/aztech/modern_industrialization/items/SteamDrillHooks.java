@@ -72,12 +72,12 @@ public final class SteamDrillHooks {
 
             if (destroyProgress > 1e-9) {
                 foundAny.setTrue();
-                minProgress.setValue(Math.min(minProgress.getValue(), destroyProgress));
+                minProgress.setValue(Math.min(minProgress.get().floatValue(), destroyProgress));
             }
         });
 
         if (foundAny.isTrue()) {
-            cir.setReturnValue(minProgress.getValue());
+            cir.setReturnValue(minProgress.get().floatValue());
             cir.cancel();
         }
     }

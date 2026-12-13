@@ -236,7 +236,7 @@ public class MITooltips {
     public static final TooltipAttachment BATTERIES = TooltipAttachment.of(
             (context, itemStack, item) -> {
                 if (PortableStorageUnit.CAPACITY_PER_BATTERY.containsKey(item)) {
-                    var capacity = PortableStorageUnit.CAPACITY_PER_BATTERY.get(itemStack.getItem());
+                    var capacity = PortableStorageUnit.CAPACITY_PER_BATTERY.getLong(itemStack.getItem());
                     return Optional.of(new Line(MIText.BatteryInStorageUnit).arg(capacity, EU_PARSER).build());
                 } else {
                     return Optional.empty();

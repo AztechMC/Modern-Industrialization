@@ -40,7 +40,7 @@ public class UpgradeComponent implements MachineComponent.ServerOnly, DropableCo
     private ItemStack itemStack = ItemStack.EMPTY;
 
     public static long getExtraEu(ItemLike item) {
-        var data = item.asItem().builtInRegistryHolder().getData(MIDataMaps.MACHINE_UPGRADES);
+        var data = item.asItem().getDefaultInstance().getData(MIDataMaps.MACHINE_UPGRADES);
         return data == null ? 0 : data.extraMaxEu();
     }
 

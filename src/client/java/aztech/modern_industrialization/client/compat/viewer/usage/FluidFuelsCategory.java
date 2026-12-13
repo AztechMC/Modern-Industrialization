@@ -55,6 +55,7 @@ public class FluidFuelsCategory extends ViewerCategory<Fluid> {
         consumer.accept(MIItem.DIESEL_JETPACK, MIItem.DIESEL_CHAINSAW, MIItem.DIESEL_MINING_DRILL);
     }
 
+    @SuppressWarnings("deprecation")
     @Override
     public void buildRecipes(RecipeMap recipeMap, RegistryAccess registryAccess, Consumer<Fluid> consumer) {
         for (var fluid : registryAccess.lookupOrThrow(Registries.FLUID)) {

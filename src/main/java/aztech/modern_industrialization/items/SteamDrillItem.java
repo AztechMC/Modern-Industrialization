@@ -571,6 +571,7 @@ public class SteamDrillItem
         return true;
     }
 
+    @SuppressWarnings("deprecation")
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay tooltipDisplay, Consumer<Component> tooltip, TooltipFlag flag) {
         var data = (SteamDrillTooltipData) getTooltipImage(stack).orElseThrow();

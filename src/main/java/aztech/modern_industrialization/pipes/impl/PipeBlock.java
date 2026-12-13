@@ -180,7 +180,7 @@ public class PipeBlock extends Block implements EntityBlock, SimpleWaterloggedBl
             return false;
         }
 
-        SoundType group = pipe.getBlockState().getSoundType();
+        SoundType group = pipe.getBlockState().getSoundType(player.level(), hit.getBlockPos(), player);
         var blockPos = pipe.getBlockPos();
         var world = pipe.getLevel();
         Vec3 hitPos = hit.getLocation();

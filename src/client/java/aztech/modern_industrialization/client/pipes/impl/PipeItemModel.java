@@ -49,6 +49,7 @@ import org.joml.Vector3fc;
 import org.jspecify.annotations.Nullable;
 
 public record PipeItemModel(ItemTransforms transforms, PipeBlockStateModel blockModel) implements ItemModel {
+    @SuppressWarnings("deprecation")
     @Override
     public void update(ItemStackRenderState output, ItemStack item, ItemModelResolver resolver, ItemDisplayContext displayContext, @Nullable ClientLevel level, @Nullable ItemOwner owner, int seed) {
         if (item.getItem() instanceof PipeItem pipe) {

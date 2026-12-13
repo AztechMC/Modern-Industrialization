@@ -49,6 +49,7 @@ import org.joml.Matrix4fc;
 import org.jspecify.annotations.Nullable;
 
 public record MachineItemModel(ItemTransforms transforms, Matrix4fc transformation, Block machine) implements ItemModel {
+    @SuppressWarnings("deprecation")
     @Override
     public void update(ItemStackRenderState output, ItemStack item, ItemModelResolver resolver, ItemDisplayContext displayContext, @Nullable ClientLevel level, @Nullable ItemOwner owner, int seed) {
         output.appendModelIdentityElement(machine);

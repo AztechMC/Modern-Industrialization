@@ -191,6 +191,7 @@ public class RenderHelper {
         drawFluidInGui(guiGraphics, fluid, x0, y0, 16, 1);
     }
 
+    @SuppressWarnings("deprecation")
     public static void drawFluidInGui(GuiGraphicsExtractor guiGraphics, FluidResource fluid, int x0, int y0, int scale, float fractionUp) {
         TextureAtlasSprite sprite = getFluidSprite(fluid);
         int color = getFluidColor(fluid);

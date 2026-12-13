@@ -66,6 +66,7 @@ public record UseBlockModelBakedModel(BlockState targetState,
         return stateModel.get().particleMaterial(level, pos, state);
     }
 
+    @SuppressWarnings("deprecation")
     @Override
     public Material.Baked particleMaterial() {
         return stateModel.get().particleMaterial();

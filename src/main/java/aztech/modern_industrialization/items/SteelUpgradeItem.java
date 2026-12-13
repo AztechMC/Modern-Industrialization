@@ -109,7 +109,7 @@ public class SteelUpgradeItem extends Item {
         var pos = context.getClickedPos();
         // Play some sound as well ;)
         context.getLevel().playSound(context.getPlayer(), pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
-                newState.getSoundType().getPlaceSound(), SoundSource.BLOCKS);
+                newState.getSoundType(context.getLevel(), context.getClickedPos(), context.getPlayer()).getPlaceSound(), SoundSource.BLOCKS);
 
         if (context.getPlayer() == null || !context.getPlayer().getAbilities().instabuild) {
             context.getItemInHand().shrink(1);

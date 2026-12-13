@@ -47,8 +47,12 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceProvider;
 import net.minecraft.util.Util;
 import org.jspecify.annotations.Nullable;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public final class MITextures {
+    private static final Logger LOGGER = LoggerFactory.getLogger(MITextures.class);
+
     public static CompletableFuture<?> offerTextures(BiConsumer<NativeImage, String> textureWriter, BiConsumer<JsonElement, String> mcMetaWriter,
             ResourceProvider manager) {
         TextureManager mtm = new TextureManager(manager, textureWriter, mcMetaWriter);
@@ -66,7 +70,7 @@ public final class MITextures {
             var meanRgb = material.get(MaterialProperty.MEAN_RGB);
 
             if (meanRgb == 0) {
-                MI.LOGGER.error("Missing mean RGB for material {}", material.name);
+                LOGGER.error("Missing mean RGB for material {}", material.name);
                 continue;
             }
 
@@ -106,7 +110,7 @@ public final class MITextures {
                     // Do second phase work
                     return mtm.doEndWork();
                 }, Util.backgroundExecutor())
-                .thenRun(() -> MI.LOGGER.info("I used the png to destroy the png."));
+                .thenRun(() -> LOGGER.info("I used the png to destroy the png."));
     }
 
     private static String getTemplate(String materialSet, String part, String suffix) {
@@ -119,7 +123,7 @@ public final class MITextures {
      * Colorize layer if necessary.
      */
     private static void colorizeLayer(NativeImage image, String layer, Coloramp coloramp) {
-        if (layer.equals("")) {
+        if (layer.isEmpty()) {
             TextureHelper.colorize(image, coloramp);
         }
     }
@@ -151,8 +155,9 @@ public final class MITextures {
     }
 
     public static void logTextureGenerationError(Throwable throwable, String path, String materialSet, String part) {
-        MI.LOGGER.warn(
-                String.format("Failed to generate item part texture for path %s, material set %s, partTemplate %s", path, materialSet, part),
+        LOGGER.warn(
+                "Failed to generate item part texture for path {}, material set {}, partTemplate {}",
+                path, materialSet, part,
                 throwable);
     }
 
@@ -217,7 +222,7 @@ public final class MITextures {
                 String s = String.format("modern_industrialization:textures/block/casings/%s/%s.png", casing, side);
                 tm.addTexture(s, TextureHelper.copy(texture));
             } catch (IOException e) {
-                e.printStackTrace();
+                LOGGER.error("Failed to generate casing texture {}", casing, e);
             }
         }
     }
@@ -264,7 +269,7 @@ public final class MITextures {
             }
             tm.addTexture(String.format("modern_industrialization:textures/item/%s_bucket.png", fluid.path()), bucket_image);
         } catch (IOException e) {
-            e.printStackTrace();
+            LOGGER.error("Failed to generate bucket texture {}", bucket, e);
         }
 
         // Flowing Textures
@@ -279,7 +284,7 @@ public final class MITextures {
             tm.addMcMeta(String.format("modern_industrialization:textures/fluid/%s_still.png.mcmeta", fluid.path()), fluid.fluidTexture.mcMetaInfo);
 
         } catch (IOException e) {
-            e.printStackTrace();
+            LOGGER.error("Failed to generate fluid texture {}", pathFluid, e);
         }
     }
 }

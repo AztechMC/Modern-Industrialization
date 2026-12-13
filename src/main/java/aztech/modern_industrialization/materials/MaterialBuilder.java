@@ -120,7 +120,7 @@ public final class MaterialBuilder {
         return this;
     }
 
-    public final Material build(RegisteringEvent... events) {
+    public Material build(RegisteringEvent... events) {
         var context = new PartContext();
 
         for (MaterialItemPart part : partsMap.values()) {

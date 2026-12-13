@@ -46,6 +46,7 @@ public class MIRenderTypes {
         return MACHINE_WRENCH_OVERLAY;
     }
 
+    @SuppressWarnings("deprecation")
     public static RenderType cutoutHighlight() {
         if (CUTOUT_HIGHLIGHT == null) {
             CUTOUT_HIGHLIGHT = RenderType.create("cutout_highlight",
@@ -58,6 +59,7 @@ public class MIRenderTypes {
         return CUTOUT_HIGHLIGHT;
     }
 
+    @SuppressWarnings("deprecation")
     public static RenderType translucentHighlight() {
         if (TRANSLUCENT_HIGHLIGHT == null) {
             TRANSLUCENT_HIGHLIGHT = RenderType.create("translucent_highlight",

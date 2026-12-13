@@ -139,6 +139,7 @@ public record TexturesProvider(PackOutput packOutput, boolean runtimeDatagen) im
         }
     }
 
+    @SuppressWarnings("deprecation")
     private void writeTexture(CachedOutput cache, NativeImage image, String textureId) {
         try {
             var path = packOutput.getOutputFolder().resolve("assets").resolve(textureId.replace(':', '/'));

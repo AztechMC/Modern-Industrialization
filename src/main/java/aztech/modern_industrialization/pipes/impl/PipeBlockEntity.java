@@ -26,6 +26,7 @@ package aztech.modern_industrialization.pipes.impl;
 
 import static net.minecraft.core.Direction.NORTH;
 
+import aztech.modern_industrialization.MI;
 import aztech.modern_industrialization.MIItem;
 import aztech.modern_industrialization.MITags;
 import aztech.modern_industrialization.MIText;
@@ -116,7 +117,7 @@ public class PipeBlockEntity extends FastBlockEntity implements PipeScreenHandle
     boolean stateReplaced = false;
 
     public void loadPipes() {
-        if (level.isClientSide() || unloadedPipes.size() == 0)
+        if (level.isClientSide() || unloadedPipes.isEmpty())
             return;
 
         for (Tuple<PipeNetworkType, PipeNetworkNode> unloaded : unloadedPipes) {
@@ -279,7 +280,7 @@ public class PipeBlockEntity extends FastBlockEntity implements PipeScreenHandle
 
             // Play a cool sound
             if (newCamouflage == null) {
-                var group = camouflage.getSoundType();
+                var group = camouflage.getSoundType(level, worldPosition, null);
                 var sound = group.getBreakSound();
                 level.playSound(null, worldPosition, sound, SoundSource.BLOCKS, (group.getVolume() + 1.0F) / 4.0F, group.getPitch() * 0.8F);
             }
@@ -295,7 +296,7 @@ public class PipeBlockEntity extends FastBlockEntity implements PipeScreenHandle
 
         if (newCamouflage != null) {
             // Play a cool sound
-            var group = newCamouflage.getSoundType();
+            var group = newCamouflage.getSoundType(level, worldPosition, null);
             var sound = group.getPlaceSound();
             level.playSound(null, worldPosition, sound, SoundSource.BLOCKS, (group.getVolume() + 1.0F) / 4.0F, group.getPitch() * 0.8F);
 
@@ -688,8 +689,7 @@ public class PipeBlockEntity extends FastBlockEntity implements PipeScreenHandle
             if (Shapes.joinIsNotEmpty(shapes[0], shapes[1], BooleanOp.AND) || Shapes.joinIsNotEmpty(shapes[0], shapes[2], BooleanOp.AND)
                     || Shapes.joinIsNotEmpty(shapes[1], shapes[2], BooleanOp.AND)) {
                 // Print mask for intersecting configuration
-                System.out.println("Intersecting configuration: " + Integer.toBinaryString(mask));
-                intersectingConfigurations++;
+                MI.LOGGER.info("Intersecting configuration: {}", Integer.toBinaryString(mask));
                 return;
             } else {
                 nonIntersectingConfigurations++;

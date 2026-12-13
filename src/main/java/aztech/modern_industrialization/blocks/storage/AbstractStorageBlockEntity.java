@@ -291,6 +291,7 @@ public abstract class AbstractStorageBlockEntity<T extends Resource> extends Fas
                 isLocked));
     }
 
+    @SuppressWarnings("deprecation")
     @Override
     public void removeComponentsFromTag(ValueOutput output) {
         super.removeComponentsFromTag(output);

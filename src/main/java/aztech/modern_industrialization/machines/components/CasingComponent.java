@@ -140,7 +140,7 @@ public class CasingComponent implements MachineComponent, DropableComponent {
         // Look for corresponding block
         BuiltInRegistries.BLOCK.getOptional(blockKey).ifPresent(block -> {
             var casingState = block.defaultBlockState();
-            var group = casingState.getSoundType();
+            var group = casingState.getSoundType(be.getLevel(), be.getBlockPos(), null);
             var sound = group.getBreakSound();
             be.getLevel().playSound(null, be.getBlockPos(), sound, SoundSource.BLOCKS, (group.getVolume() + 1.0F) / 4.0F, group.getPitch() * 0.8F);
         });

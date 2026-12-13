@@ -159,6 +159,7 @@ public final class TranslationProvider implements DataProvider {
         customJsonSave(cache, GSON.toJsonTree(translationPairs), packOutput.getOutputFolder().resolve(OUTPUT_PATH));
     }
 
+    @SuppressWarnings("deprecation")
     private void customJsonSave(CachedOutput cache, JsonElement jsonElement, Path path) throws IOException {
         String sortedJson = GSON.toJson(jsonElement);
         String prettyPrinted = sortedJson.replace("\\u0027", "'");

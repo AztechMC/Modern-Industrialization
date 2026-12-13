@@ -37,6 +37,7 @@ public class QuadCube {
     private final SpriteId spriteLocation;
     private BakedQuad @Nullable [] quads;
 
+    @SuppressWarnings("deprecation")
     public QuadCube(Identifier spriteLocation) {
         this.spriteLocation = new SpriteId(TextureAtlas.LOCATION_BLOCKS, spriteLocation);
     }

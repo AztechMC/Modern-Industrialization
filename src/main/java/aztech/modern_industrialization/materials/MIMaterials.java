@@ -48,7 +48,11 @@ import aztech.modern_industrialization.nuclear.NeutronBehaviour;
 import aztech.modern_industrialization.nuclear.NuclearAbsorbable;
 import aztech.modern_industrialization.nuclear.NuclearConstant;
 import aztech.modern_industrialization.nuclear.NuclearOrder;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.valueproviders.UniformInt;
+import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.common.Tags;
 
 // @formatter:off
@@ -172,7 +176,9 @@ public class MIMaterials {
         res.addRecipes(SmeltingRecipes::apply, StandardRecipes::apply);
 
         if (compressor) {
-            res.addRecipes(context -> new MIRecipeBuilder(context, MIMachineRecipeTypes.COMPRESSOR, n).addTaggedPartInput(DUST, 1).itemOut("minecraft:" + gemPath, 1));
+            res.addRecipes(context -> new MIRecipeBuilder(context, MIMachineRecipeTypes.COMPRESSOR, n)
+                    .addTaggedPartInput(DUST, 1)
+                    .itemOut(context.items().getOrThrow(ResourceKey.create(Registries.ITEM, Identifier.withDefaultNamespace(gemPath))).value(), 1));
         }
         return res;
     }
@@ -272,7 +278,7 @@ public class MIMaterials {
                         .cancelRecipes("macerator/ore_to_crushed")
                         .addRecipes(context -> {
                             new MIRecipeBuilder(context, MIMachineRecipeTypes.COMPRESSOR, "quartz")
-                                    .addTaggedPartInput(DUST, 1).itemOut("minecraft:quartz", 1);
+                                    .addTaggedPartInput(DUST, 1).itemOut(Items.QUARTZ, 1);
                         })
                 );
 

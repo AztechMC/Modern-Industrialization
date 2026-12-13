@@ -1,6 +1,7 @@
 {
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
+  "group": "modern_industrialization:waxing",
   "ingredients": [
     "minecraft:weathered_copper",
     "modern_industrialization:wax"

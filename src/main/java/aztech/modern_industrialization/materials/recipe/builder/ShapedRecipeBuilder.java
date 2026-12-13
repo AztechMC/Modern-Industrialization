@@ -125,7 +125,7 @@ public class ShapedRecipeBuilder implements MaterialRecipeBuilder {
 
     public ShapedRecipeBuilder exportToMachine(MachineRecipeType machine, int eu, int duration, int division) {
         if (!canceled) {
-            new MIRecipeBuilder(context, id, MIRecipeJson.fromShaped(machine, eu, duration, division, result, pattern, inputs));
+            new MIRecipeBuilder(context, id, MIRecipeJson.fromShaped(context.fluids(), context.items(), machine, eu, duration, division, result, pattern, inputs));
         }
 
         return this;

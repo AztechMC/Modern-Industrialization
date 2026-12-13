@@ -29,9 +29,7 @@ import aztech.modern_industrialization.machines.init.MIMachineRecipeTypes;
 import java.util.Map;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStackTemplate;
@@ -62,19 +60,6 @@ public class MIRecipeJson<T extends MIRecipeJson<?>> {
         recipe.fluidInputs.addAll(otherWithSameData.recipe.fluidInputs);
         recipe.itemOutputs.addAll(otherWithSameData.recipe.itemOutputs);
         recipe.fluidOutputs.addAll(otherWithSameData.recipe.fluidOutputs);
-    }
-
-    @Deprecated(forRemoval = true)
-    public T itemIn(String id, int amount) {
-        return itemIn(id, amount, 1);
-    }
-
-    @Deprecated(forRemoval = true)
-    public T itemIn(String id, int amount, float probability) {
-        if (id.startsWith("#")) {
-            return itemIn(TagKey.create(Registries.ITEM, Identifier.parse(id.substring(1))), amount, probability);
-        }
-        return itemIn(Ingredient.of(BuiltInRegistries.ITEM.getValueOrThrow(ResourceKey.create(Registries.ITEM, Identifier.parse(id)))), amount, probability);
     }
 
     public T itemIn(ItemLike item) {
@@ -114,16 +99,6 @@ public class MIRecipeJson<T extends MIRecipeJson<?>> {
         return (T) this;
     }
 
-    @Deprecated(forRemoval = true)
-    public T itemOut(String itemId, int amount) {
-        return itemOut(itemId, amount, 1);
-    }
-
-    @Deprecated(forRemoval = true)
-    public T itemOut(String itemId, int amount, float probability) {
-        return itemOut(BuiltInRegistries.ITEM.getValueOrThrow(ResourceKey.create(Registries.ITEM, Identifier.parse(itemId))), amount, probability);
-    }
-
     public T itemOut(ItemLike item) {
         return itemOut(item, 1);
     }
@@ -139,16 +114,6 @@ public class MIRecipeJson<T extends MIRecipeJson<?>> {
     public T itemOut(ItemStackTemplate output, float probability) {
         recipe.itemOutputs.add(new MachineRecipe.ItemOutput(output, probability));
         return (T) this;
-    }
-
-    @Deprecated(forRemoval = true)
-    public T fluidIn(String fluid, int amount) {
-        return fluidIn(fluid, amount, 1);
-    }
-
-    @Deprecated(forRemoval = true)
-    public T fluidIn(String fluid, int amount, float probability) {
-        return fluidIn(BuiltInRegistries.FLUID.getValue(Identifier.parse(fluid)), amount, probability);
     }
 
     public T fluidIn(FluidLike fluid, int amount) {
@@ -184,22 +149,12 @@ public class MIRecipeJson<T extends MIRecipeJson<?>> {
         return (T) this;
     }
 
-    @Deprecated(forRemoval = true)
-    public T fluidOut(String fluid, int amount) {
-        return fluidOut(fluid, amount, 1);
-    }
-
     public T fluidOut(FluidLike fluid, int amount) {
         return fluidOut(fluid.asFluid(), amount);
     }
 
     public T fluidOut(FluidLike fluid, int amount, float probability) {
         return fluidOut(fluid.asFluid(), amount);
-    }
-
-    @Deprecated(forRemoval = true)
-    public T fluidOut(String fluid, int amount, float probability) {
-        return fluidOut(BuiltInRegistries.FLUID.getValue(Identifier.parse(fluid)), amount, probability);
     }
 
     public T fluidOut(Fluid fluid, int amount) {
@@ -215,16 +170,23 @@ public class MIRecipeJson<T extends MIRecipeJson<?>> {
         return (T) this;
     }
 
-    public static MIRecipeJson<?> assemblerFromShaped(ShapedRecipe recipe) {
+    public static MIRecipeJson<?> assemblerFromShaped(
+            HolderGetter<Fluid> fluids,
+            HolderGetter<Item> items,
+            ShapedRecipe recipe) {
         return fromShaped(
+                fluids,
+                items,
                 MIMachineRecipeTypes.ASSEMBLER,
                 8, 200, 1,
                 recipe.result,
-                recipe.pattern.data.get().pattern().toArray(String[]::new),
+                recipe.pattern.data.orElseThrow().pattern().toArray(String[]::new),
                 recipe.pattern.data.get().key());
     }
 
     public static MIRecipeJson<?> fromShaped(
+            HolderGetter<Fluid> fluids,
+            HolderGetter<Item> items,
             MachineRecipeType machine,
             int eu, int duration, int division,
             ItemStackTemplate result,
@@ -234,7 +196,7 @@ public class MIRecipeJson<T extends MIRecipeJson<?>> {
             throw new IllegalArgumentException("Output must be divisible by division");
         }
 
-        MIRecipeJson<?> assemblerJson = new MIRecipeJson<>(null, null, machine, eu, duration).itemOut(result.item().value(), result.count() / division);
+        MIRecipeJson<?> assemblerJson = new MIRecipeJson<>(fluids, items, machine, eu, duration).itemOut(result.item().value(), result.count() / division);
         for (Map.Entry<Character, Ingredient> entry : key.entrySet()) {
             int count = 0;
             for (String row : pattern) {

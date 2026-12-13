@@ -220,11 +220,6 @@ public class MachineRecipe implements Recipe<RecipeInput> {
     }
 
     public record FluidInput(FluidIngredient fluid, int amount, float probability) {
-        @Deprecated(forRemoval = true)
-        public FluidInput(Fluid fluid, int amount, float probability) {
-            this(FluidIngredient.of(fluid), amount, probability);
-        }
-
         public static final Codec<FluidInput> CODEC = RecordCodecBuilder.create(
                 g -> g.group(
                         FluidIngredient.CODEC.fieldOf("ingredient").forGetter(FluidInput::fluid),

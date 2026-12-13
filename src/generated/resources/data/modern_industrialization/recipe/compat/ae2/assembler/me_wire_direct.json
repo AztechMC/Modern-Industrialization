@@ -9,16 +9,16 @@
   "eu": 8,
   "item_inputs": [
     {
-      "amount": 4,
-      "ingredient": "ae2:quartz_fiber"
-    },
-    {
       "amount": 2,
       "ingredient": "modern_industrialization:bronze_curved_plate"
     },
     {
       "amount": 2,
       "ingredient": "#ae2:glass_cable"
+    },
+    {
+      "amount": 4,
+      "ingredient": "ae2:quartz_fiber"
     }
   ],
   "item_outputs": [

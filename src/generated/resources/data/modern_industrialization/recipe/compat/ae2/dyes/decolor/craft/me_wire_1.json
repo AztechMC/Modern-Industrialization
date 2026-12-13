@@ -6,6 +6,7 @@
   ],
   "type": "minecraft:crafting_shaped",
   "category": "misc",
+  "group": "modern_industrialization:dye_me_wires",
   "key": {
     "b": "minecraft:water_bucket",
     "p": "#modern_industrialization:me_wires"

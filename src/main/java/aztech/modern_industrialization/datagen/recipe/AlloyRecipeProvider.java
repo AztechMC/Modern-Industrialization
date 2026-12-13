@@ -41,24 +41,24 @@ public class AlloyRecipeProvider extends BaseRecipeProvider {
 
     @Override
     protected void buildRecipes() {
-        new AlloyBuilder("bronze").addIngredient("tin", 1).addIngredient("copper", 3).Build(output);
-        new AlloyBuilder("battery_alloy").addIngredient("lead", 1).addIngredient("antimony", 1).Build(output);
-        new AlloyBuilder("cupronickel").addIngredient("copper", 1).addIngredient("nickel", 1).Build(output);
-        new AlloyBuilder("invar").addIngredient("iron", 2).addIngredient("nickel", 1).Build(output);
-        new AlloyBuilder("electrum").addIngredient("gold", 1).addIngredient("silver", 1).Build(output);
+        new AlloyBuilder("bronze").addIngredient("tin", 1).addIngredient("copper", 3).build(output);
+        new AlloyBuilder("battery_alloy").addIngredient("lead", 1).addIngredient("antimony", 1).build(output);
+        new AlloyBuilder("cupronickel").addIngredient("copper", 1).addIngredient("nickel", 1).build(output);
+        new AlloyBuilder("invar").addIngredient("iron", 2).addIngredient("nickel", 1).build(output);
+        new AlloyBuilder("electrum").addIngredient("gold", 1).addIngredient("silver", 1).build(output);
         new AlloyBuilder("stainless_steel").addIngredient("iron", 6).addIngredient("chromium", 1).addIngredient("nickel", 1)
-                .addIngredient("manganese", 1).Build(output);
-        new AlloyBuilder("kanthal").addIngredient("stainless_steel", 1).addIngredient("chromium", 1).addIngredient("aluminum", 1).Build(output);
-        new AlloyBuilder("soldering_alloy").addIngredient("tin", 1).addIngredient("lead", 1).Build(output);
+                .addIngredient("manganese", 1).build(output);
+        new AlloyBuilder("kanthal").addIngredient("stainless_steel", 1).addIngredient("chromium", 1).addIngredient("aluminum", 1).build(output);
+        new AlloyBuilder("soldering_alloy").addIngredient("tin", 1).addIngredient("lead", 1).build(output);
 
-        new AlloyBuilder("le_uranium").addIngredient("uranium_238", 8).addIngredient("uranium_235", 1).Build(output);
-        new AlloyBuilder("he_uranium").addIngredient("uranium_238", 6).addIngredient("uranium_235", 3).Build(output);
+        new AlloyBuilder("le_uranium").addIngredient("uranium_238", 8).addIngredient("uranium_235", 1).build(output);
+        new AlloyBuilder("he_uranium").addIngredient("uranium_238", 6).addIngredient("uranium_235", 3).build(output);
 
-        new AlloyBuilder("le_mox").addIngredient("uranium_238", 8).addIngredient("plutonium", 1).Build(output);
-        new AlloyBuilder("he_mox").addIngredient("uranium_238", 6).addIngredient("plutonium", 3).Build(output);
+        new AlloyBuilder("le_mox").addIngredient("uranium_238", 8).addIngredient("plutonium", 1).build(output);
+        new AlloyBuilder("he_mox").addIngredient("uranium_238", 6).addIngredient("plutonium", 3).build(output);
 
         new AlloyBuilder("superconductor").addIngredient("iridium", 1).addIngredient("annealed_copper", 3).addIngredient("yttrium", 3)
-                .addIngredient("neodymium", 2).Build(output);
+                .addIngredient("neodymium", 2).build(output);
     }
 
     public class AlloyBuilder {
@@ -88,12 +88,12 @@ public class AlloyRecipeProvider extends BaseRecipeProvider {
             return this;
         }
 
-        public void Build(RecipeOutput recipeOutput) {
+        public void build(RecipeOutput recipeOutput) {
             MachineRecipeBuilder dusts = machine(MIMachineRecipeTypes.MIXER, 2, 100);
-            dusts.itemOut("modern_industrialization:" + output + "_dust", totalAmount);
+            dusts.itemOut(itemInstance("modern_industrialization:" + output + "_dust"), totalAmount);
 
             MachineRecipeBuilder tinyDusts = machine(MIMachineRecipeTypes.MIXER, 2, 100);
-            tinyDusts.itemOut("modern_industrialization:" + output + "_tiny_dust", totalAmount);
+            tinyDusts.itemOut(itemInstance("modern_industrialization:" + output + "_tiny_dust"), totalAmount);
 
             for (int i = 0; i < ingredients.size(); i++) {
                 int n = ingredientAmounts.get(i);
@@ -101,8 +101,8 @@ public class AlloyRecipeProvider extends BaseRecipeProvider {
                 tinyDusts.itemIn(conventionTag("tiny_dusts/" + ingredients.get(i)), n);
             }
 
-            dusts.offerTo(recipeOutput, "alloy/mixer/" + output + "/dust");
-            tinyDusts.offerTo(recipeOutput, "alloy/mixer/" + output + "/tiny_dust");
+            dusts.save(recipeOutput, "alloy/mixer/" + output + "/dust");
+            tinyDusts.save(recipeOutput, "alloy/mixer/" + output + "/tiny_dust");
         }
     }
 

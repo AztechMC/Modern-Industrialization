@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_pipe": {
+      "conditions": {
+        "items": [
+          {
+            "items": "#modern_industrialization:item_pipes"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "modern_industrialization:dyes/brown/craft/item_pipe_1"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_pipe"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "modern_industrialization:dyes/brown/craft/item_pipe_1"
+    ]
+  }
+}

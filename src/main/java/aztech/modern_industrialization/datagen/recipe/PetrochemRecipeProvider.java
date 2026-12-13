@@ -100,7 +100,7 @@ public class PetrochemRecipeProvider extends BaseRecipeProvider {
         for (var output : outputs) {
             full.fluidOut(output.fluid, output.amount);
         }
-        full.offerTo(output, basePath + "full");
+        full.save(output, basePath + "full");
 
         // Partial recipes
         for (int i = 0; i < outputs.length; ++i) {
@@ -108,7 +108,7 @@ public class PetrochemRecipeProvider extends BaseRecipeProvider {
             machine(MIMachineRecipeTypes.DISTILLERY, eu, duration)
                     .fluidIn(input.fluid, input.amount)
                     .fluidOut(output.fluid, output.amount)
-                    .offerTo(this.output, basePath + i);
+                    .save(this.output, basePath + i);
         }
     }
 
@@ -123,7 +123,7 @@ public class PetrochemRecipeProvider extends BaseRecipeProvider {
         machine(MIMachineRecipeTypes.CHEMICAL_REACTOR, 16, 400)
                 .fluidIn(sulfuricFluid, 12000).fluidIn(HYDROGEN.asFluid(), 2000)
                 .fluidOut(purifiedFluid, 12000).fluidOut(SULFURIC_ACID.asFluid(), 2000)
-                .offerTo(output, "petrochem/sulfuric_purification/" + baseName);
+                .save(output, "petrochem/sulfuric_purification/" + baseName);
     }
 
     private void generateSulfuricPurification(FluidLike purifiedFluid) {
@@ -138,7 +138,7 @@ public class PetrochemRecipeProvider extends BaseRecipeProvider {
                     .itemIn(conventionTag("tiny_dusts/" + kind.catalystMaterial), kind.inputTinyDust)
                     .fluidIn(input, 500)
                     .fluidOut(output, kind.outputMillis)
-                    .offerTo(this.output, "petrochem/polymerization/" + baseNameInput + "_" + kind.name().toLowerCase());
+                    .save(this.output, "petrochem/polymerization/" + baseNameInput + "_" + kind.name().toLowerCase());
         }
     }
 
@@ -151,7 +151,7 @@ public class PetrochemRecipeProvider extends BaseRecipeProvider {
                 .fluidIn(input, 1000)
                 .fluidIn(STEAM, 100)
                 .fluidOut(output, 1000)
-                .offerTo(this.output, "petrochem/steam_cracking/" + BuiltInRegistries.FLUID.getKey(input.asFluid()).getPath());
+                .save(this.output, "petrochem/steam_cracking/" + BuiltInRegistries.FLUID.getKey(input.asFluid()).getPath());
     }
 
     private static FluidEntry f(Fluid fluid, int amount) {

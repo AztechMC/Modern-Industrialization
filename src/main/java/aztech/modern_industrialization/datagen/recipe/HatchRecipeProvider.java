@@ -24,14 +24,15 @@
 
 package aztech.modern_industrialization.datagen.recipe;
 
+import aztech.modern_industrialization.MI;
 import aztech.modern_industrialization.machines.init.MIMachineRecipeTypes;
-import aztech.modern_industrialization.machines.recipe.MachineRecipeBuilder;
-import aztech.modern_industrialization.recipe.json.ShapedRecipeJson;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
+import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.data.recipes.RecipeProvider;
+import net.minecraft.data.recipes.ShapedRecipeBuilder;
 
 public class HatchRecipeProvider extends BaseRecipeProvider {
     private static final String pathPrefix = "hatches/";
@@ -70,32 +71,39 @@ public class HatchRecipeProvider extends BaseRecipeProvider {
 
             for (int j = 0; j < ABs.length; j++) {
 
-                if (((j != 2) && !casings[i].equals("basic") && !casings[i].equals("quantum")) || (j == 2 && !cables[i].equals(""))) {
+                if (((j != 2) && !casings[i].equals("basic") && !casings[i].equals("quantum")) || (j == 2 && !cables[i].isEmpty())) {
 
                     String[] AB = ABs[j];
                     String other = others[j];
 
                     for (int k = 0; k < 2; k++) {
-                        ShapedRecipeJson craft = new ShapedRecipeJson(items, AB[k], 1, "U", "V").addInput('U', k == 0 ? other : casing).addInput('V',
-                                k == 1 ? other : casing);
+                        var craft = ShapedRecipeBuilder.shaped(items, RecipeCategory.MISC, itemInstance(AB[k]), 1)
+                                .pattern("U")
+                                .pattern("V")
+                                .define('U', itemInstance(k == 0 ? other : casing))
+                                .define('V', itemInstance(k == 1 ? other : casing))
+                                .unlockedBy(k == 0 ? "has_other" : "has_casing", has(itemInstance(k == 0 ? other : casing)))
+                                .unlockedBy(k == 1 ? "has_other" : "has_casing", has(itemInstance(k == 1 ? other : casing)));
 
-                        MachineRecipeBuilder craftAsbl = craft.exportToMachine(MIMachineRecipeTypes.ASSEMBLER, 8, 200, 1);
+                        var craftAsbl = exportToMachine(craft, MIMachineRecipeTypes.ASSEMBLER, 8, 200, 1);
 
-                        MachineRecipeBuilder unpacker = machine(MIMachineRecipeTypes.UNPACKER, 2, 200).itemOut(casing, 1)
-                                .itemOut(other, 1).itemIn(AB[k], 1);
+                        var unpacker = machine(MIMachineRecipeTypes.UNPACKER, 2, 200)
+                                .itemOut(itemInstance(casing), 1)
+                                .itemOut(itemInstance(other), 1)
+                                .itemIn(itemInstance(AB[k]), 1);
 
-                        ShapedRecipeJson craftFromOther = new ShapedRecipeJson(items, AB[k], 1, "U").addInput('U', AB[(k + 1) % 2]);
+                        var craftFromOther = ShapedRecipeBuilder.shaped(items, RecipeCategory.MISC, itemInstance(AB[k]), 1)
+                                .pattern("U")
+                                .define('U', itemInstance(AB[(k + 1) % 2]))
+                                .unlockedBy("has_hatch", has(itemInstance(AB[(k + 1) % 2])));
 
-                        craft.offerTo(output, pathPrefix + casings[i] + "/" + prefixes[j][k] + "_hatch");
-                        craftFromOther.offerTo(output, pathPrefix + casings[i] + "/" + prefixes[j][k] + "_from_" + (k == 0 ? "output" : "input"));
-                        craftAsbl.offerTo(output, pathPrefix + casings[i] + "/assembler/" + prefixes[j][k] + "_hatch");
-                        unpacker.offerTo(output, pathPrefix + casings[i] + "/unpacker/" + prefixes[j][k] + "_hatch");
-
+                        craft.save(output, MI.id(pathPrefix + casings[i] + "/" + prefixes[j][k] + "_hatch").toString());
+                        craftFromOther.save(output, MI.id(pathPrefix + casings[i] + "/" + prefixes[j][k] + "_from_" + (k == 0 ? "output" : "input")).toString());
+                        craftAsbl.save(output, pathPrefix + casings[i] + "/assembler/" + prefixes[j][k] + "_hatch");
+                        unpacker.save(output, pathPrefix + casings[i] + "/unpacker/" + prefixes[j][k] + "_hatch");
                     }
-
                 }
             }
-
         }
     }
 

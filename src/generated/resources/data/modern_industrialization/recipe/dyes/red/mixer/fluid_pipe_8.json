@@ -4,12 +4,12 @@
   "eu": 2,
   "item_inputs": [
     {
-      "amount": 8,
-      "ingredient": "#modern_industrialization:fluid_pipes"
-    },
-    {
       "amount": 1,
       "ingredient": "#c:dyes/red"
+    },
+    {
+      "amount": 8,
+      "ingredient": "#modern_industrialization:fluid_pipes"
     }
   ],
   "item_outputs": [

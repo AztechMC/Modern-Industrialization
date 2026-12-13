@@ -28,18 +28,25 @@ import aztech.modern_industrialization.machines.recipe.MIRecipeJson;
 import aztech.modern_industrialization.machines.recipe.MachineRecipeBuilder;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementHolder;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.ShapedRecipe;
+import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.common.conditions.ICondition;
 import org.jspecify.annotations.Nullable;
 
 public class AssemblerExportRecipeOutput implements RecipeOutput {
+    private final HolderGetter<Fluid> fluids;
+    private final HolderGetter<Item> items;
     private final RecipeOutput wrapped;
 
-    public AssemblerExportRecipeOutput(RecipeOutput wrapped) {
+    public AssemblerExportRecipeOutput(HolderGetter<Fluid> fluids, HolderGetter<Item> items, RecipeOutput wrapped) {
+        this.fluids = fluids;
+        this.items = items;
         this.wrapped = wrapped;
     }
 
@@ -61,7 +68,7 @@ public class AssemblerExportRecipeOutput implements RecipeOutput {
         wrapped.accept(key, recipe, advancement, conditions);
 
         var assemblerKey = ResourceKey.create(Registries.RECIPE, key.identifier().withPrefix("assembler_generated/"));
-        new MachineRecipeBuilder(MIRecipeJson.assemblerFromShaped(shapedRecipe))
+        new MachineRecipeBuilder(MIRecipeJson.assemblerFromShaped(fluids, items, shapedRecipe))
                 .save(wrapped, assemblerKey);
     }
 }

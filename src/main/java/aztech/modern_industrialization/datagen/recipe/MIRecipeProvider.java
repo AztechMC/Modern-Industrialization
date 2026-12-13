@@ -62,7 +62,7 @@ public class MIRecipeProvider extends BaseRecipeProvider {
 
     protected MIRecipeProvider(HolderLookup.Provider registries, RecipeOutput output) {
         super(registries, output);
-        this.assemblerExportOutput = new AssemblerExportRecipeOutput(output);
+        this.assemblerExportOutput = new AssemblerExportRecipeOutput(fluids, items, output);
     }
 
     @Override

@@ -1,0 +1,59 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "modern_industrialization:ae_compat_loaded"
+    }
+  ],
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_bronze_curved_plate": {
+      "conditions": {
+        "items": [
+          {
+            "items": "modern_industrialization:bronze_curved_plate"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_glass_cable": {
+      "conditions": {
+        "items": [
+          {
+            "items": "#ae2:glass_cable"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_quartz_fiber": {
+      "conditions": {
+        "items": [
+          {
+            "items": "ae2:quartz_fiber"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "modern_industrialization:compat/ae2/dyes/magenta/craft/me_wire_direct"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_bronze_curved_plate",
+      "has_glass_cable",
+      "has_quartz_fiber"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "modern_industrialization:compat/ae2/dyes/magenta/craft/me_wire_direct"
+    ]
+  }
+}

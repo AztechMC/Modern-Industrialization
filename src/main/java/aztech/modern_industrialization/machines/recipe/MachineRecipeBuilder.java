@@ -25,16 +25,19 @@
 package aztech.modern_industrialization.machines.recipe;
 
 import aztech.modern_industrialization.MI;
-import aztech.modern_industrialization.recipe.json.MIRecipeBuilder;
+import net.minecraft.advancements.Criterion;
 import net.minecraft.core.HolderGetter;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.data.recipes.RecipeBuilder;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.level.material.Fluid;
+import org.jspecify.annotations.Nullable;
 
-public class MachineRecipeBuilder extends MIRecipeJson<MachineRecipeBuilder> implements MIRecipeBuilder {
+public class MachineRecipeBuilder extends MIRecipeJson<MachineRecipeBuilder> implements RecipeBuilder {
     public MachineRecipeBuilder(HolderGetter<Fluid> fluids, HolderGetter<Item> items, MachineRecipeType machineRecipeType, int eu, int duration) {
         super(fluids, items, machineRecipeType, eu, duration);
     }
@@ -43,13 +46,37 @@ public class MachineRecipeBuilder extends MIRecipeJson<MachineRecipeBuilder> imp
         super(otherWithSameData);
     }
 
+    @Override
+    public MachineRecipeBuilder unlockedBy(String name, Criterion<?> criterion) {
+        return this;
+    }
+
+    @Override
+    public MachineRecipeBuilder group(@Nullable String group) {
+        return this;
+    }
+
+    @Override
+    public ResourceKey<Recipe<?>> defaultId() {
+        for (var output : recipe.itemOutputs) {
+            var id = output.template().item().getKey().identifier();
+            return ResourceKey.create(Registries.RECIPE, MI.id(id.getNamespace() + "/" + id.getPath()));
+        }
+        for (var output : recipe.fluidOutputs) {
+            var fluid = output.fluid();
+            var id = BuiltInRegistries.FLUID.getKey(fluid);
+            return ResourceKey.create(Registries.RECIPE, MI.id(id.getNamespace() + "/" + id.getPath()));
+        }
+        throw new IllegalStateException("Recipe has no outputs");
+    }
+
+    @Override
     public void save(RecipeOutput recipeOutput, ResourceKey<Recipe<?>> key) {
         recipeOutput.accept(key, recipe, null);
     }
 
-    // TODO: remove string path function
     @Override
-    public void offerTo(RecipeOutput recipeOutput, String path) {
-        recipeOutput.accept(ResourceKey.create(Registries.RECIPE, MI.id(path)), recipe, null);
+    public void save(RecipeOutput recipeOutput, String id) {
+        RecipeBuilder.super.save(recipeOutput, id.contains(":") ? id : (MI.ID + ":" + id));
     }
 }

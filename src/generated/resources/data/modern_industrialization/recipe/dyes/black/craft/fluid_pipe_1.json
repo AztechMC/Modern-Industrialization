@@ -1,6 +1,7 @@
 {
   "type": "minecraft:crafting_shaped",
   "category": "misc",
+  "group": "modern_industrialization:dye_fluid_pipes",
   "key": {
     "d": "#c:dyes/black",
     "p": "#modern_industrialization:fluid_pipes"

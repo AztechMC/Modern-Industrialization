@@ -68,13 +68,13 @@ public class HeatExchangerRecipeProvider extends BaseRecipeProvider {
                     String path = "heat_exchanger/" + fluidToString(hots[i], false) + "_with_"
                             + fluidToString(cold[j], false);
 
-                    recipe.fluidIn(fluidToString(hots[i], true), amountBaseHot / amount[i]);
-                    recipe.fluidIn(fluidToString(cold[j], true), amountBaseCold / amount[j]);
+                    recipe.fluidIn(hots[i], amountBaseHot / amount[i]);
+                    recipe.fluidIn(cold[j], amountBaseCold / amount[j]);
 
-                    recipe.fluidOut(fluidToString(cold[i], true), amountBaseCold / amount[i]);
-                    recipe.fluidOut(fluidToString(hots[j], true), amountBaseHot / amount[j]);
+                    recipe.fluidOut(cold[i], amountBaseCold / amount[i]);
+                    recipe.fluidOut(hots[j], amountBaseHot / amount[j]);
 
-                    recipe.offerTo(output, path);
+                    recipe.save(output, path);
                 }
 
             }

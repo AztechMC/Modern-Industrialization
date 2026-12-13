@@ -1,6 +1,7 @@
 {
   "type": "minecraft:crafting_shaped",
   "category": "misc",
+  "group": "modern_industrialization:dye_fluid_pipes",
   "key": {
     "C": "modern_industrialization:bronze_curved_plate",
     "P": "minecraft:orange_stained_glass_pane",

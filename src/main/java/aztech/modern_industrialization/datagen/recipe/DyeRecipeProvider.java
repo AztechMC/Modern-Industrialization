@@ -24,19 +24,24 @@
 
 package aztech.modern_industrialization.datagen.recipe;
 
+import aztech.modern_industrialization.MI;
 import aztech.modern_industrialization.MIFluids;
 import aztech.modern_industrialization.MITags;
 import aztech.modern_industrialization.machines.init.MIMachineRecipeTypes;
 import aztech.modern_industrialization.materials.MIMaterials;
 import aztech.modern_industrialization.materials.part.MIParts;
-import aztech.modern_industrialization.recipe.json.ShapedRecipeJson;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.data.PackOutput;
+import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.data.recipes.RecipeProvider;
+import net.minecraft.data.recipes.ShapedRecipeBuilder;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.item.Item;
 import net.neoforged.neoforge.common.Tags;
 
 public class DyeRecipeProvider extends BaseRecipeProvider {
@@ -50,124 +55,154 @@ public class DyeRecipeProvider extends BaseRecipeProvider {
             String pathPrefix = "dyes/" + color.getName() + "/";
             var dyeTag = tag(color.getTag());
             // 16 item pipes with dye in the center
-            var itemPipesDirect = new ShapedRecipeJson(items, "modern_industrialization:" + color.getName() + "_item_pipe", 16, "CCC", "GdG", "CCC")
-                    .addInput('C', "modern_industrialization:bronze_curved_plate")
-                    .addInput('G', partIngredient(MIMaterials.STEEL, MIParts.GEAR))
-                    .addInput('d', dyeTag);
-            itemPipesDirect.offerTo(output, pathPrefix + "craft/item_pipe_direct");
-            itemPipesDirect.exportToAssembler().offerTo(output, pathPrefix + "assembler/item_pipe_direct");
+            var itemPipesDirect = ShapedRecipeBuilder.shaped(items, RecipeCategory.MISC, getPipeItem(color, "item"), 16)
+                    .pattern("CCC")
+                    .pattern("GdG")
+                    .pattern("CCC")
+                    .define('C', partIngredient(MIMaterials.BRONZE, MIParts.CURVED_PLATE))
+                    .define('G', partIngredient(MIMaterials.STEEL, MIParts.GEAR))
+                    .define('d', dyeTag)
+                    .group(MI.id("dye_item_pipes").toString())
+                    .unlockedBy("has_pipe", has(MITags.ITEM_PIPES));
+            itemPipesDirect.save(output, id(pathPrefix + "craft/item_pipe_direct"));
+            exportToAssembler(itemPipesDirect).save(output, pathPrefix + "assembler/item_pipe_direct");
             // 8 item pipes
-            var eightItemPipes = new ShapedRecipeJson(items, "modern_industrialization:" + color.getName() + "_item_pipe", 8, "ppp", "pdp", "ppp")
-                    .addInput('d', dyeTag)
-                    .addInput('p', tag(MITags.ITEM_PIPES));
-            eightItemPipes.offerTo(output, pathPrefix + "craft/item_pipe_8");
-            eightItemPipes.exportToMachine(MIMachineRecipeTypes.MIXER, 2, 100, 1).offerTo(output, pathPrefix + "mixer/item_pipe_8");
+            var eightItemPipes = ShapedRecipeBuilder.shaped(items, RecipeCategory.MISC, getPipeItem(color, "item"), 8)
+                    .pattern("ppp")
+                    .pattern("pdp")
+                    .pattern("ppp")
+                    .define('d', dyeTag)
+                    .define('p', tag(MITags.ITEM_PIPES))
+                    .group(MI.id("dye_item_pipes").toString())
+                    .unlockedBy("has_pipe", has(MITags.ITEM_PIPES));
+            eightItemPipes.save(output, id(pathPrefix + "craft/item_pipe_8"));
+            exportToMachine(eightItemPipes, MIMachineRecipeTypes.MIXER, 2, 100, 1).save(output, pathPrefix + "mixer/item_pipe_8");
             // 1 item pipe
-            new ShapedRecipeJson(items, "modern_industrialization:" + color.getName() + "_item_pipe", 1, "pd")
-                    .addInput('d', dyeTag)
-                    .addInput('p', tag(MITags.ITEM_PIPES))
-                    .offerTo(output, pathPrefix + "craft/item_pipe_1");
+            ShapedRecipeBuilder.shaped(items, RecipeCategory.MISC, getPipeItem(color, "item"), 1)
+                    .pattern("pd")
+                    .define('d', dyeTag)
+                    .define('p', tag(MITags.ITEM_PIPES))
+                    .group(MI.id("dye_item_pipes").toString())
+                    .unlockedBy("has_pipe", has(MITags.ITEM_PIPES))
+                    .save(output, id(pathPrefix + "craft/item_pipe_1"));
             // 16 fluid pipes with stained glass
-            var fluidPipesStainedGlass = new ShapedRecipeJson(items, "modern_industrialization:" + color.getName() + "_fluid_pipe", 16, "CCC", "rPr", "CCC")
-                    .addInput('C', "modern_industrialization:bronze_curved_plate")
-                    .addInput('r', "modern_industrialization:copper_rotor")
-                    .addInput('P', color.getName() + "_stained_glass_pane");
-            fluidPipesStainedGlass.offerTo(output, pathPrefix + "craft/fluid_pipe_stained_glass");
-            fluidPipesStainedGlass.exportToAssembler().offerTo(output, pathPrefix + "assembler/fluid_pipe_stained_glass");
+            var fluidPipesStainedGlass = ShapedRecipeBuilder.shaped(items, RecipeCategory.MISC, getPipeItem(color, "fluid"), 16)
+                    .pattern("CCC")
+                    .pattern("rPr")
+                    .pattern("CCC")
+                    .define('C', partIngredient(MIMaterials.BRONZE, MIParts.CURVED_PLATE))
+                    .define('r', partIngredient(MIMaterials.COPPER, MIParts.ROTOR))
+                    .define('P', item(color.getName() + "_stained_glass_pane"))
+                    .group(MI.id("dye_fluid_pipes").toString())
+                    .unlockedBy("has_pipe", has(MITags.FLUID_PIPES));
+            fluidPipesStainedGlass.save(output, id(pathPrefix + "craft/fluid_pipe_stained_glass"));
+            exportToAssembler(fluidPipesStainedGlass).save(output, pathPrefix + "assembler/fluid_pipe_stained_glass");
             // 8 fluid pipes
-            var eightFluidPipes = new ShapedRecipeJson(items, "modern_industrialization:" + color.getName() + "_fluid_pipe", 8, "ppp", "pdp", "ppp")
-                    .addInput('d', dyeTag)
-                    .addInput('p', tag(MITags.FLUID_PIPES));
-            eightFluidPipes.offerTo(output, pathPrefix + "craft/fluid_pipe_8");
-            eightFluidPipes.exportToMachine(MIMachineRecipeTypes.MIXER, 2, 100, 1).offerTo(output, pathPrefix + "mixer/fluid_pipe_8");
+            var eightFluidPipes = ShapedRecipeBuilder.shaped(items, RecipeCategory.MISC, getPipeItem(color, "fluid"), 8)
+                    .pattern("ppp")
+                    .pattern("pdp")
+                    .pattern("ppp")
+                    .define('d', dyeTag)
+                    .define('p', tag(MITags.FLUID_PIPES))
+                    .group(MI.id("dye_fluid_pipes").toString())
+                    .unlockedBy("has_pipe", has(MITags.FLUID_PIPES));
+            eightFluidPipes.save(output, id(pathPrefix + "craft/fluid_pipe_8"));
+            exportToMachine(eightFluidPipes, MIMachineRecipeTypes.MIXER, 2, 100, 1).save(output, pathPrefix + "mixer/fluid_pipe_8");
             // 1 fluid pipe
-            new ShapedRecipeJson(items, "modern_industrialization:" + color.getName() + "_fluid_pipe", 1, "pd")
-                    .addInput('d', dyeTag)
-                    .addInput('p', tag(MITags.FLUID_PIPES))
-                    .offerTo(output, pathPrefix + "craft/fluid_pipe_1");
+            ShapedRecipeBuilder.shaped(items, RecipeCategory.MISC, getPipeItem(color, "fluid"), 1)
+                    .pattern("pd")
+                    .define('d', dyeTag)
+                    .define('p', tag(MITags.FLUID_PIPES))
+                    .group(MI.id("dye_fluid_pipes").toString())
+                    .unlockedBy("has_pipe", has(MITags.FLUID_PIPES))
+                    .save(output, id(pathPrefix + "craft/fluid_pipe_1"));
             // generate dyes with synthetic oil
             machine(MIMachineRecipeTypes.MIXER, 2, 200)
                     .fluidIn(MIFluids.SYNTHETIC_OIL, 100)
                     .itemIn(dyeTag, 1, 0)
-                    .itemOut("minecraft:" + color.getName() + "_dye", 1)
-                    .offerTo(output, pathPrefix + "mixer/synthetic_oil");
+                    .itemOut(itemInstance("minecraft:" + color.getName() + "_dye"), 1)
+                    .save(output, pathPrefix + "mixer/synthetic_oil");
             // generate dyes with benzene
             machine(MIMachineRecipeTypes.MIXER, 2, 200)
                     .fluidIn(MIFluids.BENZENE, 25)
                     .itemIn(dyeTag, 1, 0)
-                    .itemOut("minecraft:" + color.getName() + "_dye", 1)
-                    .offerTo(output, pathPrefix + "mixer/benzene");
+                    .itemOut(itemInstance("minecraft:" + color.getName() + "_dye"), 1)
+                    .save(output, pathPrefix + "mixer/benzene");
 
             // wool
             machine(MIMachineRecipeTypes.MIXER, 2, 100)
                     .itemIn(dyeTag, 1)
                     .itemIn(tag(ItemTags.WOOL), 8)
-                    .itemOut("minecraft:" + color.getName() + "_wool", 8)
-                    .offerTo(output, pathPrefix + "mixer/wool");
+                    .itemOut(itemInstance("minecraft:" + color.getName() + "_wool"), 8)
+                    .save(output, pathPrefix + "mixer/wool");
 
             // glass
             machine(MIMachineRecipeTypes.MIXER, 2, 100)
                     .itemIn(dyeTag, 1)
                     .itemIn(tag(Tags.Items.GLASS_BLOCKS), 8)
-                    .itemOut("minecraft:" + color.getName() + "_stained_glass", 8)
-                    .offerTo(output, pathPrefix + "mixer/glass");
+                    .itemOut(itemInstance("minecraft:" + color.getName() + "_stained_glass"), 8)
+                    .save(output, pathPrefix + "mixer/glass");
 
             // glassPane
             machine(MIMachineRecipeTypes.MIXER, 2, 100)
                     .itemIn(dyeTag, 1)
                     .itemIn(tag(Tags.Items.GLASS_PANES), 8)
-                    .itemOut("minecraft:" + color.getName() + "_stained_glass_pane", 8)
-                    .offerTo(output, pathPrefix + "mixer/glass_pane");
+                    .itemOut(itemInstance("minecraft:" + color.getName() + "_stained_glass_pane"), 8)
+                    .save(output, pathPrefix + "mixer/glass_pane");
 
             // shulker Box
             machine(MIMachineRecipeTypes.MIXER, 2, 100)
                     .itemIn(dyeTag, 1)
                     .itemIn(tag(Tags.Items.SHULKER_BOXES), 1)
-                    .itemOut("minecraft:" + color.getName() + "_shulker_box", 1)
-                    .offerTo(output, pathPrefix + "mixer/shulker_box");
+                    .itemOut(itemInstance("minecraft:" + color.getName() + "_shulker_box"), 1)
+                    .save(output, pathPrefix + "mixer/shulker_box");
 
             // bed
             machine(MIMachineRecipeTypes.MIXER, 2, 100)
                     .itemIn(dyeTag, 1)
                     .itemIn(tag(ItemTags.BEDS), 1)
-                    .itemOut("minecraft:" + color.getName() + "_bed", 1)
-                    .offerTo(output, pathPrefix + "mixer/bed");
+                    .itemOut(itemInstance("minecraft:" + color.getName() + "_bed"), 1)
+                    .save(output, pathPrefix + "mixer/bed");
 
             // candle
             machine(MIMachineRecipeTypes.MIXER, 2, 100)
                     .itemIn(dyeTag, 1)
                     .itemIn(tag(ItemTags.CANDLES), 1)
-                    .itemOut("minecraft:" + color.getName() + "_candle", 1)
-                    .offerTo(output, pathPrefix + "mixer/candle");
+                    .itemOut(itemInstance("minecraft:" + color.getName() + "_candle"), 1)
+                    .save(output, pathPrefix + "mixer/candle");
 
             // carpet
             machine(MIMachineRecipeTypes.MIXER, 2, 100)
                     .itemIn(dyeTag, 1)
                     .itemIn(tag(ItemTags.WOOL_CARPETS), 8)
-                    .itemOut("minecraft:" + color.getName() + "_carpet", 8)
-                    .offerTo(output, pathPrefix + "mixer/carpet");
+                    .itemOut(itemInstance("minecraft:" + color.getName() + "_carpet"), 8)
+                    .save(output, pathPrefix + "mixer/carpet");
 
             // terracotta
             machine(MIMachineRecipeTypes.MIXER, 2, 100)
                     .itemIn(dyeTag, 1)
                     .itemIn(tag(ItemTags.TERRACOTTA), 8)
-                    .itemOut("minecraft:" + color.getName() + "_terracotta", 8)
-                    .offerTo(output, pathPrefix + "mixer/terracotta");
+                    .itemOut(itemInstance("minecraft:" + color.getName() + "_terracotta"), 8)
+                    .save(output, pathPrefix + "mixer/terracotta");
 
             // glass pane cutting
             machine(MIMachineRecipeTypes.CUTTING_MACHINE, 2, 100)
                     .fluidIn(MIFluids.LUBRICANT, 1)
-                    .itemIn("minecraft:" + color.getName() + "_stained_glass", 6)
-                    .itemOut("minecraft:" + color.getName() + "_stained_glass_pane", 16)
-                    .offerTo(output, pathPrefix + "cutting_machine/glass_pane");
+                    .itemIn(item("minecraft:" + color.getName() + "_stained_glass"), 6)
+                    .itemOut(itemInstance("minecraft:" + color.getName() + "_stained_glass_pane"), 16)
+                    .save(output, pathPrefix + "cutting_machine/glass_pane");
 
             // carpet cutting
             machine(MIMachineRecipeTypes.CUTTING_MACHINE, 2, 100)
                     .fluidIn(MIFluids.LUBRICANT, 1)
-                    .itemIn("minecraft:" + color.getName() + "_wool", 1)
-                    .itemOut("minecraft:" + color.getName() + "_carpet", 4)
-                    .offerTo(output, pathPrefix + "cutting_machine/carpet");
+                    .itemIn(item("minecraft:" + color.getName() + "_wool"), 1)
+                    .itemOut(itemInstance("minecraft:" + color.getName() + "_carpet"), 4)
+                    .save(output, pathPrefix + "cutting_machine/carpet");
         }
+    }
+
+    private Item getPipeItem(DyeColor color, String type) {
+        return items.getOrThrow(ResourceKey.create(Registries.ITEM, MI.id(color.getName() + "_" + type + "_pipe"))).value();
     }
 
     public static class Runner extends RecipeProvider.Runner {

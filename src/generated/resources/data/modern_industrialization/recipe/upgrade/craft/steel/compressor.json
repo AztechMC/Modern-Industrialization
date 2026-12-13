@@ -1,6 +1,7 @@
 {
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
+  "group": "modern_industrialization:bronze_to_steel_machines",
   "ingredients": [
     "modern_industrialization:bronze_compressor",
     "modern_industrialization:steel_upgrade"

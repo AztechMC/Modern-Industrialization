@@ -4,12 +4,12 @@
   "eu": 2,
   "item_inputs": [
     {
-      "amount": 8,
-      "ingredient": "#modern_industrialization:item_pipes"
-    },
-    {
       "amount": 1,
       "ingredient": "#c:dyes/light_gray"
+    },
+    {
+      "amount": 8,
+      "ingredient": "#modern_industrialization:item_pipes"
     }
   ],
   "item_outputs": [

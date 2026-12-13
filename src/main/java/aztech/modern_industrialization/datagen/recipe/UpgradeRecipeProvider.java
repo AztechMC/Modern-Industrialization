@@ -25,16 +25,18 @@
 package aztech.modern_industrialization.datagen.recipe;
 
 import aztech.modern_industrialization.MI;
+import aztech.modern_industrialization.MIItem;
 import aztech.modern_industrialization.machines.init.MIMachineRecipeTypes;
-import aztech.modern_industrialization.recipe.json.ShapelessRecipeBuilder;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.PackOutput;
+import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.data.recipes.RecipeProvider;
+import net.minecraft.data.recipes.ShapelessRecipeBuilder;
 import net.minecraft.world.item.Item;
 
 public class UpgradeRecipeProvider extends BaseRecipeProvider {
@@ -59,19 +61,21 @@ public class UpgradeRecipeProvider extends BaseRecipeProvider {
             Item bronze = BuiltInRegistries.ITEM.getValue(MI.id("bronze_" + machine));
             Item steel = BuiltInRegistries.ITEM.getValue(MI.id("steel_" + machine));
 
-            var recipe = ShapelessRecipeBuilder.shapeless(steel)
+            var recipe = ShapelessRecipeBuilder.shapeless(items, RecipeCategory.MISC, steel)
                     .requires(bronze)
-                    .requires(upgrade);
-            recipe.offerTo(output, "upgrade/craft/steel/" + machine);
+                    .requires(upgrade)
+                    .group(MI.id("bronze_to_steel_machines").toString())
+                    .unlockedBy("has_upgrade", has(upgrade));
+            recipe.save(output, MI.id("upgrade/craft/steel/" + machine).toString());
 
             var recipePacker = machine(MIMachineRecipeTypes.PACKER, 2, 100).itemIn(bronze, 1)
                     .itemIn(upgrade, 1).itemOut(steel, 1);
-            recipePacker.offerTo(output, "upgrade/packer/steel/" + machine);
+            recipePacker.save(output, "upgrade/packer/steel/" + machine);
 
             if (!STEEL_NO_UNPACKER.contains(machine)) {
                 var recipeUnpacker = machine(MIMachineRecipeTypes.UNPACKER, 2, 100).itemOut(bronze, 1)
                         .itemOut(upgrade, 1).itemIn(steel, 1);
-                recipeUnpacker.offerTo(output, "upgrade/unpacker/steel/" + machine);
+                recipeUnpacker.save(output, "upgrade/unpacker/steel/" + machine);
             }
         }
     }
@@ -81,10 +85,10 @@ public class UpgradeRecipeProvider extends BaseRecipeProvider {
     private void buildQuantumUpgrades() {
         for (var itemType : QUANTUM_ITEMS) {
             var packerRecipe = machine(MIMachineRecipeTypes.PACKER, 1_000_000, 200)
-                    .itemIn("minecraft:netherite_" + itemType, 1)
-                    .itemIn("modern_industrialization:quantum_upgrade", 1)
-                    .itemOut("modern_industrialization:quantum_" + itemType, 1);
-            packerRecipe.offerTo(output, "upgrade/packer/quantum/" + itemType);
+                    .itemIn(itemInstance("minecraft:netherite_" + itemType), 1)
+                    .itemIn(MIItem.QUANTUM_UPGRADE, 1)
+                    .itemOut(itemInstance("modern_industrialization:quantum_" + itemType), 1);
+            packerRecipe.save(output, "upgrade/packer/quantum/" + itemType);
         }
     }
 

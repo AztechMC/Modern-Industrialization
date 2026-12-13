@@ -60,38 +60,38 @@ public final class PlankRecipeProvider extends BaseRecipeProvider {
         machine(MIMachineRecipeTypes.CUTTING_MACHINE, 2, 100)
                 .fluidIn(MIFluids.LUBRICANT, 1)
                 .itemIn(tag("minecraft:" + prefix + "_" + suffixTag), 1)
-                .itemOut("minecraft:" + prefix + "_planks", 6)
-                .offerTo(output, "cutting_machine/planks/" + prefix);
+                .itemOut(itemInstance("minecraft:" + prefix + "_planks"), 6)
+                .save(output, "cutting_machine/planks/" + prefix);
 
         machine(MIMachineRecipeTypes.CUTTING_MACHINE, 2, 100)
                 .fluidIn(MIFluids.LUBRICANT, 1)
-                .itemIn("minecraft:" + prefix + "_" + suffix, 1)
-                .itemOut("minecraft:stripped_" + prefix + "_" + suffix, 1)
-                .offerTo(output, "cutting_machine/stripped/" + prefix);
+                .itemIn(itemInstance("minecraft:" + prefix + "_" + suffix), 1)
+                .itemOut(itemInstance("minecraft:stripped_" + prefix + "_" + suffix), 1)
+                .save(output, "cutting_machine/stripped/" + prefix);
 
         machine(MIMachineRecipeTypes.CUTTING_MACHINE, 2, 100)
                 .fluidIn(MIFluids.LUBRICANT, 1)
-                .itemIn("minecraft:" + prefix + "_" + packedSuffix, 1)
-                .itemOut("minecraft:stripped_" + prefix + "_" + packedSuffix, 1)
-                .offerTo(output, "cutting_machine/stripped_wood/" + prefix);
+                .itemIn(itemInstance("minecraft:" + prefix + "_" + packedSuffix), 1)
+                .itemOut(itemInstance("minecraft:stripped_" + prefix + "_" + packedSuffix), 1)
+                .save(output, "cutting_machine/stripped_wood/" + prefix);
 
         machine(MIMachineRecipeTypes.CUTTING_MACHINE, 2, 100)
                 .fluidIn(MIFluids.LUBRICANT, 1)
-                .itemIn("minecraft:" + prefix + "_planks", 1)
-                .itemOut("minecraft:" + prefix + "_slab", 2)
-                .offerTo(output, "cutting_machine/slabs/" + prefix);
+                .itemIn(itemInstance("minecraft:" + prefix + "_planks"), 1)
+                .itemOut(itemInstance("minecraft:" + prefix + "_slab"), 2)
+                .save(output, "cutting_machine/slabs/" + prefix);
 
         // packer
 
         machine(MIMachineRecipeTypes.PACKER, 2, 100)
-                .itemIn("minecraft:" + prefix + "_" + suffix, 4)
-                .itemOut("minecraft:" + prefix + "_" + packedSuffix, 3)
-                .offerTo(output, "packer/wood/" + prefix);
+                .itemIn(itemInstance("minecraft:" + prefix + "_" + suffix), 4)
+                .itemOut(itemInstance("minecraft:" + prefix + "_" + packedSuffix), 3)
+                .save(output, "packer/wood/" + prefix);
 
         machine(MIMachineRecipeTypes.PACKER, 2, 100)
-                .itemIn("minecraft:stripped_" + prefix + "_" + suffix, 4)
-                .itemOut("minecraft:stripped_" + prefix + "_" + packedSuffix, 3)
-                .offerTo(output, "packer/stripped_wood/" + prefix);
+                .itemIn(itemInstance("minecraft:stripped_" + prefix + "_" + suffix), 4)
+                .itemOut(itemInstance("minecraft:stripped_" + prefix + "_" + packedSuffix), 3)
+                .save(output, "packer/stripped_wood/" + prefix);
     }
 
     public static class Runner extends RecipeProvider.Runner {

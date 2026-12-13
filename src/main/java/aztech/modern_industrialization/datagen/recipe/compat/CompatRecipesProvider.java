@@ -24,13 +24,12 @@
 
 package aztech.modern_industrialization.datagen.recipe.compat;
 
-import aztech.modern_industrialization.MIFluids;
+import aztech.modern_industrialization.MI;
 import aztech.modern_industrialization.datagen.recipe.BaseRecipeProvider;
-import aztech.modern_industrialization.machines.init.MIMachineRecipeTypes;
 import aztech.modern_industrialization.machines.recipe.MachineRecipeBuilder;
 import aztech.modern_industrialization.machines.recipe.MachineRecipeType;
-import aztech.modern_industrialization.recipe.json.MIRecipeBuilder;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.data.recipes.RecipeBuilder;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.neoforged.neoforge.common.conditions.ICondition;
 import net.neoforged.neoforge.common.conditions.ModLoadedCondition;
@@ -56,13 +55,6 @@ public abstract class CompatRecipesProvider extends BaseRecipeProvider {
         return "%s_to_%s".formatted(input.replace('#', '_').replace(':', '_').replace('/', '_'), output.replace(':', '_'));
     }
 
-    protected final void addCuttingRecipe(String input, String output, int outputAmount) {
-        addCompatRecipe("cutting_machine/%s".formatted(formatRecipePath(input, output)), new MachineRecipeBuilder(fluids, items, MIMachineRecipeTypes.CUTTING_MACHINE, 2, 200)
-                .itemIn(input, 1)
-                .fluidIn(MIFluids.LUBRICANT, 1)
-                .itemOut(output, outputAmount));
-    }
-
     protected final void addMiRecipe(MachineRecipeType machine, String input, String output, int outputAmount) {
         addMiRecipe(machine, input, output, outputAmount, 2, 200);
     }
@@ -73,11 +65,13 @@ public abstract class CompatRecipesProvider extends BaseRecipeProvider {
 
     protected final void addMiRecipe(MachineRecipeType machine, String input, int inputAmount, String output, int outputAmount, int eu, int duration) {
         String id = "%s/%s".formatted(machine.getPath(), formatRecipePath(input, output));
-        addCompatRecipe(id, new MachineRecipeBuilder(fluids, items, machine, eu, duration).itemIn(input, inputAmount).itemOut(output, outputAmount));
+        addCompatRecipe(id, new MachineRecipeBuilder(fluids, items, machine, eu, duration)
+                .itemIn(itemOrTag(input), inputAmount)
+                .itemOut(itemInstance(output), outputAmount));
     }
 
-    protected final void addCompatRecipe(String id, MIRecipeBuilder recipeJson) {
+    protected final void addCompatRecipe(String id, RecipeBuilder recipeJson) {
         id = "compat/%s/%s".formatted(compatModId, id);
-        recipeJson.offerTo(output.withConditions(conditions), id);
+        recipeJson.save(output.withConditions(conditions), MI.id(id).toString());
     }
 }

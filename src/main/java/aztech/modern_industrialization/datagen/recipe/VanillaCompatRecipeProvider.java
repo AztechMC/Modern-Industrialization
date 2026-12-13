@@ -24,17 +24,19 @@
 
 package aztech.modern_industrialization.datagen.recipe;
 
+import aztech.modern_industrialization.MI;
 import aztech.modern_industrialization.MIFluids;
 import aztech.modern_industrialization.MIItem;
 import aztech.modern_industrialization.machines.init.MIMachineRecipeTypes;
 import aztech.modern_industrialization.machines.recipe.MachineRecipeBuilder;
-import aztech.modern_industrialization.recipe.json.ShapelessRecipeBuilder;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.PackOutput;
+import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.data.recipes.RecipeProvider;
+import net.minecraft.data.recipes.ShapelessRecipeBuilder;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -113,11 +115,11 @@ public class VanillaCompatRecipeProvider extends BaseRecipeProvider {
         machine(MIMachineRecipeTypes.MACERATOR, 2, 100)
                 .itemIn(Items.STONE, 1)
                 .itemOut(Items.COBBLESTONE, 1)
-                .offerTo(output, "vanilla_recipes/macerator/stone_to_cobblestone");
+                .save(output, "vanilla_recipes/macerator/stone_to_cobblestone");
         machine(MIMachineRecipeTypes.COMPRESSOR, 2, 100)
                 .itemIn(Items.STRING, 4)
                 .itemOut(Items.WHITE_WOOL, 1)
-                .offerTo(output, "vanilla_recipes/compressor/string_to_wool");
+                .save(output, "vanilla_recipes/compressor/string_to_wool");
         generateGrasslike(Ingredient.of(Items.WHEAT_SEEDS), Items.GRASS_BLOCK);
         generateGrasslike(Ingredient.of(items.getOrThrow(Tags.Items.MUSHROOMS)), Items.MYCELIUM);
         generateGrasslike(Ingredient.of(Items.SPRUCE_SAPLING), Items.PODZOL);
@@ -134,19 +136,23 @@ public class VanillaCompatRecipeProvider extends BaseRecipeProvider {
                 .itemIn(from, 1)
                 .fluidIn(MIFluids.OXYGEN, 100)
                 .itemOut(to, 1)
-                .offerTo(output, "vanilla_recipes/oxidation/" + BuiltInRegistries.ITEM.getKey(from).getPath());
+                .save(output, "vanilla_recipes/oxidation/" + BuiltInRegistries.ITEM.getKey(from).getPath());
     }
 
     private void generateWax(Item from, Item to) {
-        var recipe = ShapelessRecipeBuilder.shapeless(to).requires(from).requires(MIItem.WAX);
-        recipe.offerTo(output, "vanilla_recipes/waxing/" + BuiltInRegistries.ITEM.getKey(from).getPath());
+        var recipe = ShapelessRecipeBuilder.shapeless(items, RecipeCategory.MISC, to)
+                .requires(from)
+                .requires(MIItem.WAX)
+                .group(MI.id("waxing").toString())
+                .unlockedBy("has_wax", has(MIItem.WAX));
+        recipe.save(output, MI.id("vanilla_recipes/waxing/" + BuiltInRegistries.ITEM.getKey(from).getPath()).toString());
 
         MachineRecipeBuilder chemicalReactorRecipe = machine(MIMachineRecipeTypes.CHEMICAL_REACTOR, 8, 100)
                 .itemIn(from, 1)
                 .itemIn(MIItem.WAX, 1)
                 .itemOut(to, 1);
 
-        chemicalReactorRecipe.offerTo(output, "vanilla_recipes/chemical_reactor/waxing/" + BuiltInRegistries.ITEM.getKey(from).getPath());
+        chemicalReactorRecipe.save(output, "vanilla_recipes/chemical_reactor/waxing/" + BuiltInRegistries.ITEM.getKey(from).getPath());
     }
 
     private void generateGrasslike(Ingredient from, Item to) {
@@ -155,7 +161,7 @@ public class VanillaCompatRecipeProvider extends BaseRecipeProvider {
                 .itemIn(Items.DIRT, 1)
                 .itemIn(from, 1, 0)
                 .itemOut(to, 1)
-                .offerTo(output, "vanilla_recipes/chemical_reactor/grasslike/" + BuiltInRegistries.ITEM.getKey(to).getPath());
+                .save(output, "vanilla_recipes/chemical_reactor/grasslike/" + BuiltInRegistries.ITEM.getKey(to).getPath());
     }
 
     public static class Runner extends RecipeProvider.Runner {

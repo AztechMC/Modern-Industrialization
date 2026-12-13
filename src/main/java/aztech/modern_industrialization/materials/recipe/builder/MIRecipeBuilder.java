@@ -80,7 +80,7 @@ public class MIRecipeBuilder extends MIRecipeJson<MIRecipeBuilder> implements Ma
         if (part == null) {
             canceled = true;
         } else {
-            itemIn(part.getItemId(), amount);
+            itemIn(part.asItem(), amount);
         }
         return this;
     }
@@ -102,7 +102,7 @@ public class MIRecipeBuilder extends MIRecipeJson<MIRecipeBuilder> implements Ma
         if (part == null) {
             canceled = true;
         } else {
-            return itemOut(part.getItemId(), amount);
+            return itemOut(part.asItem(), amount);
         }
         return this;
     }
@@ -115,7 +115,7 @@ public class MIRecipeBuilder extends MIRecipeJson<MIRecipeBuilder> implements Ma
         if (part == null) {
             canceled = true;
         } else {
-            return itemOut(part.getItemId(), amount, probability);
+            return itemOut(part.asItem(), amount, probability);
         }
         return this;
     }

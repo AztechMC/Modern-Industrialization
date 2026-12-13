@@ -1,6 +1,7 @@
 {
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
+  "group": "modern_industrialization:waxing",
   "ingredients": [
     "minecraft:exposed_copper_bulb",
     "modern_industrialization:wax"

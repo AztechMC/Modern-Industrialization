@@ -8,12 +8,12 @@
       "ingredient": "modern_industrialization:bronze_curved_plate"
     },
     {
-      "amount": 1,
-      "ingredient": "#c:dyes/yellow"
-    },
-    {
       "amount": 2,
       "ingredient": "#c:gears/steel"
+    },
+    {
+      "amount": 1,
+      "ingredient": "#c:dyes/yellow"
     }
   ],
   "item_outputs": [

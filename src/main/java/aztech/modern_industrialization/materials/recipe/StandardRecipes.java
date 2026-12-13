@@ -217,7 +217,7 @@ public final class StandardRecipes {
                 .addPartOutput(CABLE, 3);
 
         new MIRecipeBuilder(ctx, MIMachineRecipeTypes.ASSEMBLER, "fuel_rod", 16, 200)
-                .itemIn("modern_industrialization:blastproof_alloy_curved_plate", 2)
+                .addTaggedPartInput(MIMaterials.BLASTPROOF_ALLOY.getPart(CURVED_PLATE), 2)
                 .itemIn(MIItem.LARGE_MOTOR, 1)
                 .itemIn(MIItem.ROBOT_ARM, 2)
                 .addTaggedPartInput(ROD, 18)
@@ -292,6 +292,6 @@ public final class StandardRecipes {
         new MIRecipeBuilder(ctx, MIMachineRecipeTypes.CUTTING_MACHINE, name)
                 .addTaggedPartInput(inputPart, 1)
                 .addPartOutput(outputPart, amount)
-                .fluidIn("modern_industrialization:lubricant", 1);
+                .fluidIn(MIFluids.LUBRICANT, 1);
     }
 }

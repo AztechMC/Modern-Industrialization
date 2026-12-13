@@ -68,7 +68,14 @@ public class AggregateDataProvider implements DataProvider {
     public CompletableFuture<?> run(CachedOutput output) {
         LOGGER.info("Will run the following providers in parallel:" +
                 providers.stream().map(provider -> "\n - Modern Industrialization/%s".formatted(provider.getName())).collect(Collectors.joining()));
-        return CompletableFuture.allOf(providers.stream().map(provider -> provider.run(output)).toArray(CompletableFuture[]::new));
+        return CompletableFuture.allOf(providers.stream()
+                .map(provider -> provider
+                        .run(output)
+                        .exceptionally(ex -> {
+                            LOGGER.error("Failed to run datagen for {}", provider.getName(), ex);
+                            throw new RuntimeException(ex);
+                        }))
+                .toArray(CompletableFuture[]::new));
     }
 
     @Override

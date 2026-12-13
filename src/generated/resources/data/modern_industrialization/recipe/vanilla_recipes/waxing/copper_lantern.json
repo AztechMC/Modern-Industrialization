@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "group": "modern_industrialization:waxing",
+  "ingredients": [
+    "minecraft:copper_lantern",
+    "modern_industrialization:wax"
+  ],
+  "result": {
+    "id": "minecraft:waxed_copper_lantern"
+  }
+}

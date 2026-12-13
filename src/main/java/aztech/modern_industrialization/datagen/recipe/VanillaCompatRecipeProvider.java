@@ -29,6 +29,7 @@ import aztech.modern_industrialization.MIFluids;
 import aztech.modern_industrialization.MIItem;
 import aztech.modern_industrialization.machines.init.MIMachineRecipeTypes;
 import aztech.modern_industrialization.machines.recipe.MachineRecipeBuilder;
+import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -39,6 +40,7 @@ import net.minecraft.data.recipes.RecipeProvider;
 import net.minecraft.data.recipes.ShapelessRecipeBuilder;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.WeatheringCopperItems;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.common.Tags;
@@ -53,63 +55,51 @@ public class VanillaCompatRecipeProvider extends BaseRecipeProvider {
 
     @Override
     public void buildRecipes() {
-        generateCopperOxidation(Items.COPPER_BLOCK, Items.EXPOSED_COPPER, Items.WEATHERED_COPPER, Items.OXIDIZED_COPPER);
-        generateCopperOxidation(Items.CUT_COPPER, Items.EXPOSED_CUT_COPPER, Items.WEATHERED_CUT_COPPER, Items.OXIDIZED_CUT_COPPER);
-        generateCopperOxidation(Items.CUT_COPPER_SLAB, Items.EXPOSED_CUT_COPPER_SLAB, Items.WEATHERED_CUT_COPPER_SLAB, Items.OXIDIZED_CUT_COPPER_SLAB);
-        generateCopperOxidation(Items.CUT_COPPER_STAIRS, Items.EXPOSED_CUT_COPPER_STAIRS, Items.WEATHERED_CUT_COPPER_STAIRS, Items.OXIDIZED_CUT_COPPER_STAIRS);
-        generateCopperOxidation(Items.COPPER_BULB, Items.EXPOSED_COPPER_BULB, Items.WEATHERED_COPPER_BULB, Items.OXIDIZED_COPPER_BULB);
-        generateCopperOxidation(Items.COPPER_DOOR, Items.EXPOSED_COPPER_DOOR, Items.WEATHERED_COPPER_DOOR, Items.OXIDIZED_COPPER_DOOR);
-        generateCopperOxidation(Items.COPPER_TRAPDOOR, Items.EXPOSED_COPPER_TRAPDOOR, Items.WEATHERED_COPPER_TRAPDOOR, Items.OXIDIZED_COPPER_TRAPDOOR);
-        generateCopperOxidation(Items.CHISELED_COPPER, Items.EXPOSED_CHISELED_COPPER, Items.WEATHERED_CHISELED_COPPER, Items.OXIDIZED_CHISELED_COPPER);
-        generateCopperOxidation(Items.COPPER_GRATE, Items.EXPOSED_COPPER_GRATE, Items.WEATHERED_COPPER_GRATE, Items.OXIDIZED_COPPER_GRATE);
-        // waxed variants
-        generateCopperOxidation(Items.WAXED_COPPER_BLOCK, Items.WAXED_EXPOSED_COPPER, Items.WAXED_WEATHERED_COPPER, Items.WAXED_OXIDIZED_COPPER);
-        generateCopperOxidation(Items.WAXED_CUT_COPPER, Items.WAXED_EXPOSED_CUT_COPPER, Items.WAXED_WEATHERED_CUT_COPPER, Items.WAXED_OXIDIZED_CUT_COPPER);
-        generateCopperOxidation(Items.WAXED_CUT_COPPER_SLAB, Items.WAXED_EXPOSED_CUT_COPPER_SLAB, Items.WAXED_WEATHERED_CUT_COPPER_SLAB, Items.WAXED_OXIDIZED_CUT_COPPER_SLAB);
-        generateCopperOxidation(Items.WAXED_CUT_COPPER_STAIRS, Items.WAXED_EXPOSED_CUT_COPPER_STAIRS, Items.WAXED_WEATHERED_CUT_COPPER_STAIRS, Items.WAXED_OXIDIZED_CUT_COPPER_STAIRS);
-        generateCopperOxidation(Items.WAXED_COPPER_BULB, Items.WAXED_EXPOSED_COPPER_BULB, Items.WAXED_WEATHERED_COPPER_BULB, Items.WAXED_OXIDIZED_COPPER_BULB);
-        generateCopperOxidation(Items.WAXED_COPPER_DOOR, Items.WAXED_EXPOSED_COPPER_DOOR, Items.WAXED_WEATHERED_COPPER_DOOR, Items.WAXED_OXIDIZED_COPPER_DOOR);
-        generateCopperOxidation(Items.WAXED_COPPER_TRAPDOOR, Items.WAXED_EXPOSED_COPPER_TRAPDOOR, Items.WAXED_WEATHERED_COPPER_TRAPDOOR, Items.WAXED_OXIDIZED_COPPER_TRAPDOOR);
-        generateCopperOxidation(Items.WAXED_CHISELED_COPPER, Items.WAXED_EXPOSED_CHISELED_COPPER, Items.WAXED_WEATHERED_CHISELED_COPPER, Items.WAXED_OXIDIZED_CHISELED_COPPER);
-        generateCopperOxidation(Items.WAXED_COPPER_GRATE, Items.WAXED_EXPOSED_COPPER_GRATE, Items.WAXED_WEATHERED_COPPER_GRATE, Items.WAXED_OXIDIZED_COPPER_GRATE);
+        List<WeatheringCopperItems> copperItems = List.of(
+                new WeatheringCopperItems(
+                        Items.COPPER_BLOCK, Items.EXPOSED_COPPER, Items.WEATHERED_COPPER, Items.OXIDIZED_COPPER,
+                        Items.WAXED_COPPER_BLOCK, Items.WAXED_EXPOSED_COPPER, Items.WAXED_WEATHERED_COPPER, Items.WAXED_OXIDIZED_COPPER),
+                new WeatheringCopperItems(
+                        Items.CUT_COPPER, Items.EXPOSED_CUT_COPPER, Items.WEATHERED_CUT_COPPER, Items.OXIDIZED_CUT_COPPER,
+                        Items.WAXED_CUT_COPPER, Items.WAXED_EXPOSED_CUT_COPPER, Items.WAXED_WEATHERED_CUT_COPPER, Items.WAXED_OXIDIZED_CUT_COPPER),
+                new WeatheringCopperItems(
+                        Items.CUT_COPPER_SLAB, Items.EXPOSED_CUT_COPPER_SLAB, Items.WEATHERED_CUT_COPPER_SLAB, Items.OXIDIZED_CUT_COPPER_SLAB,
+                        Items.WAXED_CUT_COPPER_SLAB, Items.WAXED_EXPOSED_CUT_COPPER_SLAB, Items.WAXED_WEATHERED_CUT_COPPER_SLAB, Items.WAXED_OXIDIZED_CUT_COPPER_SLAB),
+                new WeatheringCopperItems(
+                        Items.CUT_COPPER_STAIRS, Items.EXPOSED_CUT_COPPER_STAIRS, Items.WEATHERED_CUT_COPPER_STAIRS, Items.OXIDIZED_CUT_COPPER_STAIRS,
+                        Items.WAXED_CUT_COPPER_STAIRS, Items.WAXED_EXPOSED_CUT_COPPER_STAIRS, Items.WAXED_WEATHERED_CUT_COPPER_STAIRS, Items.WAXED_OXIDIZED_CUT_COPPER_STAIRS),
+                new WeatheringCopperItems(
+                        Items.COPPER_BULB, Items.EXPOSED_COPPER_BULB, Items.WEATHERED_COPPER_BULB, Items.OXIDIZED_COPPER_BULB,
+                        Items.WAXED_COPPER_BULB, Items.WAXED_EXPOSED_COPPER_BULB, Items.WAXED_WEATHERED_COPPER_BULB, Items.WAXED_OXIDIZED_COPPER_BULB),
+                new WeatheringCopperItems(
+                        Items.COPPER_DOOR, Items.EXPOSED_COPPER_DOOR, Items.WEATHERED_COPPER_DOOR, Items.OXIDIZED_COPPER_DOOR,
+                        Items.WAXED_COPPER_DOOR, Items.WAXED_EXPOSED_COPPER_DOOR, Items.WAXED_WEATHERED_COPPER_DOOR, Items.WAXED_OXIDIZED_COPPER_DOOR),
+                new WeatheringCopperItems(
+                        Items.COPPER_TRAPDOOR, Items.EXPOSED_COPPER_TRAPDOOR, Items.WEATHERED_COPPER_TRAPDOOR, Items.OXIDIZED_COPPER_TRAPDOOR,
+                        Items.WAXED_COPPER_TRAPDOOR, Items.WAXED_EXPOSED_COPPER_TRAPDOOR, Items.WAXED_WEATHERED_COPPER_TRAPDOOR, Items.WAXED_OXIDIZED_COPPER_TRAPDOOR),
+                new WeatheringCopperItems(
+                        Items.CHISELED_COPPER, Items.EXPOSED_CHISELED_COPPER, Items.WEATHERED_CHISELED_COPPER, Items.OXIDIZED_CHISELED_COPPER,
+                        Items.WAXED_CHISELED_COPPER, Items.WAXED_EXPOSED_CHISELED_COPPER, Items.WAXED_WEATHERED_CHISELED_COPPER, Items.WAXED_OXIDIZED_CHISELED_COPPER),
+                new WeatheringCopperItems(
+                        Items.COPPER_GRATE, Items.EXPOSED_COPPER_GRATE, Items.WEATHERED_COPPER_GRATE, Items.OXIDIZED_COPPER_GRATE,
+                        Items.WAXED_COPPER_GRATE, Items.WAXED_EXPOSED_COPPER_GRATE, Items.WAXED_WEATHERED_COPPER_GRATE, Items.WAXED_OXIDIZED_COPPER_GRATE),
+                new WeatheringCopperItems(
+                        Items.COPPER_CHEST, Items.EXPOSED_COPPER_CHEST, Items.WEATHERED_COPPER_CHEST, Items.OXIDIZED_COPPER_CHEST,
+                        Items.WAXED_COPPER_CHEST, Items.WAXED_EXPOSED_COPPER_CHEST, Items.WAXED_WEATHERED_COPPER_CHEST, Items.WAXED_OXIDIZED_COPPER_CHEST),
+                new WeatheringCopperItems(
+                        Items.LIGHTNING_ROD, Items.EXPOSED_LIGHTNING_ROD, Items.WEATHERED_LIGHTNING_ROD, Items.OXIDIZED_LIGHTNING_ROD,
+                        Items.WAXED_LIGHTNING_ROD, Items.WAXED_EXPOSED_LIGHTNING_ROD, Items.WAXED_WEATHERED_LIGHTNING_ROD, Items.WAXED_OXIDIZED_LIGHTNING_ROD),
+                new WeatheringCopperItems(
+                        Items.COPPER_GOLEM_STATUE, Items.EXPOSED_COPPER_GOLEM_STATUE, Items.WEATHERED_COPPER_GOLEM_STATUE, Items.OXIDIZED_COPPER_GOLEM_STATUE,
+                        Items.WAXED_COPPER_GOLEM_STATUE, Items.WAXED_EXPOSED_COPPER_GOLEM_STATUE, Items.WAXED_WEATHERED_COPPER_GOLEM_STATUE, Items.WAXED_OXIDIZED_COPPER_GOLEM_STATUE),
+                Items.COPPER_CHAIN,
+                Items.COPPER_BARS,
+                Items.COPPER_LANTERN);
 
-        // wax
-        generateWax(Items.COPPER_BLOCK, Items.WAXED_COPPER_BLOCK);
-        generateWax(Items.CUT_COPPER, Items.WAXED_CUT_COPPER);
-        generateWax(Items.CUT_COPPER_SLAB, Items.WAXED_CUT_COPPER_SLAB);
-        generateWax(Items.CUT_COPPER_STAIRS, Items.WAXED_CUT_COPPER_STAIRS);
-        generateWax(Items.COPPER_BULB, Items.WAXED_COPPER_BULB);
-        generateWax(Items.COPPER_DOOR, Items.WAXED_COPPER_DOOR);
-        generateWax(Items.COPPER_TRAPDOOR, Items.WAXED_COPPER_TRAPDOOR);
-        generateWax(Items.CHISELED_COPPER, Items.WAXED_CHISELED_COPPER);
-        generateWax(Items.COPPER_GRATE, Items.WAXED_COPPER_GRATE);
-        generateWax(Items.EXPOSED_COPPER, Items.WAXED_EXPOSED_COPPER);
-        generateWax(Items.EXPOSED_CUT_COPPER, Items.WAXED_EXPOSED_CUT_COPPER);
-        generateWax(Items.EXPOSED_CUT_COPPER_SLAB, Items.WAXED_EXPOSED_CUT_COPPER_SLAB);
-        generateWax(Items.EXPOSED_CUT_COPPER_STAIRS, Items.WAXED_EXPOSED_CUT_COPPER_STAIRS);
-        generateWax(Items.EXPOSED_COPPER_BULB, Items.WAXED_EXPOSED_COPPER_BULB);
-        generateWax(Items.EXPOSED_COPPER_DOOR, Items.WAXED_EXPOSED_COPPER_DOOR);
-        generateWax(Items.EXPOSED_COPPER_TRAPDOOR, Items.WAXED_EXPOSED_COPPER_TRAPDOOR);
-        generateWax(Items.EXPOSED_CHISELED_COPPER, Items.WAXED_EXPOSED_CHISELED_COPPER);
-        generateWax(Items.EXPOSED_COPPER_GRATE, Items.WAXED_EXPOSED_COPPER_GRATE);
-        generateWax(Items.WEATHERED_COPPER, Items.WAXED_WEATHERED_COPPER);
-        generateWax(Items.WEATHERED_CUT_COPPER, Items.WAXED_WEATHERED_CUT_COPPER);
-        generateWax(Items.WEATHERED_CUT_COPPER_SLAB, Items.WAXED_WEATHERED_CUT_COPPER_SLAB);
-        generateWax(Items.WEATHERED_CUT_COPPER_STAIRS, Items.WAXED_WEATHERED_CUT_COPPER_STAIRS);
-        generateWax(Items.WEATHERED_COPPER_BULB, Items.WAXED_WEATHERED_COPPER_BULB);
-        generateWax(Items.WEATHERED_COPPER_DOOR, Items.WAXED_WEATHERED_COPPER_DOOR);
-        generateWax(Items.WEATHERED_COPPER_TRAPDOOR, Items.WAXED_WEATHERED_COPPER_TRAPDOOR);
-        generateWax(Items.WEATHERED_CHISELED_COPPER, Items.WAXED_WEATHERED_CHISELED_COPPER);
-        generateWax(Items.WEATHERED_COPPER_GRATE, Items.WAXED_WEATHERED_COPPER_GRATE);
-        generateWax(Items.OXIDIZED_COPPER, Items.WAXED_OXIDIZED_COPPER);
-        generateWax(Items.OXIDIZED_CUT_COPPER, Items.WAXED_OXIDIZED_CUT_COPPER);
-        generateWax(Items.OXIDIZED_CUT_COPPER_SLAB, Items.WAXED_OXIDIZED_CUT_COPPER_SLAB);
-        generateWax(Items.OXIDIZED_CUT_COPPER_STAIRS, Items.WAXED_OXIDIZED_CUT_COPPER_STAIRS);
-        generateWax(Items.OXIDIZED_COPPER_BULB, Items.WAXED_OXIDIZED_COPPER_BULB);
-        generateWax(Items.OXIDIZED_COPPER_DOOR, Items.WAXED_OXIDIZED_COPPER_DOOR);
-        generateWax(Items.OXIDIZED_COPPER_TRAPDOOR, Items.WAXED_OXIDIZED_COPPER_TRAPDOOR);
-        generateWax(Items.OXIDIZED_CHISELED_COPPER, Items.WAXED_OXIDIZED_CHISELED_COPPER);
-        generateWax(Items.OXIDIZED_COPPER_GRATE, Items.WAXED_OXIDIZED_COPPER_GRATE);
+        for (var group : copperItems) {
+            generateCopperOxidation(group);
+            generateWax(group);
+        }
 
         // misc recipes
         machine(MIMachineRecipeTypes.MACERATOR, 2, 100)
@@ -129,6 +119,11 @@ public class VanillaCompatRecipeProvider extends BaseRecipeProvider {
         oxidize(unaffected, exposed);
         oxidize(exposed, weathered);
         oxidize(weathered, oxidized);
+    }
+
+    private void generateCopperOxidation(WeatheringCopperItems items) {
+        generateCopperOxidation(items.unaffected(), items.exposed(), items.weathered(), items.oxidized());
+        generateCopperOxidation(items.waxed(), items.waxedExposed(), items.waxedWeathered(), items.waxedOxidized());
     }
 
     private void oxidize(Item from, Item to) {
@@ -153,6 +148,13 @@ public class VanillaCompatRecipeProvider extends BaseRecipeProvider {
                 .itemOut(to, 1);
 
         chemicalReactorRecipe.save(output, "vanilla_recipes/chemical_reactor/waxing/" + BuiltInRegistries.ITEM.getKey(from).getPath());
+    }
+
+    private void generateWax(WeatheringCopperItems items) {
+        generateWax(items.unaffected(), items.waxed());
+        generateWax(items.exposed(), items.waxedExposed());
+        generateWax(items.weathered(), items.waxedWeathered());
+        generateWax(items.oxidized(), items.waxedOxidized());
     }
 
     private void generateGrasslike(Ingredient from, Item to) {

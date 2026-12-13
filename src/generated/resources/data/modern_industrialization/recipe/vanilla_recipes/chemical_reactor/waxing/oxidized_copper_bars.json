@@ -1,0 +1,21 @@
+{
+  "type": "modern_industrialization:chemical_reactor",
+  "duration": 100,
+  "eu": 8,
+  "item_inputs": [
+    {
+      "amount": 1,
+      "ingredient": "minecraft:oxidized_copper_bars"
+    },
+    {
+      "amount": 1,
+      "ingredient": "modern_industrialization:wax"
+    }
+  ],
+  "item_outputs": [
+    {
+      "amount": 1,
+      "id": "minecraft:waxed_oxidized_copper_bars"
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "modern_industrialization:vanilla_recipes/waxing/weathered_copper_golem_statue"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_wax": {
+      "conditions": {
+        "items": [
+          {
+            "items": "modern_industrialization:wax"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_wax"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "modern_industrialization:vanilla_recipes/waxing/weathered_copper_golem_statue"
+    ]
+  }
+}

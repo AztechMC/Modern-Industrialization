@@ -30,7 +30,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 
-public class MIItemStorage extends MIStorage<Item, ItemResource, ConfigurableItemStack> implements WhitelistedItemStorage {
+public class MIItemStorage extends MIStorage<Item, ItemResource, ConfigurableItemStack> implements WhitelistedItemStorage, FilledItemStorage {
     public MIItemStorage(List<ConfigurableItemStack> stacks) {
         super(stacks, false);
     }
@@ -53,5 +53,15 @@ public class MIItemStorage extends MIStorage<Item, ItemResource, ConfigurableIte
                 whitelist.add(stack.getLockedInstance());
             }
         }
+    }
+
+    @Override
+    public boolean isFull() {
+        for (var stack : stacks) {
+            if (!stack.isLockedTo(Items.AIR) && stack.getAmount() < stack.getCapacity()) {
+                return false;
+            }
+        }
+        return true;
     }
 }

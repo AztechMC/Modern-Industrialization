@@ -27,15 +27,19 @@ package aztech.modern_industrialization.blocks.storage.barrel;
 import aztech.modern_industrialization.MIComponents;
 import aztech.modern_industrialization.blocks.storage.AbstractStorageBlockEntity;
 import aztech.modern_industrialization.blocks.storage.ResourceStorage;
+import aztech.modern_industrialization.inventory.FilledItemStorage;
+import aztech.modern_industrialization.inventory.WhitelistedItemStorage;
+import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponentType;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 
-public class BarrelBlockEntity extends AbstractStorageBlockEntity<ItemResource> {
+public class BarrelBlockEntity extends AbstractStorageBlockEntity<ItemResource> implements WhitelistedItemStorage, FilledItemStorage {
     public BarrelBlockEntity(BlockEntityType type,
             BlockPos pos,
             BlockState state) {
@@ -66,5 +70,22 @@ public class BarrelBlockEntity extends AbstractStorageBlockEntity<ItemResource> 
     @Override
     public void saveResource(ItemResource resource, ValueOutput output) {
         output.store("item", ItemResource.OPTIONAL_CODEC, resource);
+    }
+
+    @Override
+    public boolean isFull() {
+        return amount >= behaviour.getCapacityForResource(resource);
+    }
+
+    @Override
+    public boolean currentlyWhitelisted() {
+        return this.isLocked() || !resource.isEmpty();
+    }
+
+    @Override
+    public void getWhitelistedItems(Set<Item> item) {
+        if (!resource.isEmpty()) {
+            item.add(resource.value());
+        }
     }
 }

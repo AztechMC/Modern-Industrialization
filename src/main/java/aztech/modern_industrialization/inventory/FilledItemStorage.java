@@ -34,7 +34,6 @@ public interface FilledItemStorage {
             return filled.isFull();
         }
         // Check the slots manually for fullness
-        // Beware that if a mod implements IItemHandler#getStackInSlot poorly (i.e. copies stacks each time it returns) this can do more harm than good
         for (int index = 0; index < handler.size(); index++) {
             if (handler.getAmountAsLong(index) < handler.getCapacityAsLong(index, ItemResource.EMPTY)) {
                 return false;

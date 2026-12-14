@@ -9,6 +9,8 @@ version="${mod_version}"
 displayName="Modern Industrialization"
 displayURL="https://github.com/AztechMC/Modern-Industrialization"
 logoFile="assets/modern_industrialization/milogo.png"
+modUrl="https://www.curseforge.com/minecraft/mc-mods/modern-industrialization"
+updateJSONURL="https://neoforge.curseupdate.com/405388/modern_industrialization"
 authors="Azerococo,Technici4n"
 description='''A modern industrial mod for Minecraft.'''
 

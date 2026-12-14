@@ -121,9 +121,9 @@ import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 public class MIClient {
     @SubscribeEvent
     private static void init(FMLConstructModEvent ignored) {
-        var modBus = ModLoadingContext.get().getActiveContainer().getEventBus();
-        Objects.requireNonNull(modBus);
         var modContainer = ModLoadingContext.get().getActiveContainer();
+        var modBus = modContainer.getEventBus();
+        Objects.requireNonNull(modBus);
 
         modContainer.registerConfig(ModConfig.Type.CLIENT, MIClientConfig.SPEC);
         modContainer.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
@@ -135,7 +135,7 @@ public class MIClient {
         DeferredBarrelTextRenderer.init();
         MultiblockHighlight.init(modBus);
         MIPipesClient.setupClient(modBus);
-        VersionEvents.init(ModLoadingContext.get().getActiveContainer());
+        VersionEvents.init(modContainer);
 
         NeoForge.EVENT_BUS.addListener(RenderFrameEvent.Pre.class, event -> {
             JetpackParticleAdder.addJetpackParticles(Minecraft.getInstance());

@@ -24,13 +24,16 @@
 
 package aztech.modern_industrialization.client.misc;
 
+import aztech.modern_industrialization.MI;
 import aztech.modern_industrialization.MIText;
 import aztech.modern_industrialization.config.MIClientConfig;
+import java.net.URISyntaxException;
 import java.util.*;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.Style;
+import net.minecraft.util.Util;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.VersionChecker;
@@ -59,14 +62,18 @@ public class VersionEvents {
             return;
         }
 
-        var targetVersion = result.target().toString();
-        var modUrl = modUrlOptional.get().toString();
-        Style styleClick = Style.EMPTY.withClickEvent(new ClickEvent(ClickEvent.Action.OPEN_URL, modUrl))
-                .applyFormat(ChatFormatting.UNDERLINE)
-                .applyFormat(ChatFormatting.GREEN)
-                .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, MIText.ClickUrl.text()));
-        player.sendSystemMessage(MIText.NewVersion.text(targetVersion,
-                MIText.CurseForge.text().setStyle(styleClick)));
+        try {
+            var targetVersion = result.target().toString();
+            var modUrl = modUrlOptional.get().toString();
+            Style styleClick = Style.EMPTY.withClickEvent(new ClickEvent.OpenUrl(Util.parseAndValidateUntrustedUri(modUrl)))
+                    .applyFormat(ChatFormatting.UNDERLINE)
+                    .applyFormat(ChatFormatting.GREEN)
+                    .withHoverEvent(new HoverEvent.ShowText(MIText.ClickUrl.text()));
+            player.sendSystemMessage(MIText.NewVersion.text(targetVersion,
+                    MIText.CurseForge.text().setStyle(styleClick)));
+        } catch (URISyntaxException ex) {
+            MI.LOGGER.error("Failed to parse and validate mod url", ex);
+        }
     }
 
     public static void init(ModContainer modContainer) {

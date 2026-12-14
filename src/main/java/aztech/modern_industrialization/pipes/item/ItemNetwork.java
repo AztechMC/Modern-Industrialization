@@ -123,6 +123,7 @@ public class ItemNetwork extends PipeNetwork {
                     throw new ReportedException(crashReport);
                 }
             }
+            tx.commit();
         }
     }
 

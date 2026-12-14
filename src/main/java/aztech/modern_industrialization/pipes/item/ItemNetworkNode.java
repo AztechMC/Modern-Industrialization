@@ -40,7 +40,7 @@ import aztech.modern_industrialization.pipes.api.SavedPipeConfig;
 import aztech.modern_industrialization.pipes.gui.PipeScreenHandlerHelper;
 import aztech.modern_industrialization.pipes.impl.PipeBlockEntity;
 import aztech.modern_industrialization.pipes.impl.PipeNetworks;
-import aztech.modern_industrialization.util.TransferHelper;
+import aztech.modern_industrialization.transfer.MITransferUtil;
 import java.util.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -343,7 +343,7 @@ public class ItemNetworkNode extends PipeNetworkNode {
         }
 
         private int fetchItems(Player player, ItemResource what, int maxAmount) {
-            return TransferHelper.extractMatching(player.getInventory(), what::matches, maxAmount, false).getCount();
+            return MITransferUtil.extractMatchingItems(player, what::equals, maxAmount, false, null).amount();
         }
 
         private class ScreenHandlerFactory implements PipeMenuProvider {

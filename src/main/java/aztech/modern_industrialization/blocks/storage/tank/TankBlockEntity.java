@@ -41,6 +41,6 @@ public class TankBlockEntity extends AbstractTankBlockEntity {
 
     @Override
     public boolean onPlayerUse(Player player, InteractionHand hand) {
-        return FluidUtil.interactWithFluidHandler(player, hand, worldPosition, this);
+        return FluidUtil.interactWithFluidHandler(player, hand, worldPosition, this, null);
     }
 }

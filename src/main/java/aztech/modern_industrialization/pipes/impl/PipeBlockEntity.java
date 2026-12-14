@@ -37,8 +37,8 @@ import aztech.modern_industrialization.items.ConfigCardItem;
 import aztech.modern_industrialization.pipes.MIPipes;
 import aztech.modern_industrialization.pipes.api.*;
 import aztech.modern_industrialization.pipes.gui.PipeScreenHandlerHelper;
+import aztech.modern_industrialization.transfer.MITransferUtil;
 import aztech.modern_industrialization.util.NbtHelper;
-import aztech.modern_industrialization.util.TransferHelper;
 import aztech.modern_industrialization.util.WorldHelper;
 import com.mojang.logging.LogUtils;
 import java.util.*;
@@ -366,7 +366,7 @@ public class PipeBlockEntity extends FastBlockEntity implements PipeScreenHandle
 
         if (!player.getAbilities().instabuild && itemChanged) {
             var itemToUse = newCamouflage.getBlock().asItem();
-            var extracted = TransferHelper.extractMatching(player.getInventory(), s -> s.is(itemToUse), 1, true);
+            var extracted = MITransferUtil.extractMatchingItems(player, r -> r.is(itemToUse), 1, true, null);
 
             if (extracted.isEmpty()) {
                 player.sendOverlayMessage(MITooltips.line(MIText.ConfigCardNoCamouflageInInventory)

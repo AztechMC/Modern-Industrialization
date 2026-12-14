@@ -28,9 +28,9 @@ import aztech.modern_industrialization.MIFluids;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
-import net.neoforged.neoforge.fluids.FluidUtil;
-import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
-import net.neoforged.neoforge.items.wrapper.PlayerMainInvWrapper;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.transfer.ResourceHandlerUtil;
+import net.neoforged.neoforge.transfer.access.ItemAccess;
 
 public class LubricantHelper {
     public static final int mbPerTick = 25;
@@ -42,18 +42,14 @@ public class LubricantHelper {
             int rem = maxTick - tick;
             if (rem > 0) {
                 int maxAllowedLubricant = rem * mbPerTick;
-                FluidTank interactionTank = new FluidTank(maxAllowedLubricant, stack -> stack.getFluid() == MIFluids.LUBRICANT.asFluid());
-                var result = FluidUtil.tryEmptyContainerAndStow(
-                        player.getItemInHand(hand),
-                        interactionTank,
-                        new PlayerMainInvWrapper(player.getInventory()),
+                var handler = ItemAccess.forPlayerInteraction(player, hand).getCapability(Capabilities.Fluid.ITEM);
+                var extracted = ResourceHandlerUtil.extractFirst(
+                        handler,
+                        r -> r.is(MIFluids.LUBRICANT.asFluid()),
                         maxAllowedLubricant,
-                        player,
-                        true);
-
-                if (result.isSuccess() && interactionTank.getFluidAmount() >= mbPerTick) {
-                    crafter.increaseEfficiencyTicks(interactionTank.getFluidAmount() / mbPerTick);
-                    player.setItemInHand(hand, result.getResult());
+                        null);
+                if (extracted.amount() > 0) {
+                    crafter.increaseEfficiencyTicks(extracted.amount() / mbPerTick);
                     return InteractionResult.SUCCESS;
                 }
             }

@@ -45,9 +45,8 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.FluidUtil;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.fluid.FluidUtil;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 
 public class FluidPipeScreen extends PipeScreen<FluidPipeScreenHandler> {
@@ -100,7 +99,7 @@ public class FluidPipeScreen extends PipeScreen<FluidPipeScreenHandler> {
         FluidResource targetFluid = null;
         if (iface.getNetworkFluid().isEmpty()) {
             // Want to set the fluid
-            FluidResource fluid = FluidResource.of(FluidUtil.getFluidContained(menu.getCarried()).orElse(FluidStack.EMPTY));
+            FluidResource fluid = FluidResource.of(FluidUtil.getFirstStackContained(menu.getCarried()));
             if (!fluid.isEmpty()) {
                 targetFluid = fluid;
             }

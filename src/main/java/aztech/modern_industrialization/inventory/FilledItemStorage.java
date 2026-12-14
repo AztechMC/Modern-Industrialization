@@ -25,21 +25,12 @@
 package aztech.modern_industrialization.inventory;
 
 import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.ResourceHandlerUtil;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 
 public interface FilledItemStorage {
     static boolean isFull(ResourceHandler<ItemResource> handler) {
-        // If we have a FilledItemStorage implementation, check that since it will be faster
-        if (handler instanceof FilledItemStorage filled) {
-            return filled.isFull();
-        }
-        // Check the slots manually for fullness
-        for (int index = 0; index < handler.size(); index++) {
-            if (handler.getAmountAsLong(index) < handler.getCapacityAsLong(index, ItemResource.EMPTY)) {
-                return false;
-            }
-        }
-        return true;
+        return handler instanceof FilledItemStorage filled ? filled.isFull() : ResourceHandlerUtil.isFull(handler);
     }
 
     boolean isFull();

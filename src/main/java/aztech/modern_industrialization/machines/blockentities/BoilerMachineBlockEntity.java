@@ -50,10 +50,10 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.material.Fluids;
+import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidType;
-import net.neoforged.neoforge.fluids.FluidUtil;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.items.wrapper.PlayerInvWrapper;
+import net.neoforged.neoforge.transfer.ResourceHandlerUtil;
+import net.neoforged.neoforge.transfer.access.ItemAccess;
 
 public class BoilerMachineBlockEntity extends MachineBlockEntity implements Tickable {
     public static final int WATER_SLOT_X = 50;
@@ -140,11 +140,14 @@ public class BoilerMachineBlockEntity extends MachineBlockEntity implements Tick
     protected InteractionResult useItemOn(Player player, InteractionHand hand, Direction face) {
         var heldItem = player.getItemInHand(hand);
         if (!heldItem.isEmpty()) {
-            var waterSlotHandler = IFluidHandler.of(new MIFluidStorage(inventory.getFluidStacks().subList(0, 1)));
-            var result = FluidUtil.tryEmptyContainerAndStow(heldItem, waterSlotHandler, new PlayerInvWrapper(player.getInventory()),
-                    Integer.MAX_VALUE, player, true);
-            if (result.isSuccess()) {
-                player.setItemInHand(hand, result.getResult());
+            var handler = ItemAccess.forPlayerInteraction(player, hand).getCapability(Capabilities.Fluid.ITEM);
+            int inserted = ResourceHandlerUtil.move(
+                    handler,
+                    new MIFluidStorage(inventory.getFluidStacks().subList(0, 1)),
+                    s -> true,
+                    Integer.MAX_VALUE,
+                    null);
+            if (inserted > 0) {
                 return InteractionResult.SUCCESS;
             }
         }

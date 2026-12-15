@@ -29,16 +29,19 @@ import aztech.modern_industrialization.machines.guicomponents.ReiSlotLocking;
 import aztech.modern_industrialization.network.BasePacket;
 import aztech.modern_industrialization.network.MIStreamCodecs;
 import io.netty.buffer.ByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 
-public record ReiLockSlotsPacket(int containedId, ResourceLocation recipeId) implements BasePacket {
+public record ReiLockSlotsPacket(int containedId, ResourceLocation recipeId, boolean overwrite) implements BasePacket {
     public static final StreamCodec<ByteBuf, ReiLockSlotsPacket> STREAM_CODEC = StreamCodec.composite(
             MIStreamCodecs.BYTE,
             ReiLockSlotsPacket::containedId,
             ResourceLocation.STREAM_CODEC,
             ReiLockSlotsPacket::recipeId,
+            ByteBufCodecs.BOOL,
+            ReiLockSlotsPacket::overwrite,
             ReiLockSlotsPacket::new);
 
     @Override
@@ -53,7 +56,7 @@ public record ReiLockSlotsPacket(int containedId, ResourceLocation recipeId) imp
                 return;
 
             // Lock
-            slotLocking.slotLockable.lockSlots(recipeId, ctx.getPlayer().getInventory());
+            slotLocking.slotLockable.lockSlots(recipeId, ctx.getPlayer().getInventory(), overwrite);
         }
     }
 }

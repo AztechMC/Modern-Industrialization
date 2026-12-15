@@ -26,6 +26,7 @@ package aztech.modern_industrialization.client.compat.viewer.impl.jei;
 
 import aztech.modern_industrialization.client.machines.gui.MachineMenuClient;
 import aztech.modern_industrialization.client.machines.guicomponents.ReiSlotLockingClient;
+import aztech.modern_industrialization.config.MIClientConfig;
 import aztech.modern_industrialization.machines.recipe.MachineRecipe;
 import aztech.modern_industrialization.network.machines.ReiLockSlotsPacket;
 import java.util.Optional;
@@ -89,7 +90,7 @@ class MachineSlotLockingHandler implements IRecipeTransferHandler<MachineMenuCli
         if (slotLocking == null || !slotLocking.isLockingAllowed())
             return helper.createInternalError();
         if (doTransfer) {
-            new ReiLockSlotsPacket(menu.containerId, recipe.id()).sendToServer();
+            new ReiLockSlotsPacket(menu.containerId, recipe.id(), MIClientConfig.INSTANCE.overwriteSlotLocks.getAsBoolean()).sendToServer();
         }
         return null;
     }

@@ -61,6 +61,6 @@ public class ReiSlotLocking implements GuiComponentServer<Unit, Boolean> {
 
     @FunctionalInterface
     public interface SlotLockable {
-        void lockSlots(ResourceLocation recipeId, Inventory inventory);
+        void lockSlots(ResourceLocation recipeId, Inventory inventory, boolean overwrite);
     }
 }

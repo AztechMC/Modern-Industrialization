@@ -28,7 +28,7 @@ import aztech.modern_industrialization.MICapabilities;
 import aztech.modern_industrialization.api.energy.CableTier;
 import aztech.modern_industrialization.api.energy.CableTierHolder;
 import aztech.modern_industrialization.api.energy.EnergyApi;
-import aztech.modern_industrialization.api.energy.MIEnergyStorage;
+import aztech.modern_industrialization.api.energy.MIEnergyHandler;
 import aztech.modern_industrialization.api.machine.holder.EnergyComponentHolder;
 import aztech.modern_industrialization.machines.BEP;
 import aztech.modern_industrialization.machines.components.*;
@@ -73,7 +73,7 @@ public class ElectricCraftingMachineBlockEntity extends AbstractCraftingMachineB
     private final UpgradeComponent upgrades;
     private final OverdriveComponent overdrive;
     private final EnergyComponent energy;
-    private final MIEnergyStorage insertable;
+    private final MIEnergyHandler insertable;
 
     @Override
     public boolean isEnabled() {
@@ -95,7 +95,7 @@ public class ElectricCraftingMachineBlockEntity extends AbstractCraftingMachineB
 
     public static void registerEnergyApi(BlockEntityType<?> bet) {
         MICapabilities.onEvent(event -> {
-            event.registerBlockEntity(EnergyApi.SIDED, bet, (be, direction) -> ((ElectricCraftingMachineBlockEntity) be).insertable);
+            event.registerBlockEntity(EnergyApi.BLOCK, bet, (be, direction) -> ((ElectricCraftingMachineBlockEntity) be).insertable);
         });
     }
 

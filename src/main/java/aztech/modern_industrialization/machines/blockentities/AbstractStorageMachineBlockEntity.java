@@ -27,7 +27,7 @@ package aztech.modern_industrialization.machines.blockentities;
 import aztech.modern_industrialization.MICapabilities;
 import aztech.modern_industrialization.api.energy.CableTier;
 import aztech.modern_industrialization.api.energy.EnergyApi;
-import aztech.modern_industrialization.api.energy.MIEnergyStorage;
+import aztech.modern_industrialization.api.energy.MIEnergyHandler;
 import aztech.modern_industrialization.api.machine.holder.EnergyComponentHolder;
 import aztech.modern_industrialization.inventory.MIInventory;
 import aztech.modern_industrialization.machines.BEP;
@@ -56,8 +56,8 @@ public abstract class AbstractStorageMachineBlockEntity extends MachineBlockEnti
     protected final EnergyComponent energy;
     private final RedstoneControlComponent redstoneControl;
 
-    protected final MIEnergyStorage insertable;
-    protected final MIEnergyStorage extractable;
+    protected final MIEnergyHandler insertable;
+    protected final MIEnergyHandler extractable;
 
     protected final long euCapacity;
     protected final CableTier from, to;
@@ -182,7 +182,7 @@ public abstract class AbstractStorageMachineBlockEntity extends MachineBlockEnti
 
     public static void registerEnergyApi(BlockEntityType<?> bet) {
         MICapabilities.onEvent(event -> {
-            event.registerBlockEntity(EnergyApi.SIDED, bet, (be, direction) -> {
+            event.registerBlockEntity(EnergyApi.BLOCK, bet, (be, direction) -> {
                 AbstractStorageMachineBlockEntity abe = (AbstractStorageMachineBlockEntity) be;
 
                 if (abe.extractableOnOutputDirection) {

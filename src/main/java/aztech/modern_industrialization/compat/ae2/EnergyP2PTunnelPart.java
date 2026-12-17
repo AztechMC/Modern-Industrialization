@@ -44,20 +44,20 @@ import net.neoforged.neoforge.transfer.transaction.SnapshotJournal;
 import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
 public class EnergyP2PTunnelPart extends P2PTunnelPart<EnergyP2PTunnelPart> implements IGridTickable {
-    private final PartAdjacentApi<MIEnergyStorage> adjacentCapability;
-    private final MIEnergyStorage inputStorage = new InputEnergyStorage();
+    private final PartAdjacentApi<MIEnergyHandler> adjacentCapability;
+    private final MIEnergyHandler inputStorage = new InputEnergyHandler();
     private final EnergyBuffer outputBuffer = new EnergyBuffer();
-    private final MIEnergyStorage exposedOutput = new OutputEnergyStorage();
+    private final MIEnergyHandler exposedOutput = new OutputEnergyHandler();
 
     public EnergyP2PTunnelPart(IPartItem<?> partItem) {
         super(partItem);
 
         getMainNode().addService(IGridTickable.class, this);
 
-        this.adjacentCapability = new PartAdjacentApi<>(this, EnergyApi.SIDED);
+        this.adjacentCapability = new PartAdjacentApi<>(this, EnergyApi.BLOCK);
     }
 
-    public MIEnergyStorage getExposedApi() {
+    public MIEnergyHandler getExposedApi() {
         if (isOutput()) {
             return exposedOutput;
         } else {
@@ -108,8 +108,7 @@ public class EnergyP2PTunnelPart extends P2PTunnelPart<EnergyP2PTunnelPart> impl
         }
     }
 
-
-    private class InputEnergyStorage implements MIEnergyStorage.NoExtract {
+    private class InputEnergyHandler implements MIEnergyHandler.NoExtract {
         @Override
         public int insert(int maxAmount, TransactionContext transaction) {
             TransferPreconditions.checkNonNegative(maxAmount);
@@ -215,8 +214,8 @@ public class EnergyP2PTunnelPart extends P2PTunnelPart<EnergyP2PTunnelPart> impl
         }
     }
 
-    private class OutputEnergyStorage extends DelegatingEnergyHandler implements MIEnergyStorage {
-        public OutputEnergyStorage() {
+    private class OutputEnergyHandler extends DelegatingEnergyHandler implements MIEnergyHandler {
+        public OutputEnergyHandler() {
             super(outputBuffer);
         }
 

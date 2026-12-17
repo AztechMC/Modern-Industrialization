@@ -75,7 +75,7 @@ public class MIAEAddon {
     }
 
     public static void registerPartCapabilities(RegisterPartCapabilitiesEvent event) {
-        event.register(EnergyApi.SIDED, (part, context) -> part.getExposedApi(), EnergyP2PTunnelPart.class);
+        event.register(EnergyApi.BLOCK, (part, context) -> part.getExposedApi(), EnergyP2PTunnelPart.class);
     }
 
     public static void onInitializePipes() {

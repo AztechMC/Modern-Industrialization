@@ -26,19 +26,19 @@ package aztech.modern_industrialization.machines.helper;
 
 import aztech.modern_industrialization.api.energy.CableTier;
 import aztech.modern_industrialization.api.energy.EnergyApi;
-import aztech.modern_industrialization.api.energy.MIEnergyStorage;
+import aztech.modern_industrialization.api.energy.MIEnergyHandler;
 import aztech.modern_industrialization.machines.MachineBlockEntity;
 import aztech.modern_industrialization.machines.components.OrientationComponent;
 import net.minecraft.core.Direction;
 import net.neoforged.neoforge.transfer.energy.EnergyHandlerUtil;
 
 public class EnergyHelper {
-    public static void autoOutput(MachineBlockEntity machine, OrientationComponent orientation, CableTier output, MIEnergyStorage energySource) {
+    public static void autoOutput(MachineBlockEntity machine, OrientationComponent orientation, CableTier output, MIEnergyHandler energySource) {
         autoOutput(machine, orientation.outputDirection, output, energySource);
     }
 
-    public static void autoOutput(MachineBlockEntity machine, Direction side, CableTier output, MIEnergyStorage energySource) {
-        var storage = machine.getLevel().getCapability(EnergyApi.SIDED, machine.getBlockPos().relative(side), side.getOpposite());
+    public static void autoOutput(MachineBlockEntity machine, Direction side, CableTier output, MIEnergyHandler energySource) {
+        var storage = machine.getLevel().getCapability(EnergyApi.BLOCK, machine.getBlockPos().relative(side), side.getOpposite());
         if (storage != null && storage.canConnect(output)) {
             if (EnergyHandlerUtil.move(energySource, storage, Integer.MAX_VALUE, null) > 0) {
                 machine.setChanged();

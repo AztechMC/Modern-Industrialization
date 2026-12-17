@@ -25,7 +25,7 @@
 package aztech.modern_industrialization.machines.components;
 
 import aztech.modern_industrialization.api.energy.CableTier;
-import aztech.modern_industrialization.api.energy.MIEnergyStorage;
+import aztech.modern_industrialization.api.energy.MIEnergyHandler;
 import aztech.modern_industrialization.api.machine.component.MachineEnergyAccess;
 import aztech.modern_industrialization.machines.MachineComponent;
 import aztech.modern_industrialization.util.Simulation;
@@ -118,7 +118,7 @@ public class EnergyComponent implements MachineComponent.ServerOnly, MachineEner
         return ext;
     }
 
-    private abstract class EnergyStorage implements MIEnergyStorage {
+    private abstract class EnergyHandler implements MIEnergyHandler {
         @Override
         public long getAmountAsLong() {
             return storedEu;
@@ -130,8 +130,8 @@ public class EnergyComponent implements MachineComponent.ServerOnly, MachineEner
         }
     }
 
-    public MIEnergyStorage buildInsertable(Predicate<CableTier> canInsert) {
-        return new EnergyStorage() {
+    public MIEnergyHandler buildInsertable(Predicate<CableTier> canInsert) {
+        return new EnergyHandler() {
             @Override
             public int insert(int amount, TransactionContext transaction) {
                 Preconditions.checkArgument(amount >= 0, "May not insert < 0 energy.");
@@ -158,8 +158,8 @@ public class EnergyComponent implements MachineComponent.ServerOnly, MachineEner
         };
     }
 
-    public MIEnergyStorage buildExtractable(Predicate<CableTier> canExtract) {
-        return new EnergyStorage() {
+    public MIEnergyHandler buildExtractable(Predicate<CableTier> canExtract) {
+        return new EnergyHandler() {
             @Override
             public int insert(int amount, TransactionContext transaction) {
                 return 0;

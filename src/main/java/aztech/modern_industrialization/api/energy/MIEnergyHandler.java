@@ -28,7 +28,7 @@ import net.neoforged.neoforge.transfer.energy.EnergyHandler;
 import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 import org.jetbrains.annotations.ApiStatus;
 
-public interface MIEnergyStorage extends EnergyHandler {
+public interface MIEnergyHandler extends EnergyHandler {
     boolean canConnect(CableTier cableTier);
 
     default boolean supportsInsertion() {
@@ -54,7 +54,7 @@ public interface MIEnergyStorage extends EnergyHandler {
         };
     }
 
-    interface NoExtract extends MIEnergyStorage {
+    interface NoExtract extends MIEnergyHandler {
         @Override
         default boolean supportsExtraction() {
             return false;
@@ -66,7 +66,7 @@ public interface MIEnergyStorage extends EnergyHandler {
         }
     }
 
-    interface NoInsert extends MIEnergyStorage {
+    interface NoInsert extends MIEnergyHandler {
         @Override
         default boolean supportsInsertion() {
             return false;

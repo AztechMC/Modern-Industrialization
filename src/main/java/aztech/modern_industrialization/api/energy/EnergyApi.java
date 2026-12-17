@@ -47,15 +47,14 @@ import org.jspecify.annotations.Nullable;
  * So don't mix them up!
  */
 public class EnergyApi {
-    // TODO: rename to MIEnergyHandler, reorganize to match NeoForge caps
-    public static final BlockCapability<MIEnergyStorage, Direction> SIDED = BlockCapability
-            .createSided(MI.id("sided_mi_energy_storage"), MIEnergyStorage.class);
+    public static final BlockCapability<MIEnergyHandler, @Nullable Direction> BLOCK = BlockCapability
+            .createSided(MI.id("energy_handler"), MIEnergyHandler.class);
     public static final ItemCapability<EnergyHandler, ItemAccess> ITEM = ItemCapability
-            .create(MI.id("energy_storage"), EnergyHandler.class, ItemAccess.class);
+            .create(MI.id("energy_handler"), EnergyHandler.class, ItemAccess.class);
 
     private static final ThreadLocal<Boolean> IN_COMPAT = ThreadLocal.withInitial(() -> false);
 
-    public static final MIEnergyStorage CREATIVE = new MIEnergyStorage.NoInsert() {
+    public static final MIEnergyHandler CREATIVE = new MIEnergyHandler.NoInsert() {
         @Override
         public boolean canConnect(CableTier cableTier) {
             return true;
@@ -77,9 +76,9 @@ public class EnergyApi {
         }
     };
 
-    public static final MIEnergyStorage EMPTY = new EmptyStorage();
+    public static final MIEnergyHandler EMPTY = new EmptyStorage();
 
-    private static class EmptyStorage implements MIEnergyStorage.NoInsert, MIEnergyStorage.NoExtract {
+    private static class EmptyStorage implements MIEnergyHandler.NoInsert, MIEnergyHandler.NoExtract {
         @Override
         public boolean canConnect(CableTier cableTier) {
             return false;
@@ -107,19 +106,19 @@ public class EnergyApi {
 
                 IN_COMPAT.set(true);
                 try {
-                    return WrappedMIStorage.of(world.getCapability(SIDED, pos, state, blockEntity, context));
+                    return WrappedMIStorage.of(world.getCapability(BLOCK, pos, state, blockEntity, context));
                 } finally {
                     IN_COMPAT.set(false);
                 }
             }, allBlocks);
-            event.registerBlock(SIDED, (world, pos, state, blockEntity, context) -> {
+            event.registerBlock(BLOCK, (world, pos, state, blockEntity, context) -> {
                 if (IN_COMPAT.get()) {
                     return null;
                 }
 
                 IN_COMPAT.set(true);
                 try {
-                    return WrappedExternalStorage.of(world.getCapability(Capabilities.Energy.BLOCK, pos, state, blockEntity, context));
+                    return WrappedExternalEnergyHandler.of(world.getCapability(Capabilities.Energy.BLOCK, pos, state, blockEntity, context));
                 } finally {
                     IN_COMPAT.set(false);
                 }
@@ -144,14 +143,14 @@ public class EnergyApi {
 
                 IN_COMPAT.set(true);
                 try {
-                    return WrappedExternalStorage.of(stack.getCapability(Capabilities.Energy.ITEM, itemAccess));
+                    return WrappedExternalEnergyHandler.of(stack.getCapability(Capabilities.Energy.ITEM, itemAccess));
                 } finally {
                     IN_COMPAT.set(false);
                 }
             }, allItems);
         } else {
-            event.registerBlock(SIDED, (world, pos, state, blockEntity, context) -> {
-                return InsertOnlyExternalStorage.of(world.getCapability(Capabilities.Energy.BLOCK, pos, state, blockEntity, context));
+            event.registerBlock(BLOCK, (world, pos, state, blockEntity, context) -> {
+                return InsertOnlyExternalEnergyHandler.of(world.getCapability(Capabilities.Energy.BLOCK, pos, state, blockEntity, context));
             }, allBlocks);
             event.registerItem(ITEM, (stack, itemAccess) -> {
                 if (IN_COMPAT.get()) {
@@ -160,7 +159,7 @@ public class EnergyApi {
 
                 IN_COMPAT.set(true);
                 try {
-                    return InsertOnlyExternalStorage.of(stack.getCapability(Capabilities.Energy.ITEM, itemAccess));
+                    return InsertOnlyExternalEnergyHandler.of(stack.getCapability(Capabilities.Energy.ITEM, itemAccess));
                 } finally {
                     IN_COMPAT.set(false);
                 }
@@ -187,15 +186,14 @@ public class EnergyApi {
     /**
      * An MI energy storage that wraps an external storage to apply the energy conversion ratio to it.
      */
-    private static class WrappedExternalStorage implements MIEnergyStorage {
-        @Nullable
-        private static WrappedExternalStorage of(@Nullable EnergyHandler externalStorage) {
-            return externalStorage == null ? null : new WrappedExternalStorage(externalStorage);
+    private static class WrappedExternalEnergyHandler implements MIEnergyHandler {
+        private static EnergyApi.@Nullable WrappedExternalEnergyHandler of(@Nullable EnergyHandler externalStorage) {
+            return externalStorage == null ? null : new WrappedExternalEnergyHandler(externalStorage);
         }
 
         private final EnergyHandler externalStorage;
 
-        private WrappedExternalStorage(EnergyHandler externalStorage) {
+        private WrappedExternalEnergyHandler(EnergyHandler externalStorage) {
             this.externalStorage = externalStorage;
         }
 
@@ -243,13 +241,12 @@ public class EnergyApi {
         }
     }
 
-    private static class InsertOnlyExternalStorage extends WrappedExternalStorage {
-        @Nullable
-        private static InsertOnlyExternalStorage of(@Nullable EnergyHandler externalStorage) {
-            return externalStorage == null /*|| !externalStorage.supportsInsertion()*/ ? null : new InsertOnlyExternalStorage(externalStorage);
+    private static class InsertOnlyExternalEnergyHandler extends WrappedExternalEnergyHandler {
+        private static EnergyApi.@Nullable InsertOnlyExternalEnergyHandler of(@Nullable EnergyHandler externalStorage) {
+            return externalStorage == null ? null : new InsertOnlyExternalEnergyHandler(externalStorage);
         }
 
-        private InsertOnlyExternalStorage(EnergyHandler externalStorage) {
+        private InsertOnlyExternalEnergyHandler(EnergyHandler externalStorage) {
             super(externalStorage);
         }
 
@@ -300,21 +297,11 @@ public class EnergyApi {
         public long getCapacityAsLong() {
             return miStorage.getCapacityAsLong() * ratio();
         }
-
-//        @Override
-//        public boolean supportsExtraction() {
-//            return miStorage.supportsExtraction();
-//        }
-//
-//        @Override
-//        public boolean supportsInsertion() {
-//            return miStorage.supportsInsertion();
-//        }
     }
 
     private static class ExtractOnlyMIStorage extends WrappedMIStorage {
         private static EnergyApi.@Nullable ExtractOnlyMIStorage of(@Nullable EnergyHandler miStorage) {
-            return miStorage == null /*|| !miStorage.supportsExtraction()*/ ? null : new ExtractOnlyMIStorage(miStorage);
+            return miStorage == null ? null : new ExtractOnlyMIStorage(miStorage);
         }
 
         private ExtractOnlyMIStorage(EnergyHandler miStorage) {
@@ -325,10 +312,5 @@ public class EnergyApi {
         public int insert(int maxInsert, TransactionContext transaction) {
             return 0;
         }
-
-//        @Override
-//        public boolean supportsInsertion() {
-//            return false;
-//        }
     }
 }

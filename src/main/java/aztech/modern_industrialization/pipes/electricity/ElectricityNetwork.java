@@ -25,7 +25,7 @@
 package aztech.modern_industrialization.pipes.electricity;
 
 import aztech.modern_industrialization.api.energy.CableTier;
-import aztech.modern_industrialization.api.energy.MIEnergyStorage;
+import aztech.modern_industrialization.api.energy.MIEnergyHandler;
 import aztech.modern_industrialization.pipes.PipeStatsCollector;
 import aztech.modern_industrialization.pipes.api.PipeNetwork;
 import com.google.common.primitives.Ints;
@@ -35,7 +35,7 @@ import net.neoforged.neoforge.transfer.transaction.Transaction;
 import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
 public class ElectricityNetwork extends PipeNetwork {
-    private static final List<MIEnergyStorage> STORAGES_CACHE = new ArrayList<>();
+    private static final List<MIEnergyHandler> STORAGES_CACHE = new ArrayList<>();
 
     final CableTier tier;
     final PipeStatsCollector stats = new PipeStatsCollector();
@@ -48,7 +48,7 @@ public class ElectricityNetwork extends PipeNetwork {
     @Override
     public void tick(ServerLevel world) {
         // Gather targets
-        List<MIEnergyStorage> storages = STORAGES_CACHE;
+        List<MIEnergyHandler> storages = STORAGES_CACHE;
         long networkAmount = 0;
         int loadedNodeCount = 0;
         for (var entry : iterateTickingNodes()) {
@@ -65,11 +65,11 @@ public class ElectricityNetwork extends PipeNetwork {
         long networkCapacity = loadedNodeCount * tier.getMaxTransfer();
         try (var tx = Transaction.openRoot()) {
             long extractMaxAmount = Math.min(tier.getMaxTransfer(), networkCapacity - networkAmount);
-            long extracted = transferForTargets(MIEnergyStorage::extract, storages, extractMaxAmount, tx);
+            long extracted = transferForTargets(MIEnergyHandler::extract, storages, extractMaxAmount, tx);
             networkAmount += extracted;
 
             long insertMaxAmount = Math.min(tier.getMaxTransfer(), networkAmount);
-            long inserted = transferForTargets(MIEnergyStorage::insert, storages, insertMaxAmount, tx);
+            long inserted = transferForTargets(MIEnergyHandler::insert, storages, insertMaxAmount, tx);
             networkAmount -= inserted;
 
             tx.commit();
@@ -92,7 +92,7 @@ public class ElectricityNetwork extends PipeNetwork {
      * Perform a transfer operation across a list of targets. Will not mutate the
      * list. Does not check for the network's max transfer rate specifically.
      */
-    private static long transferForTargets(TransferOperation operation, List<MIEnergyStorage> targets, long maxAmount, TransactionContext transaction) {
+    private static long transferForTargets(TransferOperation operation, List<MIEnergyHandler> targets, long maxAmount, TransactionContext transaction) {
         // Build target list
         List<EnergyTarget> sortableTargets = new ArrayList<>(targets.size());
         for (var target : targets) {
@@ -123,14 +123,14 @@ public class ElectricityNetwork extends PipeNetwork {
 
     @FunctionalInterface
     private interface TransferOperation {
-        int transfer(MIEnergyStorage transferable, int maxAmount, TransactionContext transaction);
+        int transfer(MIEnergyHandler transferable, int maxAmount, TransactionContext transaction);
     }
 
     private static class EnergyTarget {
-        final MIEnergyStorage target;
+        final MIEnergyHandler target;
         int simulationResult;
 
-        EnergyTarget(MIEnergyStorage target) {
+        EnergyTarget(MIEnergyHandler target) {
             this.target = target;
         }
     }

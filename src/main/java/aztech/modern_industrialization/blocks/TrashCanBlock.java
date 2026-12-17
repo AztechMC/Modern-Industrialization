@@ -27,7 +27,7 @@ package aztech.modern_industrialization.blocks;
 import aztech.modern_industrialization.MICapabilities;
 import aztech.modern_industrialization.api.energy.CableTier;
 import aztech.modern_industrialization.api.energy.EnergyApi;
-import aztech.modern_industrialization.api.energy.MIEnergyStorage;
+import aztech.modern_industrialization.api.energy.MIEnergyHandler;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.Item;
@@ -64,8 +64,8 @@ public class TrashCanBlock extends Block {
     private static final ResourceHandler<FluidResource> FLUID_TRASH = new VoidingResourceHandler<>(FluidResource.EMPTY);
     private static final ResourceHandler<ItemResource> ITEM_TRASH = new VoidingResourceHandler<>(ItemResource.EMPTY);
 
-    private static class TrashEnergyStorage extends VoidingEnergyHandler implements MIEnergyStorage {
-        private static final TrashEnergyStorage INSTANCE = new TrashEnergyStorage();
+    private static class TrashEnergyHandler extends VoidingEnergyHandler implements MIEnergyHandler {
+        private static final TrashEnergyHandler INSTANCE = new TrashEnergyHandler();
 
         @Override
         public boolean canConnect(CableTier cableTier) {
@@ -79,7 +79,7 @@ public class TrashCanBlock extends Block {
             event.registerItem(Capabilities.Item.ITEM, (stack, itemAccess) -> ITEM_TRASH, blockItem);
             event.registerBlock(Capabilities.Fluid.BLOCK, (level, pos, state, be, direction) -> FLUID_TRASH, block);
             event.registerItem(Capabilities.Fluid.ITEM, (stack, itemAccess) -> FLUID_TRASH, blockItem);
-            event.registerBlock(EnergyApi.SIDED, (level, pos, state, be, direction) -> TrashEnergyStorage.INSTANCE, block);
+            event.registerBlock(EnergyApi.BLOCK, (level, pos, state, be, direction) -> TrashEnergyHandler.INSTANCE, block);
         });
     }
 }

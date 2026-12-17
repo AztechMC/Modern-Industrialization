@@ -26,7 +26,7 @@ package aztech.modern_industrialization.blocks.creativestorageunit;
 
 import aztech.modern_industrialization.MIRegistries;
 import aztech.modern_industrialization.api.energy.EnergyApi;
-import aztech.modern_industrialization.api.energy.MIEnergyStorage;
+import aztech.modern_industrialization.api.energy.MIEnergyHandler;
 import aztech.modern_industrialization.blocks.FastBlockEntity;
 import aztech.modern_industrialization.util.Tickable;
 import net.minecraft.core.BlockPos;
@@ -39,7 +39,7 @@ import org.jspecify.annotations.Nullable;
 
 public class CreativeStorageUnitBlockEntity extends FastBlockEntity implements Tickable {
     @SuppressWarnings("unchecked")
-    private final @Nullable BlockCapabilityCache<MIEnergyStorage, Direction>[] caches = new BlockCapabilityCache[6];
+    private final @Nullable BlockCapabilityCache<MIEnergyHandler, Direction>[] caches = new BlockCapabilityCache[6];
 
     public CreativeStorageUnitBlockEntity(BlockPos pos, BlockState state) {
         super(MIRegistries.CREATIVE_STORAGE_UNIT_BE.get(), pos, state);
@@ -52,7 +52,7 @@ public class CreativeStorageUnitBlockEntity extends FastBlockEntity implements T
 
             for (Direction direction : Direction.values()) {
                 if (caches[direction.ordinal()] == null) {
-                    caches[direction.ordinal()] = BlockCapabilityCache.create(EnergyApi.SIDED, serverWorld, worldPosition.relative(direction),
+                    caches[direction.ordinal()] = BlockCapabilityCache.create(EnergyApi.BLOCK, serverWorld, worldPosition.relative(direction),
                             direction.getOpposite());
                 }
 

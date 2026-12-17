@@ -28,7 +28,7 @@ import aztech.modern_industrialization.MICapabilities;
 import aztech.modern_industrialization.api.energy.CableTier;
 import aztech.modern_industrialization.api.energy.CableTierHolder;
 import aztech.modern_industrialization.api.energy.EnergyApi;
-import aztech.modern_industrialization.api.energy.MIEnergyStorage;
+import aztech.modern_industrialization.api.energy.MIEnergyHandler;
 import aztech.modern_industrialization.api.machine.holder.EnergyComponentHolder;
 import aztech.modern_industrialization.inventory.ConfigurableFluidStack;
 import aztech.modern_industrialization.inventory.MIInventory;
@@ -75,7 +75,7 @@ public class ElectricWaterPumpBlockEntity extends AbstractWaterPumpBlockEntity i
     private final RedstoneControlComponent redstoneControl;
     private final CasingComponent casing;
     private final EnergyComponent energy;
-    private final MIEnergyStorage insertable;
+    private final MIEnergyHandler insertable;
 
     @Override
     protected long consumeEu(long max) {
@@ -112,7 +112,7 @@ public class ElectricWaterPumpBlockEntity extends AbstractWaterPumpBlockEntity i
 
     public static void registerEnergyApi(BlockEntityType<?> bet) {
         MICapabilities.onEvent(event -> {
-            event.registerBlockEntity(EnergyApi.SIDED, bet, (be, direction) -> ((ElectricWaterPumpBlockEntity) be).insertable);
+            event.registerBlockEntity(EnergyApi.BLOCK, bet, (be, direction) -> ((ElectricWaterPumpBlockEntity) be).insertable);
         });
     }
 

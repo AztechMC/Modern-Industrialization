@@ -46,18 +46,18 @@ import org.jspecify.annotations.Nullable;
 
 public class ElectricityNetworkNode extends PipeNetworkNode {
     private List<Direction> connections = new ArrayList<>();
-    private final List<BlockCapabilityCache<MIEnergyStorage, Direction>> caches = new ArrayList<>();
+    private final List<BlockCapabilityCache<MIEnergyHandler, Direction>> caches = new ArrayList<>();
     long eu = 0;
 
-    public void appendAttributes(ServerLevel world, BlockPos pos, CableTier cableTier, List<MIEnergyStorage> storages) {
+    public void appendAttributes(ServerLevel world, BlockPos pos, CableTier cableTier, List<MIEnergyHandler> storages) {
         if (caches.size() != connections.size()) {
             caches.clear();
             for (Direction direction : connections) {
-                caches.add(BlockCapabilityCache.create(EnergyApi.SIDED, world, pos.relative(direction), direction.getOpposite()));
+                caches.add(BlockCapabilityCache.create(EnergyApi.BLOCK, world, pos.relative(direction), direction.getOpposite()));
             }
         }
         for (int i = 0; i < connections.size(); ++i) {
-            MIEnergyStorage storage = caches.get(i).getCapability();
+            MIEnergyHandler storage = caches.get(i).getCapability();
             if (storage == null || !storage.canConnect(cableTier)) {
                 continue;
             }
@@ -141,7 +141,7 @@ public class ElectricityNetworkNode extends PipeNetworkNode {
     }
 
     private boolean canConnect(Level world, BlockPos pos, Direction direction) {
-        var storage = world.getCapability(EnergyApi.SIDED, pos.relative(direction), direction.getOpposite());
+        var storage = world.getCapability(EnergyApi.BLOCK, pos.relative(direction), direction.getOpposite());
         return storage != null && /*(storage.supportsInsertion() || storage.supportsExtraction()) &&*/ storage.canConnect(((ElectricityNetwork) network).tier);
     }
 

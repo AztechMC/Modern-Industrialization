@@ -30,7 +30,7 @@ import aztech.modern_industrialization.MICapabilities;
 import aztech.modern_industrialization.api.energy.CableTier;
 import aztech.modern_industrialization.api.energy.CableTierHolder;
 import aztech.modern_industrialization.api.energy.EnergyApi;
-import aztech.modern_industrialization.api.energy.MIEnergyStorage;
+import aztech.modern_industrialization.api.energy.MIEnergyHandler;
 import aztech.modern_industrialization.api.machine.holder.EnergyComponentHolder;
 import aztech.modern_industrialization.definition.FluidDefinition;
 import aztech.modern_industrialization.inventory.ConfigurableFluidStack;
@@ -59,7 +59,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 
 public class GeneratorMachineBlockEntity extends MachineBlockEntity implements Tickable, EnergyComponentHolder, CableTierHolder {
     private final CableTier outputTier;
-    private final MIEnergyStorage extractable;
+    private final MIEnergyHandler extractable;
     private final RedstoneControlComponent redstoneControl;
 
     protected final MIInventory inventory;
@@ -202,7 +202,7 @@ public class GeneratorMachineBlockEntity extends MachineBlockEntity implements T
 
     public static void registerEnergyApi(BlockEntityType<?> bet) {
         MICapabilities.onEvent(event -> {
-            event.registerBlockEntity(EnergyApi.SIDED, bet, (be, direction) -> {
+            event.registerBlockEntity(EnergyApi.BLOCK, bet, (be, direction) -> {
                 GeneratorMachineBlockEntity abe = (GeneratorMachineBlockEntity) be;
                 if (abe.orientation.outputDirection == direction) {
                     return abe.extractable;

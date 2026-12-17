@@ -51,7 +51,7 @@ public class MICapabilities {
         // Misc
         event.registerBlockEntity(Capabilities.Item.BLOCK, MIRegistries.CREATIVE_BARREL_BE.get(), (be, side) -> be);
         event.registerBlockEntity(Capabilities.Fluid.BLOCK, MIRegistries.CREATIVE_TANK_BE.get(), (be, side) -> be);
-        event.registerBlockEntity(EnergyApi.SIDED, MIRegistries.CREATIVE_STORAGE_UNIT_BE.get(), (be, side) -> EnergyApi.CREATIVE);
+        event.registerBlockEntity(EnergyApi.BLOCK, MIRegistries.CREATIVE_STORAGE_UNIT_BE.get(), (be, side) -> EnergyApi.CREATIVE);
 
         // Energy compat
         var allBlocks = StreamSupport.stream(BuiltInRegistries.BLOCK.spliterator(), false)

@@ -56,8 +56,8 @@ public abstract class AbstractConfigurableStack<T, K extends DataComponentHolder
         this.key = other.key;
         this.amount = other.amount;
         this.lockedInstance = other.lockedInstance;
-        this.playerLocked = other.playerLocked;
         this.machineLocked = other.machineLocked;
+        this.playerLocked = other.playerLocked;
         this.playerLockable = other.playerLockable;
         this.playerInsert = other.playerInsert;
         this.playerExtract = other.playerExtract;
@@ -65,12 +65,12 @@ public abstract class AbstractConfigurableStack<T, K extends DataComponentHolder
         this.pipesExtract = other.pipesExtract;
     }
 
-    protected AbstractConfigurableStack(K key, int amount, @Nullable T lockedInstance, boolean playerLocked, boolean machineLocked, boolean playerLockable, boolean playerInsert, boolean playerExtract, boolean pipesInsert, boolean pipesExtract) {
+    protected AbstractConfigurableStack(K key, int amount, @Nullable T lockedInstance, boolean machineLocked, boolean playerLocked, boolean playerLockable, boolean playerInsert, boolean playerExtract, boolean pipesInsert, boolean pipesExtract) {
         this.key = key;
         this.amount = amount;
         this.lockedInstance = lockedInstance;
-        this.playerLocked = playerLocked;
         this.machineLocked = machineLocked;
+        this.playerLocked = playerLocked;
         this.playerLockable = playerLockable;
         this.playerInsert = playerInsert;
         this.playerExtract = playerExtract;

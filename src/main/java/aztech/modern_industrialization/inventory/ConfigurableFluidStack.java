@@ -145,8 +145,8 @@ public class ConfigurableFluidStack extends AbstractConfigurableStack<Fluid, Flu
         this.capacity = other.capacity;
     }
 
-    private ConfigurableFluidStack(FluidResource key, int amount, Optional<Fluid> lockedInstance, boolean playerLocked, boolean machineLocked, boolean playerLockable, boolean playerInsert, boolean playerExtract, boolean pipesInsert, boolean pipesExtract, int capacity) {
-        super(key, amount, lockedInstance.orElse(null), playerLocked, machineLocked, playerLockable, playerInsert, playerExtract, pipesInsert, pipesExtract);
+    private ConfigurableFluidStack(FluidResource key, int amount, Optional<Fluid> lockedInstance, boolean machineLocked, boolean playerLocked, boolean playerLockable, boolean playerInsert, boolean playerExtract, boolean pipesInsert, boolean pipesExtract, int capacity) {
+        super(key, amount, lockedInstance.orElse(null), machineLocked, playerLocked, playerLockable, playerInsert, playerExtract, pipesInsert, pipesExtract);
         this.capacity = capacity;
     }
 

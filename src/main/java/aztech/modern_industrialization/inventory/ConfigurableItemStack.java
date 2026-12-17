@@ -78,8 +78,8 @@ public class ConfigurableItemStack extends AbstractConfigurableStack<Item, ItemR
 
     public ConfigurableItemStack() {}
 
-    private ConfigurableItemStack(ItemResource key, int amount, Optional<Item> lockedInstance, boolean playerLocked, boolean machineLocked, boolean playerLockable, boolean playerInsert, boolean playerExtract, boolean pipesInsert, boolean pipesExtract, int adjustedCapacity) {
-        super(key, amount, lockedInstance.orElse(null), playerLocked, machineLocked, playerLockable, playerInsert, playerExtract, pipesInsert, pipesExtract);
+    private ConfigurableItemStack(ItemResource key, int amount, Optional<Item> lockedInstance, boolean machineLocked, boolean playerLocked, boolean playerLockable, boolean playerInsert, boolean playerExtract, boolean pipesInsert, boolean pipesExtract, int adjustedCapacity) {
+        super(key, amount, lockedInstance.orElse(null), machineLocked, playerLocked, playerLockable, playerInsert, playerExtract, pipesInsert, pipesExtract);
         this.adjustedCapacity = adjustedCapacity;
     }
 
@@ -279,7 +279,7 @@ public class ConfigurableItemStack extends AbstractConfigurableStack<Item, ItemR
 
         @Override
         protected ItemStack getRealStack() {
-            return key.toStack((int) amount);
+            return key.toStack(amount);
         }
 
         @Override

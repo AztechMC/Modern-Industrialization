@@ -25,7 +25,9 @@
 package aztech.modern_industrialization.datagen.recipe.compat;
 
 import aztech.modern_industrialization.MI;
+import aztech.modern_industrialization.MIFluids;
 import aztech.modern_industrialization.datagen.recipe.BaseRecipeProvider;
+import aztech.modern_industrialization.machines.init.MIMachineRecipeTypes;
 import aztech.modern_industrialization.machines.recipe.MachineRecipeBuilder;
 import aztech.modern_industrialization.machines.recipe.MachineRecipeType;
 import net.minecraft.core.HolderLookup;
@@ -53,6 +55,13 @@ public abstract class CompatRecipesProvider extends BaseRecipeProvider {
 
     protected final String formatRecipePath(String input, String output) {
         return "%s_to_%s".formatted(input.replace('#', '_').replace(':', '_').replace('/', '_'), output.replace(':', '_'));
+    }
+
+    protected final void addCuttingRecipe(String input, String output, int outputAmount) {
+        addCompatRecipe("cutting_machine/%s".formatted(formatRecipePath(input, output)), new MachineRecipeBuilder(fluids, items, MIMachineRecipeTypes.CUTTING_MACHINE, 2, 200)
+                .itemIn(itemOrTag(input), 1)
+                .fluidIn(MIFluids.LUBRICANT, 1)
+                .itemOut(itemInstance(output), outputAmount));
     }
 
     protected final void addMiRecipe(MachineRecipeType machine, String input, String output, int outputAmount) {

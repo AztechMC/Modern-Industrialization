@@ -100,7 +100,6 @@ public class MIGameTestHelper extends GameTestHelper {
         throw new RuntimeException("Unreachable!");
     }
 
-    // TODO 26.1
     public <T, C extends @Nullable Object> T requireCapability(BlockCapability<T, C> cap, BlockPos pos, C context) {
         var ret = getLevel().getCapability(cap, absolutePos(pos), context);
         if (ret == null) {

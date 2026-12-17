@@ -40,15 +40,19 @@ import aztech.modern_industrialization.machines.gui.MachineMenuCommon;
 import aztech.modern_industrialization.machines.models.MachineModelClientData;
 import aztech.modern_industrialization.machines.multiblocks.HatchBlockEntity;
 import aztech.modern_industrialization.machines.multiblocks.MultiblockMachineBlockEntity;
+import java.util.List;
 import java.util.Objects;
 import java.util.function.Supplier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.crafting.RecipeMap;
 import net.minecraft.world.level.BlockAndLightGetter;
 import net.minecraft.world.level.Level;
@@ -56,6 +60,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.entity.FuelValues;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import org.jspecify.annotations.Nullable;
 
 public class MIClientProxy extends MICommonProxy {
@@ -98,6 +103,13 @@ public class MIClientProxy extends MICommonProxy {
     @Override
     public boolean hasShiftDown() {
         return Minecraft.getInstance().hasShiftDown();
+    }
+
+    @Override
+    public List<Component> getFluidTooltip(FluidResource variant) {
+        var minecraft = Minecraft.getInstance();
+        var player = minecraft.player;
+        return variant.toStack(1).getTooltipLines(Item.TooltipContext.of(minecraft.level, player), player, minecraft.options.advancedItemTooltips ? TooltipFlag.ADVANCED : TooltipFlag.NORMAL);
     }
 
     @Override

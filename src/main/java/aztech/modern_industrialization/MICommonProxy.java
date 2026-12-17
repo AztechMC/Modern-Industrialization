@@ -27,7 +27,6 @@ package aztech.modern_industrialization;
 import aztech.modern_industrialization.blocks.storage.barrel.BarrelBlockEntity;
 import aztech.modern_industrialization.blocks.storage.tank.AbstractTankBlockEntity;
 import aztech.modern_industrialization.machines.gui.MachineMenuCommon;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
@@ -37,7 +36,9 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.crafting.RecipeMap;
 import net.minecraft.world.level.BlockAndLightGetter;
 import net.minecraft.world.level.Level;
@@ -107,12 +108,8 @@ public class MICommonProxy {
         return false;
     }
 
-    // In case there is ever a client-side specific version of this...
-    // TODO 26.1: now there is
     public List<Component> getFluidTooltip(FluidResource variant) {
-        List<Component> list = new ArrayList<>();
-        list.add(variant.toStack(1).getHoverName());
-        return list;
+        return variant.toStack(1).getTooltipLines(Item.TooltipContext.EMPTY, null, TooltipFlag.NORMAL);
     }
 
     public void registerPartTankClient(Supplier<? extends BlockEntityType<? extends AbstractTankBlockEntity>> blockEntityType, int meanRgb) {}

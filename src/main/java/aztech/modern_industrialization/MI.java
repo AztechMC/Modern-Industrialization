@@ -37,7 +37,6 @@ import aztech.modern_industrialization.debug.DebugCommands;
 import aztech.modern_industrialization.definition.BlockDefinition;
 import aztech.modern_industrialization.definition.ItemDefinition;
 import aztech.modern_industrialization.guidebook.GuidebookEvents;
-import aztech.modern_industrialization.guidebook.MIGuide;
 import aztech.modern_industrialization.items.DynamicToolItem;
 import aztech.modern_industrialization.items.SteamDrillHooks;
 import aztech.modern_industrialization.items.armor.MIArmorEffects;
@@ -135,7 +134,6 @@ public class MI {
         ChunkEventListeners.init();
         DebugCommands.init();
         GuidebookEvents.init();
-        MIGuide.init();
         MIArmorEffects.init();
 
         NeoForge.EVENT_BUS.addListener(PlayerEvent.PlayerChangedDimensionEvent.class, event -> MIKeyMap.clear(event.getEntity()));

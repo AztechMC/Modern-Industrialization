@@ -64,6 +64,7 @@ import aztech.modern_industrialization.client.util.UseBlockEntityRenderer;
 import aztech.modern_industrialization.config.MIClientConfig;
 import aztech.modern_industrialization.config.MIStartupConfig;
 import aztech.modern_industrialization.datagen.MIDatagenServer;
+import aztech.modern_industrialization.guidebook.MIGuide;
 import aztech.modern_industrialization.items.ConfigCardItem;
 import aztech.modern_industrialization.items.SteamDrillItem;
 import aztech.modern_industrialization.machines.MachineBlock;
@@ -134,6 +135,7 @@ public class MIClient {
         modContainer.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
 
         MIShaders.init(modBus);
+        MIGuide.init();
 
         NeoForge.EVENT_BUS.addListener(SteamDrillHighlight::onBlockHighlight);
         NeoForge.EVENT_BUS.addListener(MachineOverlayClient::onBlockOutline);

@@ -88,12 +88,12 @@ import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.server.packs.PackType;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.ModLoadingContext;
@@ -120,7 +120,6 @@ import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
-import net.neoforged.neoforge.event.AddPackFindersEvent;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 
 @EventBusSubscriber(value = Dist.CLIENT, modid = MI.ID)
@@ -199,10 +198,9 @@ public class MIClient {
         }
 
         if (MIStartupConfig.INSTANCE.datagenOnStartup.getAsBoolean()) {
-            modBus.addListener(AddPackFindersEvent.class, event -> {
-                if (event.getPackType() == PackType.CLIENT_RESOURCES) {
-                    RuntimeDataGen.run(MIDatagenClient::configure, MIDatagenServer::configure);
-                }
+            // This is kind of a hack, but it gets the datagen to load after models are registered and before resources load
+            modBus.addListener(EventPriority.LOWEST, RegisterBlockStateModels.class, event -> {
+                RuntimeDataGen.run(MIDatagenClient::configure, MIDatagenServer::configure);
             });
         }
 

@@ -196,7 +196,7 @@ const member = event.memberOfCustom(
     /* BLOCK PREDICATE */
     // The test to check if the block is valid for this member
     (state, blockEntity) =>
-        state.is(Block.getBlock("minecraft:oak_log")) &&
+        state.id == "minecraft:oak_log" &&
         (state.getValue(BlockProperties.AXIS) == Direction.west.axis ||
         state.getValue(BlockProperties.AXIS) == Direction.up.axis),
     /* ITEM PREVIEW */

@@ -27,7 +27,6 @@ package aztech.modern_industrialization.compat.kubejs.recipe;
 import aztech.modern_industrialization.MI;
 import aztech.modern_industrialization.machines.recipe.MachineRecipe;
 import aztech.modern_industrialization.machines.recipe.condition.MachineProcessCondition;
-import aztech.modern_industrialization.thirdparty.fabrictransfer.api.item.ItemVariant;
 import com.mojang.logging.LogUtils;
 import dev.latvian.mods.kubejs.recipe.KubeRecipe;
 import dev.latvian.mods.kubejs.recipe.RecipeKey;
@@ -36,6 +35,7 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.common.crafting.SizedIngredient;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -69,7 +69,7 @@ public class MachineKubeRecipe extends KubeRecipe implements ProcessConditionHel
     }
 
     public MachineKubeRecipe itemOut(ItemStack output, float chance) {
-        return addToList(MachineRecipeSchema.ITEM_OUTPUTS, new MachineRecipe.ItemOutput(ItemVariant.of(output), output.getCount(), chance));
+        return addToList(MachineRecipeSchema.ITEM_OUTPUTS, new MachineRecipe.ItemOutput(ItemStackTemplate.fromNonEmptyStack(output), chance));
     }
 
     public MachineKubeRecipe fluidIn(SizedFluidIngredient ingredient) {
@@ -77,17 +77,10 @@ public class MachineKubeRecipe extends KubeRecipe implements ProcessConditionHel
     }
 
     public MachineKubeRecipe fluidIn(SizedFluidIngredient ingredient, float chance) {
-        // TODO: remove this mess once we don't need to worry about backwards compat anymore.
-        if ((ingredient.amount() == 1 || ingredient.amount() == 1000) && chance > 1) {
-            LOGGER.warn("fluidIn with separate fluid and amount is deprecated. Use fluidIn(\"%dx %s\") notation instead.".formatted(
-                    (int) chance,
-                    BuiltInRegistries.FLUID.getKey(ingredient.ingredient().getStacks()[0].getFluid())));
-            return fluidIn(new SizedFluidIngredient(ingredient.ingredient(), (int) chance));
-        } else if (ingredient.amount() == 1000 && chance == 1) {
+        if (ingredient.amount() == 1000 && chance == 1) {
             throw new IllegalArgumentException(
                     "fluidIn(\"some_fluid\", 1) is ambiguous. Use either fluidIn(\"1x some_fluid\") or fluidIn(\"some_fluid\") depending on what you meant.");
         }
-
         return fluidInInternal(ingredient, chance);
     }
 
@@ -103,17 +96,10 @@ public class MachineKubeRecipe extends KubeRecipe implements ProcessConditionHel
     }
 
     public MachineKubeRecipe fluidOut(FluidStack output, float chance) {
-        // TODO: remove this mess once we don't need to worry about backwards compat anymore.
-        if ((output.getAmount() == 1 || output.getAmount() == 1000) && chance > 1) {
-            LOGGER.warn("fluidOut with separate fluid and amount is deprecated. Use fluidOut(\"%dx %s\") notation instead.".formatted(
-                    (int) chance,
-                    BuiltInRegistries.FLUID.getKey(output.getFluid())));
-            return fluidOut(output.copyWithAmount((int) chance));
-        } else if (output.getAmount() == 1000 && chance == 1) {
+        if (output.getAmount() == 1000 && chance == 1) {
             throw new IllegalArgumentException(
                     "fluidOut(\"some_fluid\", 1) is ambiguous. Use either fluidOut(\"1x some_fluid\") or fluidOut(\"some_fluid\") depending on what you meant.");
         }
-
         return fluidOutInternal(output, chance);
     }
 
@@ -122,24 +108,6 @@ public class MachineKubeRecipe extends KubeRecipe implements ProcessConditionHel
             throw new IllegalArgumentException("FluidStack components are not supported in machine recipe outputs.");
         }
         return addToList(MachineRecipeSchema.FLUID_OUTPUTS, new MachineRecipe.FluidOutput(output.getFluid(), output.getAmount(), chance));
-    }
-
-    @Deprecated(forRemoval = true)
-    public MachineKubeRecipe fluidIn(FluidIngredient fluid, long mbs, float probability) {
-        LOGGER.warn("fluidIn with separate fluid and amount is deprecated. Use fluidIn(\"%dx %s\", %f) notation instead.".formatted(
-                mbs,
-                BuiltInRegistries.FLUID.getKey(fluid.getStacks()[0].getFluid()),
-                probability));
-        return fluidIn(new SizedFluidIngredient(fluid, (int) mbs), probability);
-    }
-
-    @Deprecated(forRemoval = true)
-    public MachineKubeRecipe fluidOut(Fluid fluid, long mbs, float probability) {
-        LOGGER.warn("fluidOut with separate fluid and amount is deprecated. Use fluidOut(\"%dx %s\", %f) notation instead.".formatted(
-                mbs,
-                BuiltInRegistries.FLUID.getKey(fluid),
-                probability));
-        return addToList(MachineRecipeSchema.FLUID_OUTPUTS, new MachineRecipe.FluidOutput(fluid, mbs, probability));
     }
 
     @Override

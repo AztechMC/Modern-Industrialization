@@ -240,7 +240,7 @@ public class RegisterMachinesEventJS implements KubeEvent, ShapeTemplateHelper {
             String cableTierName,
             long maxEnergyProduction,
             long energyCapacity,
-            long fluidStorageCapacity,
+            int fluidStorageCapacity,
             Consumer<FluidItemConsumerBuilder> builder,
             String casingName, String overlayFolder, boolean frontOverlay, boolean topOverlay, boolean sideOverlay) {
         var componentBuilder = new FluidItemConsumerBuilder(maxEnergyProduction);

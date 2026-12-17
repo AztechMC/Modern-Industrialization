@@ -27,7 +27,6 @@ package aztech.modern_industrialization.compat.kubejs.registration;
 import aztech.modern_industrialization.nuclear.FluidNuclearComponent;
 import aztech.modern_industrialization.nuclear.IsotopeParams;
 import aztech.modern_industrialization.nuclear.NuclearConstant;
-import aztech.modern_industrialization.thirdparty.fabrictransfer.api.fluid.FluidVariant;
 import dev.latvian.mods.kubejs.event.KubeEvent;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.material.Fluid;
@@ -45,7 +44,7 @@ public class RegisterFluidNeutronInteractionsEventJS implements KubeEvent {
             double fastScattering,
             // Products
             Fluid productFluid,
-            long productPerNeutron,
+            int productPerNeutron,
             double productProbability) {
         var scatteringType = switch (scatteringString) {
             case "ultra_light" -> NuclearConstant.ScatteringType.ULTRA_LIGHT;
@@ -62,7 +61,7 @@ public class RegisterFluidNeutronInteractionsEventJS implements KubeEvent {
                         density,
                         scatteringType,
                         new IsotopeParams(thermalAbsorption, fastAbsorption, thermalScattering, fastScattering),
-                        FluidVariant.of(productFluid),
+                        productFluid,
                         productPerNeutron,
                         productProbability));
     }
@@ -87,7 +86,7 @@ public class RegisterFluidNeutronInteractionsEventJS implements KubeEvent {
             double fastScattering,
             // Products
             Fluid productFluid,
-            long productPerNeutron,
+            int productPerNeutron,
             double productProbability) {
         remove(fluid);
         register(fluid, heatConduction, density, scatteringString, thermalAbsorption, fastAbsorption, thermalScattering, fastScattering, productFluid,

@@ -29,12 +29,13 @@ import aztech.modern_industrialization.machines.recipe.condition.MachineProcessC
 import dev.latvian.mods.kubejs.recipe.component.RecipeComponentType;
 import dev.latvian.mods.kubejs.recipe.component.SimpleRecipeComponent;
 import dev.latvian.mods.rhino.type.TypeInfo;
+import net.minecraft.resources.ResourceKey;
 
 public class MachineProcessConditionComponent extends SimpleRecipeComponent<MachineProcessCondition> {
-    public static final RecipeComponentType<MachineProcessCondition> TYPE = RecipeComponentType.unit(MI.id("machine_process_condition"),
-            MachineProcessConditionComponent::new);
+    public static final ResourceKey<RecipeComponentType<?>> KEY = RecipeComponentType.key(MI.id("machine_process_condition"));
+    public static final MachineProcessConditionComponent INSTANCE = new MachineProcessConditionComponent();
 
-    public MachineProcessConditionComponent(RecipeComponentType<?> type) {
-        super(type, MachineProcessCondition.CODEC, TypeInfo.of(MachineProcessCondition.class));
+    private MachineProcessConditionComponent() {
+        super(KEY, MachineProcessCondition.CODEC, TypeInfo.of(MachineProcessCondition.class));
     }
 }

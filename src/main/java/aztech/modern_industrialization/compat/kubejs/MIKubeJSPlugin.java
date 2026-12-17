@@ -74,15 +74,15 @@ public class MIKubeJSPlugin implements KubeJSPlugin {
 
     @Override
     public void registerRecipeComponents(RecipeComponentTypeRegistry registry) {
-        registry.register(ItemOutputComponent.TYPE);
-        registry.register(FluidOutputComponent.TYPE);
-        registry.register(ItemInputComponent.TYPE);
-        registry.register(FluidInputComponent.TYPE);
-        registry.register(MachineProcessConditionComponent.TYPE);
+        registry.unit(ItemOutputComponent.INSTANCE);
+        registry.unit(FluidOutputComponent.INSTANCE);
+        registry.unit(ItemInputComponent.INSTANCE);
+        registry.unit(FluidInputComponent.INSTANCE);
+        registry.unit(MachineProcessConditionComponent.INSTANCE);
     }
 
     @Override
-    public void beforeRecipeLoading(RecipesKubeEvent event, RecipeManagerKJS manager, Map<Identifier, JsonElement> recipeJsons) {
+    public void beforeRecipeLoading(RecipesKubeEvent event, Map<Identifier, JsonElement> recipeJsons) {
         CustomProcessCondition.onReload();
     }
 }

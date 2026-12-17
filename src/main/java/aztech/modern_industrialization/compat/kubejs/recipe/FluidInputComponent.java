@@ -35,12 +35,14 @@ import dev.latvian.mods.kubejs.recipe.component.UniqueIdBuilder;
 import dev.latvian.mods.kubejs.recipe.filter.RecipeMatchContext;
 import dev.latvian.mods.kubejs.recipe.match.FluidMatch;
 import dev.latvian.mods.kubejs.recipe.match.ReplacementMatchInfo;
+import net.minecraft.resources.ResourceKey;
 
 public class FluidInputComponent extends SimpleRecipeComponent<MachineRecipe.FluidInput> {
-    public static final RecipeComponentType<MachineRecipe.FluidInput> TYPE = RecipeComponentType.unit(MI.id("fluid_input"), FluidInputComponent::new);
+    public static final ResourceKey<RecipeComponentType<?>> KEY = RecipeComponentType.key(MI.id("fluid_input"));
+    public static final FluidInputComponent INSTANCE = new FluidInputComponent();
 
-    public FluidInputComponent(RecipeComponentType<?> type) {
-        super(type, MachineRecipe.FluidInput.CODEC, FluidWrapper.SIZED_INGREDIENT_TYPE_INFO);
+    private FluidInputComponent() {
+        super(KEY, MachineRecipe.FluidInput.CODEC, FluidWrapper.SIZED_INGREDIENT_TYPE_INFO);
     }
 
     @Override
@@ -67,13 +69,13 @@ public class FluidInputComponent extends SimpleRecipeComponent<MachineRecipe.Flu
 
     @Override
     public boolean isEmpty(MachineRecipe.FluidInput value) {
-        return value.amount() <= 0 || value.fluid().isEmpty();
+        return value.amount() <= 0;
     }
 
     @Override
     public void buildUniqueId(UniqueIdBuilder builder, MachineRecipe.FluidInput value) {
         if (!isEmpty(value)) {
-            builder.append(((RegistryObjectKJS) value.fluid().getStacks()[0].getFluid()).kjs$getIdLocation());
+            builder.append(((RegistryObjectKJS) value.getInputFluids().get(0)).kjs$getIdLocation());
         }
     }
 }

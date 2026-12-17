@@ -37,12 +37,14 @@ import dev.latvian.mods.kubejs.recipe.component.UniqueIdBuilder;
 import dev.latvian.mods.kubejs.recipe.filter.RecipeMatchContext;
 import dev.latvian.mods.kubejs.recipe.match.ItemMatch;
 import dev.latvian.mods.kubejs.recipe.match.ReplacementMatchInfo;
+import net.minecraft.resources.ResourceKey;
 
 public class ItemInputComponent extends SimpleRecipeComponent<MachineRecipe.ItemInput> {
-    public static final RecipeComponentType<MachineRecipe.ItemInput> TYPE = RecipeComponentType.unit(MI.id("item_input"), ItemInputComponent::new);
+    public static final ResourceKey<RecipeComponentType<?>> KEY = RecipeComponentType.key(MI.id("item_input"));
+    public static final ItemInputComponent INSTANCE = new ItemInputComponent();
 
-    public ItemInputComponent(RecipeComponentType<?> type) {
-        super(type, MachineRecipe.ItemInput.CODEC, SizedIngredientWrapper.TYPE_INFO);
+    private ItemInputComponent() {
+        super(KEY, MachineRecipe.ItemInput.CODEC, SizedIngredientWrapper.TYPE_INFO);
     }
 
     @Override

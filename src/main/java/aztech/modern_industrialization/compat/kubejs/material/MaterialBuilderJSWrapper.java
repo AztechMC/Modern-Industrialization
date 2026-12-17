@@ -39,7 +39,9 @@ import aztech.modern_industrialization.materials.set.MaterialSet;
 import aztech.modern_industrialization.nuclear.IsotopeFuelParams;
 import aztech.modern_industrialization.nuclear.NuclearConstant;
 import com.google.gson.JsonObject;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.tags.TagKey;
 
 public class MaterialBuilderJSWrapper {
     protected MaterialBuilder materialBuilder;
@@ -72,7 +74,7 @@ public class MaterialBuilderJSWrapper {
     }
 
     public MaterialBuilderJSWrapper addExternalPart(String part, String id, String tag) {
-        materialBuilder.addMaterialItemParts(MaterialItemPart.external(new PartKey(part), tag, id));
+        materialBuilder.addMaterialItemParts(MaterialItemPart.external(new PartKey(part), id, TagKey.create(Registries.ITEM, Identifier.parse(tag))));
         return this;
     }
 

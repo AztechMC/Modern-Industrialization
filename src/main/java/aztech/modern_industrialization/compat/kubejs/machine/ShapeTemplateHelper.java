@@ -56,7 +56,7 @@ public interface ShapeTemplateHelper {
     }
 
     default SimpleMember memberOfBlockTag(String blockId, String blockTag) {
-        return SimpleMember.forBlockTagId(ResourceLocation.parse(blockId), ResourceLocation.parse(blockTag));
+        return SimpleMember.forBlockTagId(Identifier.parse(blockId), Identifier.parse(blockTag));
     }
 
     default SimpleMember memberOfBlockState(String blockId, Function<BlockState, BlockState> modifier) {
@@ -76,7 +76,7 @@ public interface ShapeTemplateHelper {
 
             @Override
             public BlockState getPreviewState() {
-                var block = BuiltInRegistries.BLOCK.get(ResourceLocation.parse(previewBlockId)).defaultBlockState();
+                var block = BuiltInRegistries.BLOCK.getValue(Identifier.parse(previewBlockId)).defaultBlockState();
                 return previewBlockState.apply(block);
             }
 

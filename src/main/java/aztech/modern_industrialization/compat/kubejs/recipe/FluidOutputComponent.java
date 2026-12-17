@@ -34,15 +34,16 @@ import dev.latvian.mods.kubejs.recipe.component.UniqueIdBuilder;
 import dev.latvian.mods.kubejs.recipe.filter.RecipeMatchContext;
 import dev.latvian.mods.kubejs.recipe.match.FluidMatch;
 import dev.latvian.mods.kubejs.recipe.match.ReplacementMatchInfo;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.fluids.FluidStack;
 
 public class FluidOutputComponent extends SimpleRecipeComponent<MachineRecipe.FluidOutput> {
-    public static final RecipeComponentType<MachineRecipe.FluidOutput> TYPE = RecipeComponentType.unit(MI.id("fluid_output"),
-            FluidOutputComponent::new);
+    public static final ResourceKey<RecipeComponentType<?>> KEY = RecipeComponentType.key(MI.id("fluid_output"));
+    public static final FluidOutputComponent INSTANCE = new FluidOutputComponent();
 
-    public FluidOutputComponent(RecipeComponentType<?> type) {
-        super(type, MachineRecipe.FluidOutput.CODEC, FluidWrapper.TYPE_INFO);
+    private FluidOutputComponent() {
+        super(KEY, MachineRecipe.FluidOutput.CODEC, FluidWrapper.TYPE_INFO);
     }
 
     @Override
@@ -72,10 +73,11 @@ public class FluidOutputComponent extends SimpleRecipeComponent<MachineRecipe.Fl
         return value.amount() <= 0 || value.fluid().isSame(Fluids.EMPTY);
     }
 
+    @SuppressWarnings("deprecation")
     @Override
     public void buildUniqueId(UniqueIdBuilder builder, MachineRecipe.FluidOutput value) {
         if (!isEmpty(value)) {
-            builder.append(value.fluid().builtInRegistryHolder().getKey().location());
+            builder.append(value.fluid().builtInRegistryHolder().getKey().identifier());
         }
     }
 }

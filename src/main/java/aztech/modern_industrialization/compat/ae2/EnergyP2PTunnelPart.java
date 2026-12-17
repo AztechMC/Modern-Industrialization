@@ -108,16 +108,6 @@ public class EnergyP2PTunnelPart extends P2PTunnelPart<EnergyP2PTunnelPart> impl
         }
     }
 
-    // TODO 26.1
-//    @PartModels
-//    public static List<IPartModel> getModels() {
-//        return MODELS.getModels();
-//    }
-//
-//    @Override
-//    public IPartModel getStaticModels() {
-//        return MODELS.getModel(this.isPowered(), this.isActive());
-//    }
 
     private class InputEnergyStorage implements MIEnergyStorage.NoExtract {
         @Override

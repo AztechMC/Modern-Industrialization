@@ -112,6 +112,7 @@ class ViewerCategoryJei<D> extends AbstractRecipeCategory<D> {
             @Override
             public void scrollableSlots(int cols, int rows, List<SizedIngredient> ingredients) {
                 for (var ingredient : ingredients) {
+                    // TODO 26.1: only ever shows a count of 1
                     builder.addInputSlot().add(ingredient.ingredient().display());
                 }
             }

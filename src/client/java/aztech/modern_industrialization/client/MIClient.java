@@ -61,6 +61,7 @@ import aztech.modern_industrialization.client.pipes.impl.PipeItemModel;
 import aztech.modern_industrialization.client.pipes.impl.PipeUnbakedModel;
 import aztech.modern_industrialization.client.pipes.item.ItemPipeScreen;
 import aztech.modern_industrialization.client.util.UseBlockEntityRenderer;
+import aztech.modern_industrialization.compat.kubejs.MIDynamicRegisters;
 import aztech.modern_industrialization.config.MIClientConfig;
 import aztech.modern_industrialization.config.MIStartupConfig;
 import aztech.modern_industrialization.datagen.MIDatagenServer;
@@ -90,6 +91,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.api.distmarker.Dist;
@@ -121,6 +123,7 @@ import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
+import net.neoforged.neoforge.registries.DeferredHolder;
 
 @EventBusSubscriber(value = Dist.CLIENT, modid = MI.ID)
 public class MIClient {
@@ -259,22 +262,25 @@ public class MIClient {
         blockEntityRendererRegistrations.add(() -> BlockEntityRenderers.register(bet.get(), renderer));
     }
 
-    @SubscribeEvent
-    private static void registerBlockEntityRenderers(FMLClientSetupEvent event) {
-        for (var blockDef : MIBlock.BLOCKS.getEntries()) {
-            if (blockDef.get() instanceof MachineBlock machine) {
-                var blockEntity = machine.getBlockEntityInstance();
-                BlockEntityType type = blockEntity.getType();
+    private static void registerBlockEntityRenderer(DeferredHolder<Block, ? extends Block> blockDef) {
+        if (blockDef.get() instanceof MachineBlock machine) {
+            var blockEntity = machine.getBlockEntityInstance();
+            BlockEntityType type = blockEntity.getType();
 
-                if (blockEntity instanceof LargeTankMultiblockBlockEntity) {
-                    BlockEntityRenderers.register(type, MultiblockTankBER::new);
-                } else if (blockEntity instanceof MultiblockMachineBlockEntity) {
-                    BlockEntityRenderers.register(type, MultiblockMachineBER::new);
-                } else {
-                    BlockEntityRenderers.register(type, c -> new MachineBlockEntityRenderer(c));
-                }
+            if (blockEntity instanceof LargeTankMultiblockBlockEntity) {
+                BlockEntityRenderers.register(type, MultiblockTankBER::new);
+            } else if (blockEntity instanceof MultiblockMachineBlockEntity) {
+                BlockEntityRenderers.register(type, MultiblockMachineBER::new);
+            } else {
+                BlockEntityRenderers.register(type, c -> new MachineBlockEntityRenderer(c));
             }
         }
+    }
+
+    @SubscribeEvent
+    private static void registerBlockEntityRenderers(FMLClientSetupEvent event) {
+        MIBlock.BLOCKS.getEntries().forEach(MIClient::registerBlockEntityRenderer);
+        MIDynamicRegisters.BLOCKS.getEntries().forEach(MIClient::registerBlockEntityRenderer);
 
         BlockEntityRenderers.register(MIRegistries.CREATIVE_BARREL_BE.get(), context -> new BarrelRenderer(context.itemModelResolver(), 0x000000));
         BlockEntityRenderers.register(MIRegistries.CREATIVE_TANK_BE.get(), context -> new TankRenderer(0x000000));

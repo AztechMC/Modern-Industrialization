@@ -32,7 +32,7 @@ import aztech.modern_industrialization.pipes.MIPipes;
 public class CablePart implements PartKeyProvider {
     public PartTemplate of(CableTier tier) {
         return new PartTemplate("Cable", key()).withoutTextureRegister()
-                .withRegister((partContext, part, itemPath, itemId, itemTag, englishName) -> MIPipes.INSTANCE
+                .withRegister((partContext, part, itemId, itemTag, englishName) -> MIPipes.INSTANCE
                         .registerCableType(
                                 englishName,
                                 partContext.getMaterialName(), partContext.get(MEAN_RGB) | 0xff000000, tier));

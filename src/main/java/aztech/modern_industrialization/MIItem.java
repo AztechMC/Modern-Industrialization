@@ -27,6 +27,7 @@ package aztech.modern_industrialization;
 import static aztech.modern_industrialization.items.SortOrder.*;
 
 import aztech.modern_industrialization.api.energy.EnergyApi;
+import aztech.modern_industrialization.compat.kubejs.MIDynamicRegisters;
 import aztech.modern_industrialization.definition.GeneratedItemModel;
 import aztech.modern_industrialization.definition.ItemDefinition;
 import aztech.modern_industrialization.guidebook.GuideBookItem;
@@ -54,7 +55,7 @@ import net.neoforged.neoforge.transfer.item.ItemResource;
 
 @SuppressWarnings("unused")
 public final class MIItem {
-    private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(MI.ID);
+    public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(MI.ID);
     public static final SortedMap<Identifier, ItemDefinition<?>> ITEM_DEFINITIONS = new TreeMap<>();
 
     public static void init(IEventBus modBus) {
@@ -231,7 +232,7 @@ public final class MIItem {
             Function<Item.Properties, T> ctor,
             GeneratedItemModel generatedItemModel,
             SortOrder sortOrder) {
-        var holder = ITEMS.registerItem(path, ctor);
+        var holder = MIDynamicRegisters.items().registerItem(path, ctor);
         var def = new ItemDefinition<>(englishName, holder, generatedItemModel, sortOrder);
         ITEM_DEFINITIONS.put(holder.getId(), def);
         return def;

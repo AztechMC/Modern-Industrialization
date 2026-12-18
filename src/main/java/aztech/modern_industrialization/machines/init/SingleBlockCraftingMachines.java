@@ -24,8 +24,8 @@
 
 package aztech.modern_industrialization.machines.init;
 
-import aztech.modern_industrialization.MI;
 import aztech.modern_industrialization.MIFluids;
+import aztech.modern_industrialization.compat.kubejs.MIDynamicRegisters;
 import aztech.modern_industrialization.compat.rei.machines.MachineCategoryParams;
 import aztech.modern_industrialization.compat.rei.machines.ReiMachineRecipes;
 import aztech.modern_industrialization.compat.rei.machines.SteamMode;
@@ -188,7 +188,7 @@ public final class SingleBlockCraftingMachines {
             String prefix = i == 0 ? "bronze" : "steel";
             String englishPrefix = i == 0 ? "Bronze " : "Steel ";
             int steamBuckets = i == 0 ? 2 : 4;
-            MachineGuiParameters.Builder guiParamsBuilder = new MachineGuiParameters.Builder(prefix + "_" + machine, true);
+            MachineGuiParameters.Builder guiParamsBuilder = new MachineGuiParameters.Builder(MIDynamicRegisters.maybeId(prefix + "_" + machine), true);
             guiParams.accept(guiParamsBuilder);
             MachineGuiParameters builtGuiParams = guiParamsBuilder.build();
             String id = prefix + "_" + machine;
@@ -258,21 +258,22 @@ public final class SingleBlockCraftingMachines {
                 int minEu = previousMaxEu + 1;
                 int maxEu = i == 0 ? 2 : i == 1 ? 4 : Integer.MAX_VALUE;
                 String prefix = i == 0 ? "bronze_" : i == 1 ? "steel_" : tiers == SingleBlockCraftingMachines.TIER_ELECTRIC ? "" : "electric_";
-                String itemId = prefix + machine;
+                String itemPath = prefix + machine;
+                var itemId = MIDynamicRegisters.maybeId(itemPath);
                 String englishPrefix = i == 0 ? "Bronze " : i == 1 ? "Steel " : "Electric ";
                 String fullEnglishName = tiers == SingleBlockCraftingMachines.TIER_ELECTRIC || previousMaxEu == 0 ? englishName
                         : englishPrefix + englishName;
-                MachineCategoryParams category = new MachineCategoryParams(fullEnglishName, MI.id(itemId), categoryParams.itemInputs,
+                MachineCategoryParams category = new MachineCategoryParams(fullEnglishName, itemId, categoryParams.itemInputs,
                         categoryParams.itemOutputs,
                         categoryParams.fluidInputs, categoryParams.fluidOutputs, categoryParams.progressBarParams,
                         recipeType, recipe -> minEu <= recipe.eu && recipe.eu <= maxEu, false,
                         i < 2 ? SteamMode.BOTH : SteamMode.ELECTRIC_ONLY);
-                ReiMachineRecipes.registerCategory(MI.id(itemId), category);
-                ReiMachineRecipes.registerMachineClickArea(MI.id(itemId), categoryParams.progressBarParams.toRectangle());
+                ReiMachineRecipes.registerCategory(itemId, category);
+                ReiMachineRecipes.registerMachineClickArea(itemId, categoryParams.progressBarParams.toRectangle());
                 previousCategories.add(category);
                 for (MachineCategoryParams param : previousCategories) {
-                    param.workstations.add(MI.id(itemId));
-                    ReiMachineRecipes.registerRecipeCategoryForMachine(MI.id(itemId), param.category);
+                    param.workstations.add(itemId);
+                    ReiMachineRecipes.registerRecipeCategoryForMachine(itemId, param.category);
                 }
                 previousMaxEu = maxEu;
             }

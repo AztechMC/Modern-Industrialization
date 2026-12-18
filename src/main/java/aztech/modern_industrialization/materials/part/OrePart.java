@@ -118,7 +118,7 @@ public class OrePart implements PartKeyProvider {
             displayName = stoneName + " %s Ore";
         }
         return new PartTemplate(displayName, key)
-                .withRegister((partContext, part, itemPath, itemId, itemTag, englishName) -> {
+                .withRegister((partContext, part, itemId, itemTag, englishName) -> {
 
                     PartKey mainPartKey = partContext.get(MAIN_PART).key();
                     PartKeyProvider partToDrop;
@@ -146,7 +146,7 @@ public class OrePart implements PartKeyProvider {
                     BlockDefinition<OreBlock> oreBlockBlockDefinition;
                     oreBlockBlockDefinition = MIBlock.block(
                             englishName,
-                            itemPath,
+                            itemId.getPath(),
                             MIBlock.BlockDefinitionParams.of(BlockBehaviour.Properties.ofFullCopy(stoneBlock))
                                     .withBlockConstructor(s -> new OreBlock(s, oreParams, partContext.getMaterialName()))
                                     .withLoot(new MIBlockLoot.Ore(lootPart.getItemId()))
@@ -154,7 +154,7 @@ public class OrePart implements PartKeyProvider {
                                     .destroyTime(stoneBlock.defaultDestroyTime() + 1.5f)
                                     .requiresCorrectToolForDrops());
 
-                    // Sanity check: Ensure that ores don't drop xp, iff the main part is an ingot
+                    // Sanity check: Ensure that ores don't drop xp, if the main part is an ingot
                     // (i.e. the drop is raw ore).
                     if (mainPartKey.equals(MIParts.INGOT.key()) != (oreParams.xpDropped.maxInclusive() == 0)) {
                         throw new IllegalArgumentException("Mismatch between raw ore and xp drops for material: " + partContext.getMaterialName());

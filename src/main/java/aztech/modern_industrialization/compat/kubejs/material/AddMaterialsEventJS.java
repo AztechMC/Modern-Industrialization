@@ -24,6 +24,7 @@
 
 package aztech.modern_industrialization.compat.kubejs.material;
 
+import aztech.modern_industrialization.compat.kubejs.MIDynamicRegisters;
 import aztech.modern_industrialization.materials.MaterialBuilder;
 import aztech.modern_industrialization.materials.MaterialRegistry;
 import aztech.modern_industrialization.materials.property.MaterialProperty;
@@ -34,7 +35,9 @@ public class AddMaterialsEventJS implements KubeEvent {
     public void createMaterial(String englishName, String materialName, int color, Consumer<MaterialBuilderJSWrapper> builder) {
         var materialBuilder = new MaterialBuilder(englishName, materialName).set(MaterialProperty.MEAN_RGB, color);
         var materialBuilderJS = new MaterialBuilderJSWrapper(materialBuilder);
+        MIDynamicRegisters.active = true;
         builder.accept(materialBuilderJS);
+        MIDynamicRegisters.active = false;
         MaterialRegistry.addMaterial(materialBuilder);
     }
 }

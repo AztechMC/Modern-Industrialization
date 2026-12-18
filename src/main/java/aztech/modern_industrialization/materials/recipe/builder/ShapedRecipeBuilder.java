@@ -77,7 +77,7 @@ public class ShapedRecipeBuilder implements MaterialRecipeBuilder {
 
     public ShapedRecipeBuilder addPart(char key, PartKeyProvider part) {
         if (context.getPart(part) != null) {
-            addInput(key, context.getPart(part).getItemId());
+            addInput(key, context.getPart(part).getItemId().toString());
         } else {
             canceled = true;
         }

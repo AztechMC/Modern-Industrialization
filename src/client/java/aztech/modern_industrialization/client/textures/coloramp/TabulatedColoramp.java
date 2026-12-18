@@ -26,6 +26,7 @@ package aztech.modern_industrialization.client.textures.coloramp;
 
 import static aztech.modern_industrialization.client.textures.TextureHelper.*;
 
+import aztech.modern_industrialization.MI;
 import aztech.modern_industrialization.client.textures.TextureHelper;
 import aztech.modern_industrialization.client.textures.TextureManager;
 import com.mojang.blaze3d.platform.NativeImage;
@@ -38,7 +39,7 @@ public class TabulatedColoramp implements Coloramp {
     public TabulatedColoramp(TextureManager mtm, int meanRGB, String name) {
         this.meanRGB = meanRGB;
 
-        var gradientMapPath = "modern_industrialization:textures/gradient_maps/" + name + ".png";
+        var gradientMapPath = MI.id("textures/gradient_maps/" + name + ".png");
 
         if (mtm.hasAsset(gradientMapPath)) {
             try (NativeImage gradientMap = mtm.getAssetAsTexture(gradientMapPath)) {

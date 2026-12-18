@@ -25,23 +25,21 @@
 package aztech.modern_industrialization.materials.part;
 
 import aztech.modern_industrialization.MITags;
+import aztech.modern_industrialization.compat.kubejs.MIDynamicRegisters;
 import java.util.function.Function;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import org.jspecify.annotations.Nullable;
 
 public sealed interface PartItemPathFormatter {
-    static String idFromPath(String path) {
-        return "modern_industrialization:" + path;
-    }
-
     String getPartItemPath(String materialName, PartKey partKey);
 
     @Nullable
     TagKey<Item> getPartItemTag(String materialName, PartKey partKey);
 
-    default String getPartItemId(String materialName, PartKey partKey) {
-        return "modern_industrialization:" + getPartItemPath(materialName, partKey);
+    default Identifier getPartItemId(String materialName, PartKey partKey) {
+        return MIDynamicRegisters.maybeId(getPartItemPath(materialName, partKey));
     }
 
     record Default() implements PartItemPathFormatter {

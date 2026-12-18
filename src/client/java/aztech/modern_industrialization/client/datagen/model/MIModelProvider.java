@@ -89,6 +89,7 @@ public class MIModelProvider extends ModelProvider {
 
     @Override
     protected void registerModels(BlockModelGenerators blockModels, ItemModelGenerators itemModels) {
+        // TODO 26.1: client items for some runtime datagen kubejs blocks dont get created (such as zinc block from the docs example)
         for (BlockDefinition<?> blockDefinition : MIBlock.BLOCK_DEFINITIONS.values()) {
             var block = blockDefinition.asBlock();
             switch (blockDefinition.generatedBlockModel) {
@@ -176,7 +177,7 @@ public class MIModelProvider extends ModelProvider {
 
         // Machine models
         for (var entry : MachineModelsToGenerate.props.entrySet()) {
-            var block = BuiltInRegistries.BLOCK.getValue(MI.id(entry.getKey()));
+            var block = BuiltInRegistries.BLOCK.getValue(entry.getKey());
             var props = entry.getValue();
 
             var defaultOverlays = new HashMap<OverlayName, Identifier>();

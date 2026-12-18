@@ -41,24 +41,24 @@ import net.minecraft.util.Util;
 
 public class TextureManager {
     private final ResourceProvider rm;
-    private final BiConsumer<NativeImage, String> textureWriter;
-    private final BiConsumer<JsonElement, String> mcMetaWriter;
+    private final BiConsumer<NativeImage, Identifier> textureWriter;
+    private final BiConsumer<JsonElement, Identifier> mcMetaWriter;
     private final Queue<IORunnable> endRunnables = new ConcurrentLinkedQueue<>();
 
     private final Gson GSON = new Gson();
 
-    public TextureManager(ResourceProvider rm, BiConsumer<NativeImage, String> textureWriter, BiConsumer<JsonElement, String> mcMetaWriter) {
+    public TextureManager(ResourceProvider rm, BiConsumer<NativeImage, Identifier> textureWriter, BiConsumer<JsonElement, Identifier> mcMetaWriter) {
         this.rm = rm;
         this.textureWriter = textureWriter;
         this.mcMetaWriter = mcMetaWriter;
     }
 
-    public boolean hasAsset(String asset) {
-        return rm.getResource(Identifier.parse(asset)).isPresent();
+    public boolean hasAsset(Identifier asset) {
+        return rm.getResource(asset).isPresent();
     }
 
-    public NativeImage getAssetAsTexture(String textureId) throws IOException {
-        var resource = rm.getResource(Identifier.parse(textureId));
+    public NativeImage getAssetAsTexture(Identifier textureId) throws IOException {
+        var resource = rm.getResource(textureId);
         if (resource.isPresent()) {
             try (var stream = resource.get().open()) {
                 return NativeImage.read(stream);
@@ -71,20 +71,20 @@ public class TextureManager {
     /**
      * Add texture if it's not already loaded, but doesn't close the image.
      */
-    public void addTexture(String textureId, NativeImage image) throws IOException {
+    public void addTexture(Identifier textureId, NativeImage image) throws IOException {
         addTexture(textureId, image, false);
     }
 
-    public void addTexture(String textureId, NativeImage image, boolean closeImage) throws IOException {
+    public void addTexture(Identifier textureId, NativeImage image, boolean closeImage) throws IOException {
         // The texture adding logic is as follows:
         // - if there is an override, we copy the override over to the output
         // - otherwise, we write the texture to the output
-        if (!textureId.contains(":textures/")) {
+        if (!textureId.getPath().startsWith("textures/")) {
             throw new IllegalArgumentException("Invalid texture location: " + textureId);
         }
 
-        String overrideId = textureId.replace(":textures/", ":datagen_texture_overrides/");
-        Optional<Resource> overrideResource = rm.getResource(Identifier.parse(overrideId));
+        var overrideId = textureId.withPath(path -> "datagen_texture_overrides" + path.substring("textures".length()));
+        Optional<Resource> overrideResource = rm.getResource(overrideId);
 
         if (overrideResource.isPresent()) {
             // Copy the override over
@@ -103,7 +103,7 @@ public class TextureManager {
         }
     }
 
-    public void addMcMeta(String path, MCMetaInfo info) {
+    public void addMcMeta(Identifier path, MCMetaInfo info) {
         mcMetaWriter.accept(GSON.toJsonTree(info), path);
     }
 

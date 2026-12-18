@@ -27,6 +27,7 @@ package aztech.modern_industrialization.machines.init;
 import aztech.modern_industrialization.MI;
 import aztech.modern_industrialization.api.energy.CableTier;
 import aztech.modern_industrialization.compat.kubejs.KubeJSProxy;
+import aztech.modern_industrialization.compat.kubejs.MIDynamicRegisters;
 import aztech.modern_industrialization.datagen.model.MachineModelProperties;
 import aztech.modern_industrialization.datagen.model.MachineModelsToGenerate;
 import aztech.modern_industrialization.inventory.ConfigurableFluidStack;
@@ -83,12 +84,12 @@ public class MultiblockHatches {
         // Triggers static init
 
         MachineModelsToGenerate.register(
-                "nuclear_item_hatch", new MachineModelProperties.Builder(MachineCasings.NUCLEAR)
+                MI.id("nuclear_item_hatch"), new MachineModelProperties.Builder(MachineCasings.NUCLEAR)
                         .addOverlay("top", MI.id("block/overlays/output_item"))
                         .addOverlay("item_auto", MI.id("block/overlays/item_auto"))
                         .build());
         MachineModelsToGenerate.register(
-                "nuclear_fluid_hatch", new MachineModelProperties.Builder(MachineCasings.NUCLEAR)
+                MI.id("nuclear_fluid_hatch"), new MachineModelProperties.Builder(MachineCasings.NUCLEAR)
                         .addOverlay("top", MI.id("block/overlays/output_fluid"))
                         .addOverlay("fluid_auto", MI.id("block/overlays/fluid_auto"))
                         .build());
@@ -125,7 +126,7 @@ public class MultiblockHatches {
             model.addOverlay("side", MI.id("block/machines/hatch_item/overlay_side"));
             model.addOverlay("output", MI.id("block/overlays/output_item"));
             model.addOverlay("item_auto", MI.id("block/overlays/item_auto"));
-            MachineModelsToGenerate.register(machine, model.build());
+            MachineModelsToGenerate.register(MIDynamicRegisters.maybeId(machine), model.build());
         }
 
         return new HatchPair<>(definitions.get(0), definitions.get(1));
@@ -155,7 +156,7 @@ public class MultiblockHatches {
             model.addOverlay("side", MI.id("block/machines/hatch_fluid/overlay_side"));
             model.addOverlay("output", MI.id("block/overlays/output_fluid"));
             model.addOverlay("fluid_auto", MI.id("block/overlays/fluid_auto"));
-            MachineModelsToGenerate.register(machine, model.build());
+            MachineModelsToGenerate.register(MIDynamicRegisters.maybeId(machine), model.build());
         }
 
         return new HatchPair<>(definitions.get(0), definitions.get(1));
@@ -178,7 +179,7 @@ public class MultiblockHatches {
             if (!input) {
                 model.addOverlay("output", MI.id("block/overlays/output_energy"));
             }
-            MachineModelsToGenerate.register(machine, model.build());
+            MachineModelsToGenerate.register(MIDynamicRegisters.maybeId(machine), model.build());
         }
 
         return new HatchPair<>(definitions.get(0), definitions.get(1));

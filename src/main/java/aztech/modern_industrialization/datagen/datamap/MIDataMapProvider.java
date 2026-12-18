@@ -150,7 +150,7 @@ public class MIDataMapProvider extends DataMapProvider {
         for (var material : MaterialRegistry.getMaterials().values()) {
             var part = material.getNullablePart(MIParts.GEAR);
             if (part != null) {
-                addItemTooltip(part.getItemId().split(":")[1], MIText.HasBetterYieldAssemblerRecipe);
+                addItemTooltip(part.getItemId().getPath(), MIText.HasBetterYieldAssemblerRecipe);
             }
         }
     }

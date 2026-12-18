@@ -24,8 +24,11 @@
 
 package aztech.modern_industrialization.util;
 
+import static aztech.modern_industrialization.MITooltips.EU_PER_TICK_PARSER;
+
 import aztech.modern_industrialization.MIText;
 import aztech.modern_industrialization.MITooltips;
+import aztech.modern_industrialization.compat.rei.machines.SteamMode;
 import aztech.modern_industrialization.machines.multiblocks.HatchFlags;
 import aztech.modern_industrialization.machines.multiblocks.SimpleMember;
 import java.text.DecimalFormat;
@@ -208,6 +211,28 @@ public class TextHelper {
             text.setStyle(YELLOW);
             return text;
         }
+    }
+
+    public static List<Component> getRecipeTooltip(SteamMode steamMode, int duration, int eu, boolean steelHatchRequired, int upgradeEuRequired, @Nullable List<Component> extraTooltip) {
+        List<Component> lines = new ArrayList<>();
+        if (steamMode != SteamMode.NEITHER) {
+            lines.add(MIText.BaseEuTotal.text(TextHelper.getEuText((long) duration * eu)));
+        }
+        if (steamMode.steam) {
+            lines.add((steamMode.electric ? MIText.AcceptsSteamToo : MIText.AcceptsSteam).text().withStyle(ChatFormatting.GRAY));
+            if (steelHatchRequired) {
+                lines.add(MIText.RequiresSteelHatch0.text().setStyle(Style.EMPTY.withUnderlined(true)));
+                lines.add(MIText.RequiresSteelHatch1.text().withStyle(ChatFormatting.GRAY));
+            }
+        }
+        if (upgradeEuRequired > 0) {
+            lines.add(new MITooltips.Line(MIText.RequiresUpgrades).arg(upgradeEuRequired, EU_PER_TICK_PARSER).build());
+        }
+
+        if (extraTooltip != null) {
+            lines.addAll(extraTooltip);
+        }
+        return lines;
     }
 
     public static List<Component> getMultiblockMemberTooltip(RegistryAccess registries, SimpleMember member, @Nullable HatchFlags hatch) {

@@ -26,10 +26,9 @@ package aztech.modern_industrialization.datagen.model;
 
 import aztech.modern_industrialization.MI;
 import aztech.modern_industrialization.machines.models.MachineCasing;
-import net.minecraft.resources.Identifier;
-
 import java.util.HashMap;
 import java.util.Map;
+import net.minecraft.resources.Identifier;
 
 public class MachineModelsToGenerate {
     public static final Map<Identifier, MachineModelProperties> props = new HashMap<>();

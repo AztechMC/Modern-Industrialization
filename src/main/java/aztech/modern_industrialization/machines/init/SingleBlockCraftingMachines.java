@@ -24,7 +24,6 @@
 
 package aztech.modern_industrialization.machines.init;
 
-import aztech.modern_industrialization.MI;
 import aztech.modern_industrialization.MIFluids;
 import aztech.modern_industrialization.compat.kubejs.MIDynamicRegisters;
 import aztech.modern_industrialization.compat.rei.machines.MachineCategoryParams;

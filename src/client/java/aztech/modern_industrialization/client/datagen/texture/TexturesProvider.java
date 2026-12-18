@@ -54,6 +54,7 @@ import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataProvider;
 import net.minecraft.data.PackOutput;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackLocationInfo;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.PackType;
@@ -140,9 +141,9 @@ public record TexturesProvider(PackOutput packOutput, boolean runtimeDatagen) im
     }
 
     @SuppressWarnings("deprecation")
-    private void writeTexture(CachedOutput cache, NativeImage image, String textureId) {
+    private void writeTexture(CachedOutput cache, NativeImage image, Identifier textureId) {
         try {
-            var path = packOutput.getOutputFolder().resolve("assets").resolve(textureId.replace(':', '/'));
+            var path = packOutput.getOutputFolder().resolve("assets").resolve(textureId.toString().replace(':', '/'));
             var bytes = asByteArray(image);
             cache.writeIfNeeded(path, bytes, Hashing.sha1().hashBytes(bytes));
         } catch (IOException ex) {
@@ -150,8 +151,8 @@ public record TexturesProvider(PackOutput packOutput, boolean runtimeDatagen) im
         }
     }
 
-    private CompletableFuture<?> customJsonSave(CachedOutput cache, JsonElement jsonElement, String path) {
-        Path pathFormatted = packOutput.getOutputFolder().resolve("assets").resolve(path.replace(':', '/'));
+    private CompletableFuture<?> customJsonSave(CachedOutput cache, JsonElement jsonElement, Identifier path) {
+        Path pathFormatted = packOutput.getOutputFolder().resolve("assets").resolve(path.toString().replace(':', '/'));
         return DataProvider.saveStable(cache, jsonElement, pathFormatted);
     }
 

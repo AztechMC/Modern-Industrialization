@@ -29,10 +29,10 @@ import static aztech.modern_industrialization.materials.property.MaterialPropert
 import aztech.modern_industrialization.MIBlock;
 import aztech.modern_industrialization.MICapabilities;
 import aztech.modern_industrialization.MICommonProxy;
-import aztech.modern_industrialization.MIRegistries;
 import aztech.modern_industrialization.MITags;
 import aztech.modern_industrialization.blocks.storage.StorageBehaviour;
 import aztech.modern_industrialization.blocks.storage.tank.*;
+import aztech.modern_industrialization.compat.kubejs.MIDynamicRegisters;
 import aztech.modern_industrialization.datagen.tag.TagsToGenerate;
 import aztech.modern_industrialization.definition.BlockDefinition;
 import aztech.modern_industrialization.definition.GeneratedBlockModel;
@@ -66,7 +66,7 @@ public class TankPart implements PartKeyProvider {
 
         PartTemplate tank = new PartTemplate(englishNameFormatter, key())
                 .asBlock(SortOrder.TANKS, new TextureGenParams.SimpleRecoloredBlock())
-                .withRegister((partContext, part, itemPath, itemId, itemTag, englishName) -> {
+                .withRegister((partContext, part, itemId, itemTag, englishName) -> {
 
                     StorageBehaviour<FluidResource> tankStorageBehaviour = StorageBehaviour.uniformQuantity(capacity);
 
@@ -74,7 +74,7 @@ public class TankPart implements PartKeyProvider {
 
                     BlockDefinition<TankBlock> blockDefinition = MIBlock.block(
                             englishName,
-                            itemPath,
+                            itemId.getPath(),
                             MIBlock.BlockDefinitionParams.defaultStone()
                                     .withBlockConstructor(p -> new TankBlock(p, factory, tankStorageBehaviour))
                                     .withBlockItemConstructor(TankItem::new)
@@ -85,7 +85,7 @@ public class TankPart implements PartKeyProvider {
 
                     TagsToGenerate.generateTag(MITags.TANKS, blockDefinition, "Tanks");
 
-                    MIRegistries.BLOCK_ENTITIES.register(itemPath, () -> {
+                    MIDynamicRegisters.blockEntities().register(itemId.getPath(), () -> {
                         var ret = new BlockEntityType<>(factory::newBlockEntity, blockDefinition.asBlock());
                         // noinspection rawtypes
                         bet.setValue((BlockEntityType) ret);

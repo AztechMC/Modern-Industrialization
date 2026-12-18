@@ -26,17 +26,19 @@ package aztech.modern_industrialization.datagen.model;
 
 import aztech.modern_industrialization.MI;
 import aztech.modern_industrialization.machines.models.MachineCasing;
+import net.minecraft.resources.Identifier;
+
 import java.util.HashMap;
 import java.util.Map;
 
 public class MachineModelsToGenerate {
-    public static final Map<String, MachineModelProperties> props = new HashMap<>();
+    public static final Map<Identifier, MachineModelProperties> props = new HashMap<>();
 
-    public static void register(String machine, MachineModelProperties model) {
+    public static void register(Identifier machine, MachineModelProperties model) {
         props.put(machine, model);
     }
 
-    public static void register(String machine, MachineCasing defaultCasing, String overlay, boolean front, boolean top, boolean side,
+    public static void register(Identifier machine, MachineCasing defaultCasing, String overlay, boolean front, boolean top, boolean side,
             boolean active) {
         var builder = new MachineModelProperties.Builder(defaultCasing);
 

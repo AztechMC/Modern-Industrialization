@@ -24,9 +24,12 @@
 
 package aztech.modern_industrialization.materials.part;
 
+import aztech.modern_industrialization.MI;
+import aztech.modern_industrialization.compat.kubejs.MIDynamicRegisters;
 import aztech.modern_industrialization.materials.MaterialBuilder;
 import java.util.function.Consumer;
 import net.minecraft.core.HolderGetter;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -37,13 +40,13 @@ import org.jspecify.annotations.Nullable;
  */
 final class MaterialItemPartImpl implements MaterialItemPart {
     private final PartKey key;
-    private final String itemId;
+    private final Identifier itemId;
     private final @Nullable TagKey<Item> tag;
     private final Consumer<MaterialBuilder.PartContext> registration;
     private final TextureGenParams textureGenParams;
     private final boolean internal;
 
-    MaterialItemPartImpl(PartKey key, String itemId, @Nullable TagKey<Item> tag,
+    MaterialItemPartImpl(PartKey key, Identifier itemId, @Nullable TagKey<Item> tag,
             Consumer<MaterialBuilder.PartContext> registration, TextureGenParams textureGenParams, boolean internal) {
         this.key = key;
         this.itemId = itemId;
@@ -59,7 +62,7 @@ final class MaterialItemPartImpl implements MaterialItemPart {
     }
 
     @Override
-    public String getItemId() {
+    public Identifier getItemId() {
         return itemId;
     }
 
@@ -70,7 +73,12 @@ final class MaterialItemPartImpl implements MaterialItemPart {
 
     @Override
     public void register(MaterialBuilder.PartContext partContext) {
+        var before = MIDynamicRegisters.active;
+        if (!itemId.getNamespace().equals(MI.ID)) {
+            MIDynamicRegisters.active = true;
+        }
         registration.accept(partContext);
+        MIDynamicRegisters.active = before;
     }
 
     @Override

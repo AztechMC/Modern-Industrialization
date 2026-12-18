@@ -33,6 +33,7 @@ import aztech.modern_industrialization.items.SortOrder;
 import aztech.modern_industrialization.materials.MaterialBuilder;
 import aztech.modern_industrialization.util.TagHelper;
 import java.util.function.Function;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.ItemLike;
@@ -46,15 +47,15 @@ public class PartTemplate implements PartKeyProvider {
     private final PartItemPathFormatter itemPathFormatter;
 
     public PartTemplate(PartEnglishNameFormatter englishNameFormatter, String key) {
-        this(englishNameFormatter, key, (partContext, part, itemPath, itemId, itemTag, englishName) -> {
-            var item = createSimpleItem(englishName, itemPath, partContext, part);
+        this(englishNameFormatter, key, (partContext, part, itemId, itemTag, englishName) -> {
+            var item = createSimpleItem(englishName, itemId, partContext, part);
             setupTag(partContext, part, itemTag, item);
         }, new TextureGenParams.SimpleRecoloredItem());
     }
 
     public PartTemplate(PartEnglishNameFormatter englishNameFormatter, PartKey key) {
-        this(englishNameFormatter, key, (partContext, part, itemPath, itemId, itemTag, englishName) -> {
-            var item = createSimpleItem(englishName, itemPath, partContext, part);
+        this(englishNameFormatter, key, (partContext, part, itemId, itemTag, englishName) -> {
+            var item = createSimpleItem(englishName, itemId, partContext, part);
             setupTag(partContext, part, itemTag, item);
         }, new TextureGenParams.SimpleRecoloredItem(), new PartItemPathFormatter.Default());
     }
@@ -80,8 +81,8 @@ public class PartTemplate implements PartKeyProvider {
         this.itemPathFormatter = itemPathFormatter;
     }
 
-    public static ItemDefinition<Item> createSimpleItem(String englishName, String itemPath, MaterialBuilder.PartContext partContext, PartKey part) {
-        return MIItem.item(englishName, itemPath, SortOrder.MATERIALS.and(partContext.getMaterialName()).and(part));
+    public static ItemDefinition<Item> createSimpleItem(String englishName, Identifier itemId, MaterialBuilder.PartContext partContext, PartKey part) {
+        return MIItem.item(englishName, itemId.getPath(), SortOrder.MATERIALS.and(partContext.getMaterialName()).and(part));
     }
 
     private static void setupTag(MaterialBuilder.PartContext context, PartKey part, TagKey<Item> generatedTag, ItemLike item) {
@@ -147,7 +148,7 @@ public class PartTemplate implements PartKeyProvider {
 
     public PartTemplate asBlock(SortOrder sortOrder, TextureGenParams textureGenParams, float hardness, float resistance, int miningLevel,
             boolean doAllowSpawn) {
-        Register blockRegister = (partContext, part, itemPath, itemId, itemTag, itemEnglishName) -> {
+        Register blockRegister = (partContext, part, itemId, itemTag, itemEnglishName) -> {
 
             var blockParams = MIBlock.BlockDefinitionParams.defaultStone()
                     .clearTags()
@@ -161,7 +162,7 @@ public class PartTemplate implements PartKeyProvider {
             }
 
             var blockDefinition = MIBlock.block(
-                    itemEnglishName, itemPath, blockParams
+                    itemEnglishName, itemId.getPath(), blockParams
 
             );
 
@@ -176,11 +177,11 @@ public class PartTemplate implements PartKeyProvider {
     }
 
     public PartTemplate asColumnBlock(SortOrder sortOrder) {
-        Register columnBlockRegister = (partContext, part, itemPath, itemId, itemTag, itemEnglishName) -> {
+        Register columnBlockRegister = (partContext, part, itemId, itemTag, itemEnglishName) -> {
 
             var blockDefinition = MIBlock.block(
                     itemEnglishName,
-                    itemPath,
+                    itemId.getPath(),
                     MIBlock.BlockDefinitionParams.defaultStone()
                             .clearTags()
                             .addMoreTags(TagHelper.getMiningLevelTag(1))
@@ -234,13 +235,12 @@ public class PartTemplate implements PartKeyProvider {
     }
 
     public MaterialItemPart create(String material, String materialEnglishName) {
-        String itemPath = this.itemPathFormatter.getPartItemPath(material, partKey);
-        String itemId = this.itemPathFormatter.getPartItemId(material, partKey);
+        var itemId = this.itemPathFormatter.getPartItemId(material, partKey);
         var itemTag = this.itemPathFormatter.getPartItemTag(material, partKey);
         String itemEnglishName = englishNameFormatter.format(materialEnglishName);
 
         return new MaterialItemPartImpl(partKey, itemId, itemTag, ctx -> {
-            register.register(ctx, partKey, itemPath, itemId, itemTag, itemEnglishName);
+            register.register(ctx, partKey, itemId, itemTag, itemEnglishName);
         }, this.textureGenParams, true);
     }
 
@@ -251,6 +251,6 @@ public class PartTemplate implements PartKeyProvider {
 
     @FunctionalInterface
     public interface Register {
-        void register(MaterialBuilder.PartContext partContext, PartKey part, String itemPath, String itemId, @Nullable TagKey<Item> itemTag, String itemEnglishName);
+        void register(MaterialBuilder.PartContext partContext, PartKey part, Identifier itemId, @Nullable TagKey<Item> itemTag, String itemEnglishName);
     }
 }

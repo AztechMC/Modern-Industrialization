@@ -24,6 +24,7 @@
 
 package aztech.modern_industrialization.config;
 
+import net.minecraft.resources.Identifier;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.loading.FMLLoader;
 import net.neoforged.neoforge.common.ModConfigSpec;
@@ -45,6 +46,7 @@ public final class MIStartupConfig {
     public final ModConfigSpec.BooleanValue bidirectionalEnergyCompat;
     public final ModConfigSpec.BooleanValue ae2Integration;
     public final ModConfigSpec.BooleanValue almostUnifiedIntegration;
+    public final ModConfigSpec.ConfigValue<String> kubejsRegisterIdentifier;
 
     public final ModConfigSpec.BooleanValue datagenOnStartup;
     public final ModConfigSpec.BooleanValue loadRuntimeGeneratedResources;
@@ -72,6 +74,11 @@ public final class MIStartupConfig {
                 "Enable the Almost Unified integration, if present.")
                 .gameRestart()
                 .define("almostUnifiedIntegration", true);
+        this.kubejsRegisterIdentifier = builder.start("kubejsRegisterIdentifier",
+                "KubeJS register identifier",
+                "The namespace to use for items and blocks registered through the KubeJS compat.")
+                .gameRestart()
+                .define("kubejsRegisterIdentifier", "kubejs", value -> value instanceof String string && Identifier.isValidNamespace(string));
         builder.popSection();
 
         builder.pushSection("datagen", "Runtime Datagen");

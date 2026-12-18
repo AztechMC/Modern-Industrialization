@@ -24,7 +24,7 @@
 
 package aztech.modern_industrialization.compat.kubejs.machine;
 
-import aztech.modern_industrialization.MI;
+import aztech.modern_industrialization.compat.kubejs.MIDynamicRegisters;
 import aztech.modern_industrialization.machines.models.MachineCasings;
 import dev.latvian.mods.kubejs.event.KubeEvent;
 import java.util.Objects;
@@ -36,19 +36,11 @@ import org.slf4j.LoggerFactory;
 public class RegisterCasingsEventJS implements KubeEvent {
     private static final Logger LOGGER = LoggerFactory.getLogger(RegisterCasingsEventJS.class);
 
-    @Deprecated
-    public void register(String... names) {
-        LOGGER.warn("register is deprecated, use registerNamed instead");
-        for (var name : names) {
-            registerNamed(name, null);
-        }
-    }
-
     public void registerNamed(String name, String englishName) {
         if (name.contains(":")) {
             throw new IllegalArgumentException("Casing name cannot contain ':'.");
         }
-        MachineCasings.create(MI.id(name), englishName);
+        MachineCasings.create(MIDynamicRegisters.id(name), englishName);
     }
 
     public void registerBlockImitation(String name, Identifier block) {
@@ -57,6 +49,6 @@ public class RegisterCasingsEventJS implements KubeEvent {
             throw new IllegalArgumentException("Casing name cannot contain ':'.");
         }
 
-        MachineCasings.createBlockImitation(MI.id(name), () -> BuiltInRegistries.BLOCK.getValue(block));
+        MachineCasings.createBlockImitation(MIDynamicRegisters.id(name), () -> BuiltInRegistries.BLOCK.getValue(block));
     }
 }

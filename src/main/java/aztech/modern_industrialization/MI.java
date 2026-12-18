@@ -30,6 +30,7 @@ import aztech.modern_industrialization.blocks.storage.barrel.BarrelBlock;
 import aztech.modern_industrialization.compat.ae2.MIAEAddon;
 import aztech.modern_industrialization.compat.ftbquests.FTBQuestsFacade;
 import aztech.modern_industrialization.compat.kubejs.KubeJSProxy;
+import aztech.modern_industrialization.compat.kubejs.MIDynamicRegisters;
 import aztech.modern_industrialization.config.MIServerConfig;
 import aztech.modern_industrialization.config.MIStartupConfig;
 import aztech.modern_industrialization.datagen.MIDatagenServer;
@@ -120,6 +121,7 @@ public class MI {
         MIItem.init(modBus);
         MIRegistries.init(modBus);
         MIMaterials.init();
+        MIDynamicRegisters.init(modBus);
 
         MIMachineRecipeTypes.init();
         SingleBlockCraftingMachines.init();

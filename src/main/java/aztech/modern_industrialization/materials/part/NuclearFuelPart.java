@@ -73,10 +73,10 @@ public class NuclearFuelPart implements PartKeyProvider {
         };
 
         var out = new PartTemplate(englishNameFormatter, key)
-                .withRegister((partContext, part, itemPath, itemId, itemTag, englishName) -> {
+                .withRegister((partContext, part, itemId, itemTag, englishName) -> {
                     var sortOrder = SortOrder.NUCLEAR.create(NuclearOrder.FUEL_ROD).and(partContext.getMaterialName()).and(type);
                     if (Type.DEPLETED == type) {
-                        MIItem.item(englishName, itemPath, sortOrder);
+                        MIItem.item(englishName, itemId.getPath(), sortOrder);
                     } else {
                         IsotopeFuelParams params = partContext.get(MaterialProperty.ISOTOPE);
                         if (params == null) {
@@ -89,7 +89,7 @@ public class NuclearFuelPart implements PartKeyProvider {
 
                         NeutronBehaviour neutronBehaviour = NeutronBehaviour.of(NuclearConstant.ScatteringType.HEAVY, params, type.size);
 
-                        NuclearFuel.of(englishName, itemPath, fuelParams,
+                        NuclearFuel.of(englishName, itemId.getPath(), fuelParams,
                                 neutronBehaviour, partContext.getMaterialName() + "_fuel_rod_depleted", sortOrder);
                     }
                 });

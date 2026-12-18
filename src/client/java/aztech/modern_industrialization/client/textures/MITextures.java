@@ -33,6 +33,7 @@ import aztech.modern_industrialization.machines.models.MachineCasing;
 import aztech.modern_industrialization.machines.models.MachineCasings;
 import aztech.modern_industrialization.materials.Material;
 import aztech.modern_industrialization.materials.MaterialRegistry;
+import aztech.modern_industrialization.materials.part.MIParts;
 import aztech.modern_industrialization.materials.part.MaterialItemPart;
 import aztech.modern_industrialization.materials.property.MaterialProperty;
 import com.google.gson.JsonElement;
@@ -53,7 +54,7 @@ import org.slf4j.LoggerFactory;
 public final class MITextures {
     private static final Logger LOGGER = LoggerFactory.getLogger(MITextures.class);
 
-    public static CompletableFuture<?> offerTextures(BiConsumer<NativeImage, String> textureWriter, BiConsumer<JsonElement, String> mcMetaWriter,
+    public static CompletableFuture<?> offerTextures(BiConsumer<NativeImage, Identifier> textureWriter, BiConsumer<JsonElement, Identifier> mcMetaWriter,
             ResourceProvider manager) {
         TextureManager mtm = new TextureManager(manager, textureWriter, mcMetaWriter);
 
@@ -90,20 +91,20 @@ public final class MITextures {
         mtm.runAtEnd(() -> casingFromTextureBricked(mtm, MachineCasings.BRICKED_STEEL,
                 MI.id("textures/block/steel_machine_casing.png")));
 
-        mtm.runAtEnd(() -> mtm.addTexture("modern_industrialization:textures/item/mixed_ingot_blastproof.png",
-                TextureHelper.tripleTexture(mtm.getAssetAsTexture("modern_industrialization:textures/item/stainless_steel_ingot.png"),
-                        mtm.getAssetAsTexture("modern_industrialization:textures/item/titanium_ingot.png"),
-                        mtm.getAssetAsTexture("modern_industrialization:textures/item/tungsten_ingot.png"))));
+        mtm.runAtEnd(() -> mtm.addTexture(MI.id("textures/item/mixed_ingot_blastproof.png"),
+                TextureHelper.tripleTexture(mtm.getAssetAsTexture(MI.id("textures/item/stainless_steel_ingot.png")),
+                        mtm.getAssetAsTexture(MI.id("textures/item/titanium_ingot.png")),
+                        mtm.getAssetAsTexture(MI.id("textures/item/tungsten_ingot.png")))));
 
-        mtm.runAtEnd(() -> mtm.addTexture("modern_industrialization:textures/item/mixed_plate_nuclear.png",
-                TextureHelper.tripleTexture(mtm.getAssetAsTexture("modern_industrialization:textures/item/cadmium_plate.png"),
-                        mtm.getAssetAsTexture("modern_industrialization:textures/item/beryllium_plate.png"),
-                        mtm.getAssetAsTexture("modern_industrialization:textures/item/blastproof_alloy_plate.png"), 1, 2)));
+        mtm.runAtEnd(() -> mtm.addTexture(MI.id("textures/item/mixed_plate_nuclear.png"),
+                TextureHelper.tripleTexture(mtm.getAssetAsTexture(MI.id("textures/item/cadmium_plate.png")),
+                        mtm.getAssetAsTexture(MI.id("textures/item/beryllium_plate.png")),
+                        mtm.getAssetAsTexture(MI.id("textures/item/blastproof_alloy_plate.png")), 1, 2)));
 
-        mtm.runAtEnd(() -> mtm.addTexture("modern_industrialization:textures/item/mixed_ingot_iridium.png",
-                TextureHelper.tripleTexture(mtm.getAssetAsTexture("modern_industrialization:textures/item/blastproof_alloy_ingot.png"),
-                        mtm.getAssetAsTexture("modern_industrialization:textures/item/iridium_ingot.png"),
-                        mtm.getAssetAsTexture("modern_industrialization:textures/item/blastproof_alloy_ingot.png"))));
+        mtm.runAtEnd(() -> mtm.addTexture(MI.id("textures/item/mixed_ingot_iridium.png"),
+                TextureHelper.tripleTexture(mtm.getAssetAsTexture(MI.id("textures/item/blastproof_alloy_ingot.png")),
+                        mtm.getAssetAsTexture(MI.id("textures/item/iridium_ingot.png")),
+                        mtm.getAssetAsTexture(MI.id("textures/item/blastproof_alloy_ingot.png")))));
 
         return CompletableFuture.allOf(futures.toArray(new CompletableFuture[0]))
                 .thenComposeAsync(v -> {
@@ -113,8 +114,8 @@ public final class MITextures {
                 .thenRun(() -> LOGGER.info("I used the png to destroy the png."));
     }
 
-    private static String getTemplate(String materialSet, String part, String suffix) {
-        return String.format("modern_industrialization:textures/materialsets/%s/%s%s.png", materialSet, part, suffix);
+    private static Identifier getTemplate(String materialSet, String part, String suffix) {
+        return MI.id(String.format("textures/materialsets/%s/%s%s.png", materialSet, part, suffix));
     }
 
     private static final String[] LAYERS = new String[] { "_underlay", "", "_overlay" };
@@ -128,13 +129,13 @@ public final class MITextures {
         }
     }
 
-    public static void generateItemPartTexture(TextureManager mtm, String partTemplate, @Nullable String overlay, String materialSet, String path,
+    public static void generateItemPartTexture(TextureManager mtm, String partTemplate, @Nullable String overlay, String materialSet, Identifier id,
             boolean isBlock, Coloramp coloramp) {
         try {
             NativeImage texture = generateTexture(mtm, partTemplate, materialSet, coloramp);
 
             if (overlay != null) {
-                String overlayTemplate = getTemplate("common", overlay, "");
+                var overlayTemplate = getTemplate("common", overlay, "");
                 NativeImage overlayTexture = mtm.getAssetAsTexture(overlayTemplate);
                 NativeImage oldTexture = texture;
                 texture = TextureHelper.blend(oldTexture, overlayTexture);
@@ -142,30 +143,29 @@ public final class MITextures {
                 overlayTexture.close();
             }
 
-            appendTexture(mtm, texture, path, isBlock);
+            appendTexture(mtm, texture, id, isBlock);
             texture.close();
         } catch (Throwable throwable) {
-            logTextureGenerationError(throwable, path, materialSet, partTemplate);
+            logTextureGenerationError(throwable, id, materialSet, partTemplate);
         }
     }
 
-    public static void generateItemPartTexture(TextureManager mtm, String partTemplate, String materialSet, String path, boolean isBlock,
+    public static void generateItemPartTexture(TextureManager mtm, String partTemplate, String materialSet, Identifier id, boolean isBlock,
             Coloramp coloramp) {
-        generateItemPartTexture(mtm, partTemplate, null, materialSet, path, isBlock, coloramp);
+        generateItemPartTexture(mtm, partTemplate, null, materialSet, id, isBlock, coloramp);
     }
 
-    public static void logTextureGenerationError(Throwable throwable, String path, String materialSet, String part) {
+    public static void logTextureGenerationError(Throwable throwable, Identifier id, String materialSet, String part) {
         LOGGER.warn(
-                "Failed to generate item part texture for path {}, material set {}, partTemplate {}",
-                path, materialSet, part,
+                "Failed to generate item part texture for id {}, material set {}, partTemplate {}",
+                id, materialSet, part,
                 throwable);
     }
 
     public static NativeImage generateTexture(TextureManager mtm, String partTemplate, String materialSet, Coloramp coloramp) throws IOException {
         NativeImage image = null;
         for (String layer : LAYERS) {
-            String template;
-            template = getTemplate(materialSet, partTemplate, layer);
+            Identifier template = getTemplate(materialSet, partTemplate, layer);
             if (!mtm.hasAsset(template)) {
                 template = getTemplate("common", partTemplate, layer);
             }
@@ -187,40 +187,37 @@ public final class MITextures {
         return image;
     }
 
-    public static void appendTexture(TextureManager mtm, NativeImage texture, String path, boolean isBlock) throws IOException {
+    public static void appendTexture(TextureManager mtm, NativeImage texture, Identifier id, boolean isBlock) throws IOException {
         if (texture != null) {
-            String texturePath;
+            Identifier textureId;
             if (isBlock) {
-                texturePath = String.format("modern_industrialization:textures/block/%s.png", path);
+                textureId = id.withPrefix("textures/block/").withSuffix(".png");
             } else {
-                texturePath = String.format("modern_industrialization:textures/item/%s.png", path);
+                textureId = id.withPrefix("textures/item/").withSuffix(".png");
             }
-            mtm.addTexture(texturePath, texture);
+            mtm.addTexture(textureId, texture);
             texture.close();
         } else {
             throw new RuntimeException("Could not find any texture!");
         }
     }
 
-    public static void generateDoubleIngot(TextureManager mtm, String materialName) throws IOException {
-        String ingotTexture = String.format("modern_industrialization:textures/item/%s_ingot.png", materialName);
-        if (materialName.equals("gold") || materialName.equals("iron") || materialName.equals("copper")) {
-            ingotTexture = String.format("minecraft:textures/item/%s_ingot.png", materialName);
-        }
+    public static void generateDoubleIngot(TextureManager mtm, Material material, MaterialItemPart part) throws IOException {
+        var ingotPart = material.getPart(MIParts.INGOT);
+        var ingotTexture = ingotPart.getItemId().withPrefix("textures/item/").withSuffix(".png");
         NativeImage image = mtm.getAssetAsTexture(ingotTexture);
         TextureHelper.doubleIngot(image);
-        String itemPath = materialName + "_double_ingot";
 
-        mtm.addTexture(String.format("modern_industrialization:textures/item/%s.png", itemPath), image);
+        mtm.addTexture(part.getItemId().withPrefix("textures/item/").withSuffix(".png"), image);
         image.close();
     }
 
-    public static void casingFromTexture(TextureManager tm, String casing, NativeImage texture) {
+    public static void casingFromTexture(TextureManager tm, Identifier casing, NativeImage texture) {
         for (String side : new String[] { "top", "side", "bottom" }) {
 
             try {
-                String s = String.format("modern_industrialization:textures/block/casings/%s/%s.png", casing, side);
-                tm.addTexture(s, TextureHelper.copy(texture));
+                var id = casing.withPrefix("textures/block/casings/").withSuffix("/" + side + ".png");
+                tm.addTexture(id, TextureHelper.copy(texture));
             } catch (IOException e) {
                 LOGGER.error("Failed to generate casing texture {}", casing, e);
             }
@@ -229,8 +226,8 @@ public final class MITextures {
 
     public static void casingFromTextureBricked(TextureManager tm, MachineCasing casing, Identifier topTexturePath) {
         try (
-                var topTexture = tm.getAssetAsTexture(topTexturePath.toString());
-                var brickTexture = tm.getAssetAsTexture("modern_industrialization:textures/block/fire_clay_bricks.png")) {
+                var topTexture = tm.getAssetAsTexture(topTexturePath);
+                var brickTexture = tm.getAssetAsTexture(MI.id("textures/block/fire_clay_bricks.png"))) {
             if (topTexture.getWidth() != brickTexture.getWidth() || topTexture.getHeight() != brickTexture.getHeight()) {
                 throw new IllegalArgumentException("Texture and Brick must have same dimension");
             }
@@ -241,8 +238,8 @@ public final class MITextures {
                         copy.setPixel(i, j, brickTexture.getPixel(i, j));
                     }
                 }
-                String s = String.format("%s:textures/block/casings/%s.png", casing.key.getNamespace(), casing.key.getPath());
-                tm.addTexture(s, copy);
+                var id = casing.key.withPrefix("textures/block/casings/").withSuffix(".png");
+                tm.addTexture(id, copy);
             }
         } catch (IOException e) {
             throw new RuntimeException("Failed to generate bricked casing texture", e);
@@ -250,9 +247,8 @@ public final class MITextures {
     }
 
     private static void registerFluidTextures(TextureManager tm, FluidDefinition fluid) {
-        String path = "modern_industrialization:textures/fluid/";
-        String bucket = path + "bucket.png";
-        String bucket_content = path + "bucket_content.png";
+        var bucket = MI.id("textures/fluid/bucket.png");
+        var bucket_content = MI.id("textures/fluid/bucket_content.png");
 
         Coloramp fluidColoramp = new TabulatedColoramp(fluid.color);
 
@@ -267,21 +263,21 @@ public final class MITextures {
             if (fluid.isGas) {
                 TextureHelper.flip(bucket_image);
             }
-            tm.addTexture(String.format("modern_industrialization:textures/item/%s_bucket.png", fluid.path()), bucket_image);
+            tm.addTexture(fluid.getId().withPrefix("textures/item/").withSuffix("_bucket.png"), bucket_image);
         } catch (IOException e) {
             LOGGER.error("Failed to generate bucket texture {}", bucket, e);
         }
 
         // Flowing Textures
 
-        String pathFluid = path + String.format("template/%s.png", fluid.fluidTexture.path);
+        var pathFluid = fluid.getId().withPath("textures/fluid/template/" + fluid.fluidTexture.path + ".png");
 
         try {
             NativeImage fluidAnim = tm.getAssetAsTexture(pathFluid);
             TextureHelper.colorize(fluidAnim, fluidColoramp);
             TextureHelper.setAlpha(fluidAnim, fluid.opacity);
-            tm.addTexture(String.format("modern_industrialization:textures/fluid/%s_still.png", fluid.path()), fluidAnim, true);
-            tm.addMcMeta(String.format("modern_industrialization:textures/fluid/%s_still.png.mcmeta", fluid.path()), fluid.fluidTexture.mcMetaInfo);
+            tm.addTexture(fluid.getId().withPrefix("textures/fluid/").withSuffix("_still.png"), fluidAnim, true);
+            tm.addMcMeta(fluid.getId().withPrefix("textures/fluid/").withSuffix("_still.png.mcmeta"), fluid.fluidTexture.mcMetaInfo);
 
         } catch (IOException e) {
             LOGGER.error("Failed to generate fluid texture {}", pathFluid, e);

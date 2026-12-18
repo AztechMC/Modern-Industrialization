@@ -147,15 +147,15 @@ public class MIMaterials {
 
     public static MaterialBuilder addVanillaMetal(boolean nugget, MaterialBuilder builder) {
         String n = builder.getMaterialName();
-        MaterialBuilder res = builder.addMaterialItemParts(MaterialItemPart.external(INGOT, "minecraft:" + n + "_ingot", MITags.convention("ingots/" + n)))
-                .addMaterialItemParts(MaterialItemPart.external(BLOCK, "minecraft:" + n + "_block", MITags.convention("storage_blocks/" + n)))
-                .addMaterialItemParts(MaterialItemPart.external(ORE, "minecraft:" + n + "_ore", MITags.convention("ores/" + n)))
-                .addMaterialItemParts(MaterialItemPart.external(ORE_DEEPSLATE, "minecraft:deepslate_" + n + "_ore"))
-                .addMaterialItemParts(MaterialItemPart.external(RAW_METAL, "minecraft:raw_" + n, MITags.convention("raw_materials/" + n)))
-                .addMaterialItemParts(MaterialItemPart.external(RAW_METAL_BLOCK, "minecraft:raw_" + n + "_block", MITags.convention("storage_blocks/raw_" + n)));
+        MaterialBuilder res = builder.addMaterialItemParts(MaterialItemPart.external(INGOT, Identifier.withDefaultNamespace(n + "_ingot"), MITags.convention("ingots/" + n)))
+                .addMaterialItemParts(MaterialItemPart.external(BLOCK, Identifier.withDefaultNamespace(n + "_block"), MITags.convention("storage_blocks/" + n)))
+                .addMaterialItemParts(MaterialItemPart.external(ORE, Identifier.withDefaultNamespace(n + "_ore"), MITags.convention("ores/" + n)))
+                .addMaterialItemParts(MaterialItemPart.external(ORE_DEEPSLATE, Identifier.withDefaultNamespace(n + "_ore")))
+                .addMaterialItemParts(MaterialItemPart.external(RAW_METAL, Identifier.withDefaultNamespace("raw_" + n), MITags.convention("raw_materials/" + n)))
+                .addMaterialItemParts(MaterialItemPart.external(RAW_METAL_BLOCK, Identifier.withDefaultNamespace("raw_" + n + "_block"), MITags.convention("storage_blocks/raw_" + n)));
 
         if (nugget) {
-            res.addMaterialItemParts(MaterialItemPart.external(NUGGET, "minecraft:" + n + "_nugget", MITags.convention("nuggets/" + n)));
+            res.addMaterialItemParts(MaterialItemPart.external(NUGGET, Identifier.withDefaultNamespace(n + "_nugget"), MITags.convention("nuggets/" + n)));
         }
         res.addRecipes(ForgeHammerRecipes::apply, SmeltingRecipes::apply, StandardRecipes::apply);
 
@@ -168,10 +168,10 @@ public class MIMaterials {
 
     public static MaterialBuilder addVanillaGem(boolean compressor, String gemPath, MaterialBuilder builder) {
         String n = builder.getMaterialName();
-        MaterialBuilder res = builder.addMaterialItemParts(MaterialItemPart.external(GEM, "minecraft:" + gemPath))
-                .addMaterialItemParts(MaterialItemPart.external(BLOCK, "minecraft:" + n + "_block", MITags.convention("storage_blocks/" + n)))
-                .addMaterialItemParts(MaterialItemPart.external(ORE, "minecraft:" + n + "_ore", MITags.convention("ores/" + n)))
-                .addMaterialItemParts(MaterialItemPart.external(ORE_DEEPSLATE, "minecraft:deepslate_" + n + "_ore"));
+        MaterialBuilder res = builder.addMaterialItemParts(MaterialItemPart.external(GEM, Identifier.withDefaultNamespace(gemPath)))
+                .addMaterialItemParts(MaterialItemPart.external(BLOCK, Identifier.withDefaultNamespace(n + "_block"), MITags.convention("storage_blocks/" + n)))
+                .addMaterialItemParts(MaterialItemPart.external(ORE, Identifier.withDefaultNamespace(n + "_ore"), MITags.convention("ores/" + n)))
+                .addMaterialItemParts(MaterialItemPart.external(ORE_DEEPSLATE, Identifier.withDefaultNamespace("deepslate_" + n + "_ore")));
 
         res.addRecipes(SmeltingRecipes::apply, StandardRecipes::apply);
 
@@ -200,7 +200,7 @@ public class MIMaterials {
                                 .set(MaterialProperty.MEAN_RGB, 0xC8C8C8)
                                 .addParts(BOLT, RING, GEAR, ROD, DOUBLE_INGOT, DUST, LARGE_PLATE, PLATE, TINY_DUST)
                                 .addParts(TANK.of(1)).addParts(BARREL.of(1))
-                                .addMaterialItemParts(MaterialItemPart.external(HAMMER, MIItem.IRON_HAMMER.getId().toString())))
+                                .addMaterialItemParts(MaterialItemPart.external(HAMMER, MIItem.IRON_HAMMER.getId())))
         );
 
         COPPER = MaterialRegistry.addMaterial(addVanillaMetal(false,
@@ -234,7 +234,7 @@ public class MIMaterials {
                         .set(MaterialProperty.HARDNESS, VERY_HARD)
                         .addParts(ITEM_PURE_NON_METAL)
                         .addParts(PLATE, LARGE_PLATE)
-                        .addMaterialItemParts(MaterialItemPart.external(HAMMER, MIItem.DIAMOND_HAMMER.getId().toString())))
+                        .addMaterialItemParts(MaterialItemPart.external(HAMMER, MIItem.DIAMOND_HAMMER.getId())))
         );
 
         EMERALD = MaterialRegistry.addMaterial(addVanillaGem(false,
@@ -259,10 +259,10 @@ public class MIMaterials {
                         .set(MaterialProperty.SET, STONE)
                         .set(MaterialProperty.MEAN_RGB, 0xd20000)
                         .set(MaterialProperty.HARDNESS, SOFT)
-                        .addParts(TINY_DUST, CRUSHED_DUST, BATTERY.of(CableTier.LV)).addMaterialItemParts(MaterialItemPart.external(DUST, "minecraft:redstone"))
-                        .addMaterialItemParts(MaterialItemPart.external(BLOCK, "minecraft:redstone_block", Tags.Items.STORAGE_BLOCKS_REDSTONE))
-                        .addMaterialItemParts(MaterialItemPart.external(ORE, "minecraft:redstone_ore", Tags.Items.ORES_REDSTONE))
-                        .addMaterialItemParts(MaterialItemPart.external(ORE_DEEPSLATE, "minecraft:deepslate_redstone_ore", Tags.Items.ORES_REDSTONE))
+                        .addParts(TINY_DUST, CRUSHED_DUST, BATTERY.of(CableTier.LV)).addMaterialItemParts(MaterialItemPart.external(DUST, Identifier.withDefaultNamespace("redstone")))
+                        .addMaterialItemParts(MaterialItemPart.external(BLOCK, Identifier.withDefaultNamespace("redstone_block"), Tags.Items.STORAGE_BLOCKS_REDSTONE))
+                        .addMaterialItemParts(MaterialItemPart.external(ORE, Identifier.withDefaultNamespace("redstone_ore"), Tags.Items.ORES_REDSTONE))
+                        .addMaterialItemParts(MaterialItemPart.external(ORE_DEEPSLATE, Identifier.withDefaultNamespace("deepslate_redstone_ore"), Tags.Items.ORES_REDSTONE))
                         .addRecipes(StandardRecipes::apply, SmeltingRecipes::apply)
                         .cancelRecipes("macerator/ore_to_crushed"));
 
@@ -274,7 +274,7 @@ public class MIMaterials {
                         .set(MaterialProperty.HARDNESS, SOFT)
                         .addParts(CRUSHED_DUST, DUST, TINY_DUST)
                         .addParts(ORE.of(UniformInt.of(2, 5), MaterialOreSet.QUARTZ))
-                        .addMaterialItemParts(MaterialItemPart.external(GEM, "minecraft:quartz")).addRecipes(StandardRecipes::apply)
+                        .addMaterialItemParts(MaterialItemPart.external(GEM, Identifier.withDefaultNamespace("quartz"))).addRecipes(StandardRecipes::apply)
                         .cancelRecipes("macerator/ore_to_crushed")
                         .addRecipes(context ->
                                 new MIRecipeBuilder(context, MIMachineRecipeTypes.COMPRESSOR, "quartz")
@@ -287,7 +287,7 @@ public class MIMaterials {
                 .set(MaterialProperty.MEAN_RGB, 0xb75a36)
                 .set(MaterialProperty.HARDNESS, SOFT)
                 .addParts(DUST, TINY_DUST)
-                .addMaterialItemParts(MaterialItemPart.external(INGOT, "minecraft:brick"))
+                .addMaterialItemParts(MaterialItemPart.external(INGOT, Identifier.withDefaultNamespace("brick")))
                 .addRecipes(StandardRecipes::apply, SmeltingRecipes::apply));
 
         FIRE_CLAY = MaterialRegistry.addMaterial(
@@ -343,7 +343,7 @@ public class MIMaterials {
                         .addParts(BOLT, RING, ROD, GEAR, CURVED_PLATE, DOUBLE_INGOT, DUST, INGOT, LARGE_PLATE, NUGGET, PLATE, TINY_DUST)
                         .addParts(ROD_MAGNETIC).addParts(BLOCK.of(MaterialBlockSet.IRON)).addParts(DRILL_HEAD, DRILL)
                         .addParts(MACHINE_CASING.of(), MACHINE_CASING_PIPE.of()).addParts(TANK.of(16)).addParts(BARREL.of(128))
-                        .addMaterialItemParts(MaterialItemPart.external(HAMMER, MIItem.STEEL_HAMMER.getId().toString()))
+                        .addMaterialItemParts(MaterialItemPart.external(HAMMER, MIItem.STEEL_HAMMER.getId()))
                         .addRecipes(ForgeHammerRecipes::apply, SmeltingRecipes::apply, StandardRecipes::apply));
 
         LIGNITE_COAL = MaterialRegistry.addMaterial(new MaterialBuilder("Lignite Coal", "lignite_coal")
@@ -400,8 +400,8 @@ public class MIMaterials {
                         .addParts(TINY_DUST, DUST, INGOT, ROD, DOUBLE_INGOT, RING, BOLT, PLATE, NUGGET, GEAR)
                         .addParts(
                                 LARGE_PLATE
-                                        .withRegister((partContext, part, itemPath, itemId, itemTag, englishName) -> NuclearAbsorbable
-                                                .of(englishName, itemPath, 3200, -0.9 * NuclearConstant.BASE_HEAT_CONDUCTION,
+                                        .withRegister((partContext, part, itemId, itemTag, englishName) -> NuclearAbsorbable
+                                                .of(englishName, itemId.getPath(), 3200, -0.9 * NuclearConstant.BASE_HEAT_CONDUCTION,
                                                         NeutronBehaviour.of(NuclearConstant.ScatteringType.MEDIUM, NuclearConstant.INVAR,
                                                                 2),
                                                         NuclearConstant.DESINTEGRATION_BY_ROD * 2, SortOrder.NUCLEAR.create(NuclearOrder.LARGE_PLATE))))
@@ -515,8 +515,8 @@ public class MIMaterials {
                                 .set(MaterialProperty.HARDNESS, SOFT).addParts(DUST, TINY_DUST, PLATE)
                                 .addParts(
                                         LARGE_PLATE
-                                                .withRegister((partContext, part, itemPath, itemId, itemTag, englishName) -> NuclearAbsorbable
-                                                        .of(englishName, itemPath, 2500, 2 * NuclearConstant.BASE_HEAT_CONDUCTION,
+                                                .withRegister((partContext, part, itemId, itemTag, englishName) -> NuclearAbsorbable
+                                                        .of(englishName, itemId.getPath(), 2500, 2 * NuclearConstant.BASE_HEAT_CONDUCTION,
                                                                 NeutronBehaviour.of(NuclearConstant.ScatteringType.MEDIUM, NuclearConstant.CARBON,
                                                                         2),
                                                                 NuclearConstant.DESINTEGRATION_BY_ROD * 2, SortOrder.NUCLEAR.create(NuclearOrder.LARGE_PLATE))))

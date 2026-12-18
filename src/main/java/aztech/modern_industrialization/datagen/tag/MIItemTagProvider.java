@@ -75,7 +75,7 @@ public class MIItemTagProvider extends ItemTagsProvider {
         }
 
         for (var goldenItem : MIMaterials.GOLD.getParts().values()) {
-            String namespace = goldenItem.getItemId().split(":")[0];
+            String namespace = goldenItem.getItemId().getNamespace();
             if (!Objects.equals(namespace, "minecraft")) {
                 tag(ItemTags.PIGLIN_LOVED).add(goldenItem.asItem());
             }

@@ -58,14 +58,14 @@ class PartTextureGenerator {
     private final TextureManager mtm;
     private final Material material;
     private final String materialName;
-    private final String itemPath;
+    private final Identifier itemId;
 
     private PartTextureGenerator(Coloramp coloramp, TextureManager mtm, Material material, MaterialItemPart part) {
         this.coloramp = coloramp;
         this.mtm = mtm;
         this.material = material;
         this.materialName = material.name;
-        this.itemPath = Identifier.parse(part.getItemId()).getPath();
+        this.itemId = part.getItemId();
     }
 
     private void build(MaterialItemPart part) throws IOException {
@@ -82,7 +82,7 @@ class PartTextureGenerator {
         } else if (params instanceof TextureGenParams.DoubleIngot) {
             processDoubleIngot(part);
         } else if (params instanceof TextureGenParams.Gem) {
-            processGem();
+            processGem(part);
         } else if (params instanceof TextureGenParams.HotIngot) {
             processHotIngot();
         } else if (params instanceof TextureGenParams.Ore ore) {
@@ -90,27 +90,27 @@ class PartTextureGenerator {
         } else if (params instanceof TextureGenParams.RawMetal rawMetal) {
             processRawMetal(rawMetal.isBlock(), rawMetal.rawSet());
         } else if (params instanceof TextureGenParams.SimpleRecoloredBlock) {
-            MITextures.generateItemPartTexture(mtm, part.key().key, material.get(SET).name, itemPath, true, coloramp);
+            MITextures.generateItemPartTexture(mtm, part.key().key, material.get(SET).name, itemId, true, coloramp);
         } else if (params instanceof TextureGenParams.SimpleRecoloredItem item) {
             String partTemplate = Objects.requireNonNullElse(item.basePart(), part).key().key;
-            MITextures.generateItemPartTexture(mtm, partTemplate, item.overlay(), material.get(SET).name, itemPath, false, coloramp);
+            MITextures.generateItemPartTexture(mtm, partTemplate, item.overlay(), material.get(SET).name, itemId, false, coloramp);
         } else if (!(params instanceof TextureGenParams.NoTexture)) {
             throw new IllegalArgumentException("Unknown texture gen params class " + params.getClass().getSimpleName());
         }
     }
 
     private void processBlock(MaterialBlockSet set) throws IOException {
-        String template = String.format("modern_industrialization:textures/materialsets/blocks/%s.png", set.name);
+        var template = MI.id(String.format("textures/materialsets/blocks/%s.png", set.name));
         try (NativeImage image = mtm.getAssetAsTexture(template)) {
             TextureHelper.colorize(image, coloramp);
-            String texturePath = String.format("modern_industrialization:textures/block/%s.png", itemPath);
-            mtm.addTexture(texturePath, image);
+            var textureId = itemId.withPrefix("textures/block/").withSuffix(".png");
+            mtm.addTexture(textureId, image);
         }
     }
 
     private void processCasing(PartKeyProvider part) throws IOException {
         try (NativeImage image = MITextures.generateTexture(mtm, part.key().key, material.get(SET).name, coloramp)) {
-            MITextures.appendTexture(mtm, image, itemPath, true);
+            MITextures.appendTexture(mtm, image, itemId, true);
         }
     }
 
@@ -120,7 +120,7 @@ class PartTextureGenerator {
                     mtm,
                     part.key().key + "_" + suffix,
                     material.get(SET).name,
-                    itemPath + "_" + suffix,
+                    itemId.withSuffix("_" + suffix),
                     true,
                     coloramp);
         }
@@ -128,36 +128,36 @@ class PartTextureGenerator {
 
     private void processDepletedNuclear() {
         MITextures.generateItemPartTexture(mtm,
-                NuclearFuelPart.Type.SIMPLE.key, "common", itemPath, false,
+                NuclearFuelPart.Type.SIMPLE.key, "common", itemId, false,
                 new DepletedColoramp(coloramp));
     }
 
-    private void processDoubleIngot(PartKeyProvider part) {
+    private void processDoubleIngot(MaterialItemPart part) {
         mtm.runAtEnd(() -> {
             try {
-                MITextures.generateDoubleIngot(mtm, materialName);
+                MITextures.generateDoubleIngot(mtm, material, part);
             } catch (Throwable throwable) {
-                MITextures.logTextureGenerationError(throwable, materialName, material.get(SET).name, part.key().key);
+                MITextures.logTextureGenerationError(throwable, part.getItemId(), material.get(SET).name, part.key().key);
             }
         });
     }
 
-    private void processGem() throws IOException {
-        String template = String.format("modern_industrialization:textures/materialsets/gems/%s.png", materialName);
+    private void processGem(MaterialItemPart part) throws IOException {
+        var template = MI.id(String.format("textures/materialsets/gems/%s.png", materialName));
         try (NativeImage image = mtm.getAssetAsTexture(template)) {
             TextureHelper.colorize(image, coloramp);
-            String texturePath = String.format("modern_industrialization:textures/item/%s.png", itemPath);
+            var texturePath = itemId.withPrefix("textures/item/").withSuffix(".png");
             mtm.addTexture(texturePath, image);
         }
     }
 
     private void processHotIngot() {
         MITextures.generateItemPartTexture(mtm, MIParts.INGOT.key().key,
-                material.get(SET).name, itemPath, false, new HotIngotColoramp(coloramp, 0.1, 0.5));
+                material.get(SET).name, itemId, false, new HotIngotColoramp(coloramp, 0.1, 0.5));
     }
 
     private void processOre(Identifier stoneType, MaterialOreSet oreSet) throws IOException {
-        String template = String.format("modern_industrialization:textures/materialsets/ores/%s.png", oreSet.name);
+        var template = MI.id(String.format("textures/materialsets/ores/%s.png", oreSet.name));
         Identifier from;
         boolean deepslate = stoneType.equals(OrePart.TYPE_DEEPSLATE);
         if (stoneType.equals(OrePart.TYPE_STONE) || deepslate) {
@@ -178,26 +178,26 @@ class PartTextureGenerator {
             from = stoneType;
         }
 
-        try (NativeImage image = mtm.getAssetAsTexture(String.format("%s:textures/block/%s.png", from.getNamespace(), from.getPath()));
+        try (NativeImage image = mtm.getAssetAsTexture(from.withPrefix("textures/block/").withSuffix(".png"));
                 NativeImage top = mtm.getAssetAsTexture(template)) {
 
             TextureHelper.colorize(top, coloramp);
-            String texturePath = String.format("modern_industrialization:textures/block/%s.png", itemPath);
-            mtm.addTexture(texturePath, TextureHelper.blend(image, top), true);
+            var textureId = itemId.withPrefix("textures/block/").withSuffix(".png");
+            mtm.addTexture(textureId, TextureHelper.blend(image, top), true);
         }
     }
 
     private void processRawMetal(boolean isBlock, MaterialRawSet rawSet) throws IOException {
-        String template = String.format("modern_industrialization:textures/materialsets/raw/%s.png", rawSet.name + (isBlock ? "_block" : ""));
+        var template = MI.id(String.format("textures/materialsets/raw/%s.png", rawSet.name + (isBlock ? "_block" : "")));
         try (NativeImage image = mtm.getAssetAsTexture(template)) {
             TextureHelper.colorize(image, coloramp);
-            String texturePath;
+            Identifier textureId;
             if (isBlock) {
-                texturePath = String.format("modern_industrialization:textures/block/%s.png", itemPath);
+                textureId = itemId.withPrefix("textures/block/").withSuffix(".png");
             } else {
-                texturePath = String.format("modern_industrialization:textures/item/%s.png", itemPath);
+                textureId = itemId.withPrefix("textures/item/").withSuffix(".png");
             }
-            mtm.addTexture(texturePath, image);
+            mtm.addTexture(textureId, image);
         }
     }
 }

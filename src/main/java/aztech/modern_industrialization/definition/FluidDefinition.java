@@ -24,9 +24,8 @@
 
 package aztech.modern_industrialization.definition;
 
-import aztech.modern_industrialization.MIBlock;
-import aztech.modern_industrialization.MIFluids;
 import aztech.modern_industrialization.MIItem;
+import aztech.modern_industrialization.compat.kubejs.MIDynamicRegisters;
 import aztech.modern_industrialization.fluid.MIBucketItem;
 import aztech.modern_industrialization.fluid.MIFluid;
 import aztech.modern_industrialization.fluid.MIFluidBlock;
@@ -63,11 +62,11 @@ public class FluidDefinition extends Definition implements FluidLike {
         this.color = color;
         this.isGas = isGas;
 
-        fluid = MIFluids.FLUIDS.register(id, () -> new MIFluid(fluidBlock, bucketItemDefinition, fluidType, color));
-        fluidBlock = MIBlock.BLOCKS.registerBlock(id, p -> new MIFluidBlock(p, color));
+        fluid = MIDynamicRegisters.fluids().register(id, () -> new MIFluid(fluidBlock, bucketItemDefinition, fluidType, color));
+        fluidBlock = MIDynamicRegisters.blocks().registerBlock(id, p -> new MIFluidBlock(p, color));
         bucketItemDefinition = MIItem.item(englishName + " Bucket",
                 id + "_bucket", s -> new MIBucketItem(fluid.get(), color, s), SortOrder.BUCKETS);
-        fluidType = MIFluids.FLUID_TYPES.register(id,
+        fluidType = MIDynamicRegisters.fluidTypes().register(id,
                 () -> {
                     var props = FluidType.Properties.create()
                             .descriptionId(fluidBlock.get().getDescriptionId())

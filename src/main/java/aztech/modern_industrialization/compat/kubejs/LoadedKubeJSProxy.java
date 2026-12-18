@@ -47,12 +47,16 @@ public class LoadedKubeJSProxy extends KubeJSProxy {
 
     @Override
     public void fireModifyMaterialEvent(MaterialBuilder materialBuilder) {
+        MIDynamicRegisters.active = true;
         MIMaterialKubeJSEvents.MODIFY_MATERIAL.post(new ModifyMaterialEventJS(materialBuilder), materialBuilder.getMaterialName());
+        MIDynamicRegisters.active = false;
     }
 
     @Override
     public void fireRegisterFluidsEvent() {
+        MIDynamicRegisters.active = true;
         MIRegistrationKubeJSEvents.REGISTER_FLUIDS.post(new RegisterFluidsEventJS());
+        MIDynamicRegisters.active = false;
     }
 
     @Override
@@ -67,12 +71,16 @@ public class LoadedKubeJSProxy extends KubeJSProxy {
 
     @Override
     public void fireRegisterMachinesEvent() {
+        MIDynamicRegisters.active = true;
         MIMachineKubeJSEvents.REGISTER_MACHINES.post(new RegisterMachinesEventJS());
+        MIDynamicRegisters.active = false;
     }
 
     @Override
     public void fireRegisterHatchesEvent() {
+        MIDynamicRegisters.active = true;
         MIMachineKubeJSEvents.REGISTER_HATCHES.post(new RegisterHatchesEventJS());
+        MIDynamicRegisters.active = false;
     }
 
     @Override

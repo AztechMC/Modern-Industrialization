@@ -73,12 +73,12 @@ public class MaterialBuilderJSWrapper {
         return this;
     }
 
-    public MaterialBuilderJSWrapper addExternalPart(String part, String id, String tag) {
-        materialBuilder.addMaterialItemParts(MaterialItemPart.external(new PartKey(part), id, TagKey.create(Registries.ITEM, Identifier.parse(tag))));
+    public MaterialBuilderJSWrapper addExternalPart(String part, Identifier id, Identifier tag) {
+        materialBuilder.addMaterialItemParts(MaterialItemPart.external(new PartKey(part), id, TagKey.create(Registries.ITEM, tag)));
         return this;
     }
 
-    public MaterialBuilderJSWrapper addExternalPart(String part, String id) {
+    public MaterialBuilderJSWrapper addExternalPart(String part, Identifier id) {
         return addExternalPart(part, id, id);
     }
 

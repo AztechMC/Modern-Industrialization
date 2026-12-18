@@ -100,7 +100,7 @@ public class SingleBlockSpecialMachines {
     }
 
     private static void addDieselGeneratorModel(String id, MachineCasing casing) {
-        MachineModelsToGenerate.register(id, new MachineModelProperties.Builder(casing)
+        MachineModelsToGenerate.register(MI.id(id), new MachineModelProperties.Builder(casing)
                 .addOverlay("top", MI.id("block/machines/diesel_generator/overlay_top"))
                 .addOverlay("top_active", MI.id("block/machines/diesel_generator/overlay_top_active"))
                 .addOverlay("front", MI.id("block/machines/diesel_generator/overlay_front"))
@@ -120,13 +120,13 @@ public class SingleBlockSpecialMachines {
         MachineRegistrationHelper.registerMachine(upToLowName, upToLow, bet -> new TransformerMachineBlockEntity(bet, up, low),
                 AbstractStorageMachineBlockEntity::registerEnergyApi);
 
-        MachineModelsToGenerate.register(lowToUp, new MachineModelProperties.Builder(up.casing)
+        MachineModelsToGenerate.register(MI.id(lowToUp), new MachineModelProperties.Builder(up.casing)
                 .addOverlay("top", MI.id("block/machines/transformer/overlay_top"))
                 .addOverlay("side", MI.id("block/machines/transformer/overlay_side"))
                 .addOverlay("output", MI.id("block/overlays/output_energy"))
                 .build());
 
-        MachineModelsToGenerate.register(upToLow, new MachineModelProperties.Builder(up.casing)
+        MachineModelsToGenerate.register(MI.id(upToLow), new MachineModelProperties.Builder(up.casing)
                 .addOverlay("top", MI.id("block/machines/transformer/overlay_top"))
                 .addOverlay("side", MI.id("block/overlays/output_energy"))
                 .addOverlay("output", MI.id("block/machines/transformer/overlay_side"))
@@ -167,7 +167,7 @@ public class SingleBlockSpecialMachines {
                         MIFluids.STEAM, 1),
                 MachineBlockEntity::registerFluidApi, GeneratorMachineBlockEntity::registerEnergyApi);
 
-        MachineModelsToGenerate.register(id, new MachineModelProperties.Builder(tier.casing)
+        MachineModelsToGenerate.register(MI.id(id), new MachineModelProperties.Builder(tier.casing)
                 .addOverlay("front", MI.id("block/machines/steam_turbine/overlay_front"))
                 .addOverlay("front_active", MI.id("block/machines/steam_turbine/overlay_front_active"))
                 .addOverlay("output", MI.id("block/overlays/output_energy"))
@@ -181,7 +181,7 @@ public class SingleBlockSpecialMachines {
             MachineRegistrationHelper.registerMachine(englishName, id, bet -> new StorageMachineBlockEntity(bet, tier, id, 100000 * tier.eu),
                     AbstractStorageMachineBlockEntity::registerEnergyApi);
 
-            MachineModelsToGenerate.register(id, new MachineModelProperties.Builder(tier.casing)
+            MachineModelsToGenerate.register(MI.id(id), new MachineModelProperties.Builder(tier.casing)
                     .addOverlay("side", MI.id("block/machines/electric_storage/overlay_side"))
                     .addOverlay("output", MI.id("block/overlays/output_energy"))
                     .build());

@@ -25,8 +25,8 @@
 package aztech.modern_industrialization.machines.init;
 
 import aztech.modern_industrialization.MIBlock;
-import aztech.modern_industrialization.MIRegistries;
 import aztech.modern_industrialization.api.energy.CableTier;
+import aztech.modern_industrialization.compat.kubejs.MIDynamicRegisters;
 import aztech.modern_industrialization.datagen.model.MachineModelsToGenerate;
 import aztech.modern_industrialization.definition.BlockDefinition;
 import aztech.modern_industrialization.definition.GeneratedBlockModel;
@@ -74,7 +74,7 @@ public class MachineRegistrationHelper {
                         .isValidSpawn(MobSpawning.NO_SPAWN)
                         .isRedstoneConductor(Blocks::never));
 
-        var blockEntityType = MIRegistries.BLOCK_ENTITIES.register(id, () -> {
+        var blockEntityType = MIDynamicRegisters.blockEntities().register(id, () -> {
             Block block = blockDefinition.asBlock();
 
             bet[0] = new BlockEntityType<>(ctor::apply, block);
@@ -111,7 +111,7 @@ public class MachineRegistrationHelper {
 
     public static void addMachineModel(String id, String overlayFolder, MachineCasing defaultCasing, boolean frontOverlay, boolean topOverlay,
             boolean sideOverlay, boolean hasActive) {
-        MachineModelsToGenerate.register(id, defaultCasing, overlayFolder, frontOverlay, topOverlay, sideOverlay, hasActive);
+        MachineModelsToGenerate.register(MIDynamicRegisters.maybeId(id), defaultCasing, overlayFolder, frontOverlay, topOverlay, sideOverlay, hasActive);
     }
 
     public static void addModelsForTiers(String name, boolean frontOverlay, boolean topOverlay, boolean sideOverlay, String... tiers) {

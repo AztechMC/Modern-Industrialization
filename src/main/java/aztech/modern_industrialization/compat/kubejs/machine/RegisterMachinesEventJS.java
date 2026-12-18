@@ -27,6 +27,7 @@ package aztech.modern_industrialization.compat.kubejs.machine;
 import static aztech.modern_industrialization.machines.init.SingleBlockCraftingMachines.*;
 
 import aztech.modern_industrialization.api.energy.CableTier;
+import aztech.modern_industrialization.compat.kubejs.MIDynamicRegisters;
 import aztech.modern_industrialization.compat.rei.machines.ReiMachineRecipes;
 import aztech.modern_industrialization.inventory.SlotPositions;
 import aztech.modern_industrialization.machines.BEP;
@@ -135,7 +136,7 @@ public class RegisterMachinesEventJS implements KubeEvent, ShapeTemplateHelper {
         var controllerCasing = MachineCasings.get(controllerCasingName);
         MachineRegistrationHelper.registerMachine(englishName, internalName, factory);
         MachineRegistrationHelper.addMachineModel(internalName, overlayFolder, controllerCasing, frontOverlay, topOverlay, sideOverlay);
-        ReiMachineRecipes.registerMultiblockShape(internalName, multiblockShape);
+        ReiMachineRecipes.registerMultiblockShape(MIDynamicRegisters.id(internalName), multiblockShape);
     }
 
     public void simpleElectricCraftingMultiBlock(
@@ -225,7 +226,7 @@ public class RegisterMachinesEventJS implements KubeEvent, ShapeTemplateHelper {
         simpleMultiBlock(englishName, internalName, multiblockShape, controllerCasingName, overlayFolder, frontOverlay,
                 topOverlay, sideOverlay, factory);
 
-        var rei = new MultiblockMachines.Rei(englishName, internalName, recipeType, progressBar)
+        var rei = new MultiblockMachines.Rei(englishName, MIDynamicRegisters.id(internalName), recipeType, progressBar)
                 .items(itemInputPositions, itemOutputPositions)
                 .fluids(fluidInputPositions, fluidOutputPositions);
         for (var reiConfig : reiConfigs) {

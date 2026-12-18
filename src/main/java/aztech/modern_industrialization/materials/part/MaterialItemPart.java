@@ -24,6 +24,7 @@
 
 package aztech.modern_industrialization.materials.part;
 
+import aztech.modern_industrialization.MI;
 import aztech.modern_industrialization.MIItem;
 import aztech.modern_industrialization.items.SortOrder;
 import aztech.modern_industrialization.materials.MaterialBuilder;
@@ -44,11 +45,11 @@ public sealed interface MaterialItemPart extends PartKeyProvider, ItemLike permi
      * External parts are already registered and already have a texture,
      * but they're in the material system for recipe generation.
      */
-    static MaterialItemPart external(PartKey key, String itemId, @Nullable TagKey<Item> tag) {
+    static MaterialItemPart external(PartKey key, Identifier itemId, @Nullable TagKey<Item> tag) {
         return new MaterialItemPartImpl(key, itemId, tag, ctx -> {}, new TextureGenParams.NoTexture(), false);
     }
 
-    static MaterialItemPart external(PartKeyProvider part, String itemId, @Nullable TagKey<Item> tag) {
+    static MaterialItemPart external(PartKeyProvider part, Identifier itemId, @Nullable TagKey<Item> tag) {
         return external(part.key(), itemId, tag);
     }
 
@@ -56,7 +57,7 @@ public sealed interface MaterialItemPart extends PartKeyProvider, ItemLike permi
      * External parts are already registered and already have a texture,
      * but they're in the material system for recipe generation.
      */
-    static MaterialItemPart external(PartKeyProvider part, String itemId) {
+    static MaterialItemPart external(PartKeyProvider part, Identifier itemId) {
         return external(part, itemId, null);
     }
 
@@ -64,9 +65,7 @@ public sealed interface MaterialItemPart extends PartKeyProvider, ItemLike permi
      * Simple item parts are just regular MIItems.
      */
     static MaterialItemPart simpleItem(PartKeyProvider part, String englishName, String itemPath) {
-        String itemId = "modern_industrialization:" + itemPath;
-
-        return new MaterialItemPartImpl(part.key(), itemId, null, ctx -> {
+        return new MaterialItemPartImpl(part.key(), MI.id(itemPath), null, ctx -> {
             MIItem.item(englishName, itemPath, SortOrder.MATERIALS.and(ctx.getMaterialName()));
         }, new TextureGenParams.NoTexture(), true);
     }
@@ -74,16 +73,15 @@ public sealed interface MaterialItemPart extends PartKeyProvider, ItemLike permi
     /**
      * @return The full id of this part. Includes the namespace and the path, separated by :.
      */
-    // TODO: replace by ResourceLocation
-    String getItemId();
+    Identifier getItemId();
 
     @Override
     default Item asItem() {
-        return BuiltInRegistries.ITEM.getValueOrThrow(ResourceKey.create(Registries.ITEM, Identifier.parse(getItemId())));
+        return BuiltInRegistries.ITEM.getValueOrThrow(ResourceKey.create(Registries.ITEM, getItemId()));
     }
 
     default Block asBlock() {
-        return BuiltInRegistries.BLOCK.getValueOrThrow(ResourceKey.create(Registries.BLOCK, Identifier.parse(getItemId())));
+        return BuiltInRegistries.BLOCK.getValueOrThrow(ResourceKey.create(Registries.BLOCK, getItemId()));
     }
 
     /**

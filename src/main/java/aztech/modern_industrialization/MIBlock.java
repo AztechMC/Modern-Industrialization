@@ -36,6 +36,7 @@ import aztech.modern_industrialization.blocks.storage.barrel.CreativeBarrelBlock
 import aztech.modern_industrialization.blocks.storage.tank.TankBlock;
 import aztech.modern_industrialization.blocks.storage.tank.TankItem;
 import aztech.modern_industrialization.blocks.storage.tank.creativetank.CreativeTankBlockEntity;
+import aztech.modern_industrialization.compat.kubejs.MIDynamicRegisters;
 import aztech.modern_industrialization.datagen.loot.MIBlockLoot;
 import aztech.modern_industrialization.definition.BlockDefinition;
 import aztech.modern_industrialization.definition.GeneratedBlockModel;
@@ -135,7 +136,7 @@ public class MIBlock {
 
     public static <T extends Block> BlockDefinition<T> block(
             String englishName, String id, BlockDefinitionParams<T> params) {
-        var holder = BLOCKS.register(id, () -> params.ctor.apply(params.props.setId(ResourceKey.create(Registries.BLOCK, MI.id(id)))));
+        var holder = MIDynamicRegisters.blocks().register(id, () -> params.ctor.apply(params.props.setId(ResourceKey.create(Registries.BLOCK, MIDynamicRegisters.maybeId(id)))));
         var def = new BlockDefinition<>(
                 englishName,
                 holder,

@@ -29,12 +29,12 @@ import static aztech.modern_industrialization.materials.property.MaterialPropert
 import aztech.modern_industrialization.MIBlock;
 import aztech.modern_industrialization.MICapabilities;
 import aztech.modern_industrialization.MICommonProxy;
-import aztech.modern_industrialization.MIRegistries;
 import aztech.modern_industrialization.MITags;
 import aztech.modern_industrialization.blocks.storage.StorageBehaviour;
 import aztech.modern_industrialization.blocks.storage.barrel.BarrelBlock;
 import aztech.modern_industrialization.blocks.storage.barrel.BarrelBlockEntity;
 import aztech.modern_industrialization.blocks.storage.barrel.BarrelItem;
+import aztech.modern_industrialization.compat.kubejs.MIDynamicRegisters;
 import aztech.modern_industrialization.datagen.tag.TagsToGenerate;
 import aztech.modern_industrialization.definition.BlockDefinition;
 import aztech.modern_industrialization.definition.GeneratedBlockModel;
@@ -65,7 +65,7 @@ public class BarrelPart implements PartKeyProvider {
         MutableObject<BlockEntityType<BarrelBlockEntity>> bet = new MutableObject<>();
 
         PartTemplate template = new PartTemplate(englishNameFormatter, key()).asColumnBlock(SortOrder.BARRELS)
-                .withRegister((partContext, part, itemPath, itemId, itemTag, englishName) -> {
+                .withRegister((partContext, part, itemId, itemTag, englishName) -> {
 
                     StorageBehaviour<ItemResource> barrelStorageBehaviour = BarrelBlock.withStackCapacity(stackCapacity);
 
@@ -73,7 +73,7 @@ public class BarrelPart implements PartKeyProvider {
 
                     BlockDefinition<BarrelBlock> blockDefinition = MIBlock.block(
                             englishName,
-                            itemPath,
+                            itemId.getPath(),
                             MIBlock.BlockDefinitionParams.defaultStone()
                                     .withBlockConstructor(p -> new BarrelBlock(p, factory, barrelStorageBehaviour))
                                     .withBlockItemConstructor(BarrelItem::new)
@@ -84,7 +84,7 @@ public class BarrelPart implements PartKeyProvider {
 
                     TagsToGenerate.generateTag(MITags.BARRELS, blockDefinition, "Barrels");
 
-                    MIRegistries.BLOCK_ENTITIES.register(itemPath, () -> {
+                    MIDynamicRegisters.blockEntities().register(itemId.getPath(), () -> {
                         var ret = new BlockEntityType<>(factory::newBlockEntity, blockDefinition.asBlock());
                         // noinspection rawtypes
                         bet.setValue((BlockEntityType) ret);
